@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.theme = exports.defaultTheme = exports.DARK_COLORS = exports.COLORS_THEME = void 0;
+const breakpoints_1 = require("./utils/breakpoints");
 /**
  * Los colores por defecto. Cada uno tiene .50 (suave, translúcido), .100 (normal) y .200 (oscuro). Se usan por nombre
  * en las props de color (bg="primary.100") y se cambian en el tema del ThemeProvider
@@ -100,6 +101,7 @@ exports.DARK_COLORS = {
 };
 exports.defaultTheme = {
     colors: exports.COLORS_THEME,
+    breakpoints: breakpoints_1.DEFAULT_BREAKPOINTS,
     shadows: {
         1: { shadowColor: "#000", shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.12, shadowRadius: 2, elevation: 2 },
         2: { shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.16, shadowRadius: 4, elevation: 4 },

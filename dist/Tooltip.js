@@ -45,6 +45,7 @@ var __rest = (this && this.__rest) || function (s, e) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Tooltip = void 0;
+const back_1 = require("./utils/back");
 const react_1 = __importStar(require("react"));
 const react_native_1 = require("react-native");
 const react_native_safe_area_context_1 = require("react-native-safe-area-context");
@@ -87,7 +88,7 @@ function Bubble({ trigger, placement, hasArrow, relative, style, animation, onRe
         : (spaceBelow < needed && spaceAbove > spaceBelow ? 'top' : 'bottom');
     // Centrada en el trigger, sin salirse de la pantalla (x en la pantalla)
     const center = trigger.x + trigger.width / 2;
-    const left = Math.min(Math.max(center - size.w / 2, EDGE), Math.max(window.width - size.w - EDGE, EDGE));
+    const left = Math.min(Math.max(center - size.w / 2, insets.left + EDGE), Math.max(window.width - insets.right - size.w - EDGE, insets.left + EDGE));
     // Una franja del ancho de la pantalla, encima o debajo del trigger; la burbuja va dentro con marginLeft.
     // En el Portal en coordenadas de la pantalla; en 'absolute', relativas al trigger
     const strip = relative
@@ -102,7 +103,7 @@ function Bubble({ trigger, placement, hasArrow, relative, style, animation, onRe
     const minArrow = Math.max(radius, 4);
     const arrowLeft = Math.min(Math.max(center - left - ARROW, minArrow), Math.max(size.w - ARROW * 2 - minArrow, minArrow));
     const bg = (_a = style.backgroundColor) !== null && _a !== void 0 ? _a : '#000';
-    const maxWidth = Math.min(Number(style.maxWidth) || Infinity, window.width - EDGE * 2);
+    const maxWidth = Math.min(Number(style.maxWidth) || Infinity, window.width - insets.left - insets.right - EDGE * 2);
     (0, react_1.useEffect)(() => { if (sized)
         onReady(); }, [sized]);
     // La flecha va fuera de la burbuja (hermana suya, encima o debajo), así no depende de su padding
@@ -197,7 +198,7 @@ exports.Tooltip = (0, react_1.forwardRef)((rawProps, ref) => {
     (0, react_1.useEffect)(() => {
         if (!open)
             return;
-        const sub = react_native_1.BackHandler.addEventListener('hardwareBackPress', () => {
+        const sub = (0, back_1.onBack)(() => {
             if (!openRef.current)
                 return false;
             setOpen(false);

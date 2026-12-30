@@ -95,7 +95,7 @@ export interface RichBuiltinCommands {
     };
     /** Acción sobre la tabla donde está el cursor */
     tableAction: 'addRow' | 'addColumn' | 'deleteRow' | 'deleteColumn' | 'deleteTable';
-    /** Sustituye el @texto que se está escribiendo por la mención */
+    /** Pone la mención en lugar del texto con arroba que se está escribiendo */
     mention: {
         id: string;
         label: string;

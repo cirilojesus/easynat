@@ -87,7 +87,7 @@ const Image = (props) => {
         const { alt, _alt } = combinedProps;
         const iconSize = Math.max(16, Math.min(32, Number(size) / 2 || 32));
         return (<Box_1.Box style={baseStyle} bg="light.50" alignItems="center" justifyContent="center" gap={4} overflow="hidden" accessibilityRole="image" accessibilityLabel={alt} {..._alt}>
-                <Icon_1.Icon as="Feather" name="image" size={iconSize} color="text.subtle"/>
+                <Icon_1.Icon name="image" size={iconSize} color="text.subtle"/>
                 {!!alt && (!size || size >= 80) && <Text_1.Text fontSize={12} color="text.subtle" textAlign="center" px={2} numberOfLines={2}>{alt}</Text_1.Text>}
             </Box_1.Box>);
     }

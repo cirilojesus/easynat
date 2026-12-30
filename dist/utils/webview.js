@@ -14,19 +14,23 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.webViewCanLoad = exports.toDataUri = exports.jsValue = exports.MissingWebView = exports.isWebViewAvailable = exports.loadWebView = void 0;
+exports.viewerFlex = exports.webViewCanLoad = exports.toDataUri = exports.jsValue = exports.MissingWebView = exports.isWebViewAvailable = exports.loadWebView = void 0;
 // Lo común de los componentes que usan react-native-webview (opcional): cargarlo solo si está instalado, el aviso
 // si falta, y convertir imágenes locales en data URI (un WebView en iOS no puede leer file://)
 const react_1 = __importDefault(require("react"));
+const react_native_1 = require("react-native");
 const Box_1 = require("../Box");
 const Text_1 = require("../Text");
+const webframe_1 = require("./webframe");
 let WebViewComponent = null;
 /**
  * El WebView si está instalado (si no, null: se vuelve a intentar la próxima vez). require en try/catch: Metro lo
- * trata como dependencia opcional, así que quien no la instala puede compilar igual
+ * trata como dependencia opcional, así que quien no la instala puede compilar igual. En web es un iframe
  */
 const loadWebView = () => {
     var _a;
+    if (react_native_1.Platform.OS === 'web')
+        return webframe_1.WebFrame;
     if (!WebViewComponent) {
         try {
             WebViewComponent = (_a = require('react-native-webview').WebView) !== null && _a !== void 0 ? _a : null;
@@ -82,3 +86,8 @@ exports.toDataUri = toDataUri;
 /** ¿La puede cargar el WebView tal cual? (http, https, data). Las demás (file://, content://...) se convierten */
 const webViewCanLoad = (uri) => /^(https?:|data:)/i.test(uri);
 exports.webViewCanLoad = webViewCanLoad;
+/**
+ * flex del contenedor de un visor: llena su sitio, salvo en web si se le da un alto (ahí flex: 1 anula height)
+ */
+const viewerFlex = ({ h, height }) => (react_native_1.Platform.OS === 'web' && (h !== null && h !== void 0 ? h : height) != null ? undefined : 1);
+exports.viewerFlex = viewerFlex;

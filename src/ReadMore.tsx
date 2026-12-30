@@ -1,3 +1,4 @@
+import type { BreakpointKey } from "./utils/breakpoints";
 import React, { useEffect, useRef, useState } from "react";
 import { View, ViewStyle } from "react-native";
 import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
@@ -19,7 +20,7 @@ import { ThemeColor } from "./theme";
  * <ReadMore numberOfLines={4} triggerPlacement="inline">{comentario}</ReadMore>
  * <ReadMore maxHeight={160} fade triggerPlacement="overlay" triggerAlign="center"><Articulo /></ReadMore>
  */
-export type EAReadMoreProps = Omit<EATextProps, 'numberOfLines' | 'children' | '_ios' | '_android' | '_web'> & {
+export type EAReadMoreProps = Omit<EATextProps, 'numberOfLines' | 'children' | '_ios' | '_android' | '_web' | BreakpointKey> & {
     children?: React.ReactNode;
     /** Líneas visibles recortado (si children es un texto). Por defecto 3 */
     numberOfLines?: number;
@@ -63,9 +64,11 @@ export type EAReadMoreProps = Omit<EATextProps, 'numberOfLines' | 'children' | '
     _trigger?: EAPressableProps;
     /** Estilo del contenedor de todo */
     _container?: EABoxProps;
-    _ios?: Omit<EAReadMoreProps, '_ios' | '_android' | '_web'>;
-    _android?: Omit<EAReadMoreProps, '_ios' | '_android' | '_web'>;
-    _web?: Omit<EAReadMoreProps, '_ios' | '_android' | '_web'>;
+    _ios?: Omit<EAReadMoreProps, '_ios' | '_android' | '_web' | BreakpointKey>;
+    _android?: Omit<EAReadMoreProps, '_ios' | '_android' | '_web' | BreakpointKey>;
+    _web?: Omit<EAReadMoreProps, '_ios' | '_android' | '_web' | BreakpointKey>;
+    /** Props por tamaño de pantalla: se aplican desde ese ancho hacia arriba */
+    _xs?: Omit<EAReadMoreProps, '_ios' | '_android' | '_web' | BreakpointKey>; _sm?: Omit<EAReadMoreProps, '_ios' | '_android' | '_web' | BreakpointKey>; _md?: Omit<EAReadMoreProps, '_ios' | '_android' | '_web' | BreakpointKey>; _lg?: Omit<EAReadMoreProps, '_ios' | '_android' | '_web' | BreakpointKey>; _xl?: Omit<EAReadMoreProps, '_ios' | '_android' | '_web' | BreakpointKey>; _xxl?: Omit<EAReadMoreProps, '_ios' | '_android' | '_web' | BreakpointKey>;
 };
 
 type Line = { text?: string; y: number; height: number };
@@ -204,7 +207,7 @@ export const ReadMore: React.FC<EAReadMoreProps> = (rawProps) => {
                 <Text color="primary.100" fontWeight="600" fontSize={pill ? 13 : textProps.fontSize} {...(pill ? { color: 'text' } : null)} {..._readMore}>
                     {expanded ? lessText : moreText}
                 </Text>
-                {showIcon && <Icon as="Feather" name={expanded ? 'chevron-up' : 'chevron-down'} size={14} color={color} />}
+                {showIcon && <Icon name={expanded ? 'chevron-up' : 'chevron-down'} size={14} color={color} />}
             </Pressable>
         );
     };

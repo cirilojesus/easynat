@@ -1,5 +1,6 @@
+import { onBack } from "./utils/back";
 import React, { useEffect, useRef, useSyncExternalStore } from "react";
-import { ActivityIndicator, ActivityIndicatorProps, Animated, BackHandler, Keyboard, Pressable, StyleSheet } from "react-native";
+import { ActivityIndicator, ActivityIndicatorProps, Animated, Keyboard, Pressable, StyleSheet } from "react-native";
 import RootSiblings from "react-native-root-siblings";
 import { Box, EABoxProps } from "./Box";
 import { EATextProps, Text } from "./Text";
@@ -12,6 +13,8 @@ export type EASpinnerProps = ActivityIndicatorProps & EADefaultProps & {
     _ios?: EASpinnerProps;
     _android?: EASpinnerProps;
     _web?: EASpinnerProps;
+    /** Props por tamaño de pantalla: se aplican desde ese ancho hacia arriba */
+    _xs?: EASpinnerProps; _sm?: EASpinnerProps; _md?: EASpinnerProps; _lg?: EASpinnerProps; _xl?: EASpinnerProps; _xxl?: EASpinnerProps;
     variant?: (string & {});
 };
 
@@ -163,7 +166,7 @@ const SpinnerHost = () => {
     // Atrás de Android: bloqueado mientras se ve (o cancela, si se puede)
     useEffect(() => {
         if (!current.visible) return;
-        const sub = BackHandler.addEventListener('hardwareBackPress', () => { cancel(); return true });
+        const sub = onBack(() => { cancel(); return true });
         return () => sub.remove();
     }, [current.visible, cancelable, onCancel]);
 

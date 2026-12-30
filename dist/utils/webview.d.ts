@@ -12,7 +12,7 @@ export type WebViewMessageEvent = {
 };
 /**
  * El WebView si está instalado (si no, null: se vuelve a intentar la próxima vez). require en try/catch: Metro lo
- * trata como dependencia opcional, así que quien no la instala puede compilar igual
+ * trata como dependencia opcional, así que quien no la instala puede compilar igual. En web es un iframe
  */
 export declare const loadWebView: () => React.ComponentType<any>;
 /** ¿Está instalado react-native-webview? (RichTextEditor, ImageViewer, ImageEditor y PDFViewer lo necesitan) */
@@ -31,3 +31,10 @@ export declare const jsValue: (v: unknown) => string;
 export declare const toDataUri: (uri: string, headers?: Record<string, string>) => Promise<string>;
 /** ¿La puede cargar el WebView tal cual? (http, https, data). Las demás (file://, content://...) se convierten */
 export declare const webViewCanLoad: (uri: string) => boolean;
+/**
+ * flex del contenedor de un visor: llena su sitio, salvo en web si se le da un alto (ahí flex: 1 anula height)
+ */
+export declare const viewerFlex: ({ h, height }: {
+    h?: unknown;
+    height?: unknown;
+}) => number;

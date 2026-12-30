@@ -1,3 +1,4 @@
+import { onBack } from "./utils/back";
 import React, {
     ReactElement,
     useRef,
@@ -15,7 +16,6 @@ import {
     ViewProps,
     View,
     ListRenderItemInfo,
-    BackHandler,
     useWindowDimensions,
 } from "react-native";
 import { EADefaultProps, DEFAULT_PROPS } from "./utils/DEFAULT_PROPS";
@@ -89,6 +89,8 @@ export type EAMenuProps<T = unknown> = ViewProps & EADefaultProps & {
     _ios?: EAMenuProps<T>;
     _android?: EAMenuProps<T>;
     _web?: EAMenuProps<T>;
+    /** Props por tamaño de pantalla: se aplican desde ese ancho hacia arriba */
+    _xs?: EAMenuProps<T>; _sm?: EAMenuProps<T>; _md?: EAMenuProps<T>; _lg?: EAMenuProps<T>; _xl?: EAMenuProps<T>; _xxl?: EAMenuProps<T>;
     /** Menu.Item u otros elementos (los falsy, p. ej. {cond && <Menu.Item/>}, se ignoran) */
     children?: React.ReactNode;
     _contentStyle?: Partial<EAFlatListProps<T>>;
@@ -203,7 +205,10 @@ function MenuContent({ triggerLayout, positioned, placement, menuDir, useTrigger
     const [menuSize, setMenuSize] = useState({ w: 0, h: 0 });
 
     const width = useTriggerWidth ? triggerLayout.width : menuSize.w;
-    const clampLeft = (x: number) => Math.min(Math.max(x, EDGE), Math.max(window.width - width - EDGE, EDGE));
+    // Sin salirse por los lados, tampoco del área segura (móvil girado)
+    const minLeft = insets.left + EDGE;
+    const maxRight = window.width - insets.right - EDGE;
+    const clampLeft = (x: number) => Math.min(Math.max(x, minLeft), Math.max(maxRight - width, minLeft));
     const spaceBelow = window.height - keyboardHeight - insets.bottom - (triggerLayout.y + triggerLayout.height) - GAP - EDGE;
     const spaceAbove = triggerLayout.y - insets.top - GAP - EDGE;
 
@@ -212,8 +217,8 @@ function MenuContent({ triggerLayout, positioned, placement, menuDir, useTrigger
 
     if (placement === 'right' || placement === 'left') {
         // Al lado del trigger (submenús), alineado con su parte superior; si no cabe, al otro lado
-        const spaceRight = window.width - (triggerLayout.x + triggerLayout.width) - GAP - EDGE;
-        const spaceLeft = triggerLayout.x - GAP - EDGE;
+        const spaceRight = maxRight - (triggerLayout.x + triggerLayout.width) - GAP;
+        const spaceLeft = triggerLayout.x - GAP - minLeft;
         const side = fixedPlacement ? placement : placement === 'right'
             ? (spaceRight < width && spaceLeft > spaceRight ? 'left' : 'right')
             : (spaceLeft < width && spaceRight > spaceLeft ? 'right' : 'left');
@@ -412,7 +417,7 @@ function InternalMenu<T>(
     // Botón atrás de Android: cierra el menú si está abierto (el último registrado responde primero)
     useEffect(() => {
         if (!mounted) return;
-        const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+        const sub = onBack(() => {
             if (!isOpen.current) return false;
             close();
             return true;

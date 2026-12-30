@@ -14,6 +14,8 @@ export type EARadioProps = EAButtonProps & {
     _ios?: EARadioProps;
     _android?: EARadioProps;
     _web?: EARadioProps;
+    /** Props por tamaño de pantalla: se aplican desde ese ancho hacia arriba */
+    _xs?: EARadioProps; _sm?: EARadioProps; _md?: EARadioProps; _lg?: EARadioProps; _xl?: EARadioProps; _xxl?: EARadioProps;
     /** Estilo del círculo */
     _containerIcon?: EABoxProps;
 };

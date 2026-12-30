@@ -2,8 +2,8 @@
 // circular, todo en un componente con type="...". Dibuja con react-native-svg y anima con reanimated: los paths
 // son worklets, así que la animación corre en el hilo de UI
 import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { GestureResponderEvent, LayoutChangeEvent, StyleSheet, View } from "react-native";
-import Svg, { Circle, ClipPath, Defs, G, Line, LinearGradient, Path, Rect, Stop, Text as SvgText } from "react-native-svg";
+import { Platform, GestureResponderEvent, LayoutChangeEvent, StyleSheet, View } from "react-native";
+import Svg, { Circle, ClipPath, Defs, G, Line, LinearGradient, Path, Rect, Stop, Text as RNSvgText, TextProps as SvgTextProps } from "react-native-svg";
 import Animated, { Easing, SharedValue, useAnimatedProps, useSharedValue, withTiming } from "react-native-reanimated";
 import { Box, EABoxProps } from "./Box";
 import { EATextProps, Text } from "./Text";
@@ -12,6 +12,11 @@ import { Theme, ThemeColor } from "./theme";
 import { libT } from "./utils/translate";
 import { useThemeProps } from "./utils/useThemeProps";
 import { useTheme } from "./theme-provider";
+
+// En web, un texto de SVG sin fuente sale con la del navegador (con serifa): la misma que usa Text
+const SvgText = (props: SvgTextProps) => (
+    <RNSvgText {...(Platform.OS === 'web' && { fontFamily: '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif' })} {...props} />
+);
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);

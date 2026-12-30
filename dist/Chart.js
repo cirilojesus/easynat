@@ -58,6 +58,8 @@ const Spinner_1 = require("./Spinner");
 const translate_1 = require("./utils/translate");
 const useThemeProps_1 = require("./utils/useThemeProps");
 const theme_provider_1 = require("./theme-provider");
+// En web, un texto de SVG sin fuente sale con la del navegador (con serifa): la misma que usa Text
+const SvgText = (props) => (<react_native_svg_1.Text {...(react_native_1.Platform.OS === 'web' && { fontFamily: '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif' })} {...props}/>);
 const AnimatedPath = react_native_reanimated_1.default.createAnimatedComponent(react_native_svg_1.Path);
 const AnimatedCircle = react_native_reanimated_1.default.createAnimatedComponent(react_native_svg_1.Circle);
 const AnimatedRect = react_native_reanimated_1.default.createAnimatedComponent(react_native_svg_1.Rect);
@@ -512,9 +514,9 @@ const ReferenceLines = ({ lines, theme, fs, at, horizontal, from, to }) => (<>
                 ? <react_native_svg_1.Line x1={p} x2={p} y1={from} y2={to} stroke={color} strokeWidth={(_b = l.strokeWidth) !== null && _b !== void 0 ? _b : 1.5} strokeDasharray={l.dashed === false ? undefined : '6 4'}/>
                 : <react_native_svg_1.Line x1={from} x2={to} y1={p} y2={p} stroke={color} strokeWidth={(_c = l.strokeWidth) !== null && _c !== void 0 ? _c : 1.5} strokeDasharray={l.dashed === false ? undefined : '6 4'}/>}
                     {l.label ? (horizontal
-                ? <react_native_svg_1.Text x={p + 4} y={from + fs} fontSize={fs} fontWeight="600" fill={color}>{l.label}</react_native_svg_1.Text>
+                ? <SvgText x={p + 4} y={from + fs} fontSize={fs} fontWeight="600" fill={color}>{l.label}</SvgText>
                 // Encima de la línea; si no cabe (línea pegada arriba), debajo
-                : <react_native_svg_1.Text x={to - 2} y={p - 4 - fs < 0 ? p + fs + 2 : p - 4} fontSize={fs} fontWeight="600" fill={color} textAnchor="end">{l.label}</react_native_svg_1.Text>) : null}
+                : <SvgText x={to - 2} y={p - 4 - fs < 0 ? p + fs + 2 : p - 4} fontSize={fs} fontWeight="600" fill={color} textAnchor="end">{l.label}</SvgText>) : null}
                 </react_1.default.Fragment>);
     })}
     </>);
@@ -627,12 +629,12 @@ const LineBase = (_a) => {
                         </react_native_svg_1.LinearGradient>))}
                 </react_native_svg_1.Defs>
                 {showGrid && ticks.map(t => <react_native_svg_1.Line key={t} x1={plotL} x2={plotL + plotW} y1={yPx(t)} y2={yPx(t)} {...r.grid}/>)}
-                {showYAxis && ticks.map(t => (<react_native_svg_1.Text key={t} x={yLabelW - 6} y={yPx(t) + fs / 3} fontSize={fs} fill={r.axisFill} textAnchor="end">{r.fmtY(t)}</react_native_svg_1.Text>))}
+                {showYAxis && ticks.map(t => (<SvgText key={t} x={yLabelW - 6} y={yPx(t) + fs / 3} fontSize={fs} fill={r.axisFill} textAnchor="end">{r.fmtY(t)}</SvgText>))}
                 {showXAxis && r.labels.map((l, i) => {
             if (!l || !inView(i) || i % every)
                 return null;
             const text = r.fmtLabel(l, i);
-            return <react_native_svg_1.Text key={i} x={xAt(i)} y={height - 4} fontSize={fs} fill={r.axisFill} textAnchor={xLabelAnchor(xAt(i), text, fs, width)}>{text}</react_native_svg_1.Text>;
+            return <SvgText key={i} x={xAt(i)} y={height - 4} fontSize={fs} fill={r.axisFill} textAnchor={xLabelAnchor(xAt(i), text, fs, width)}>{text}</SvgText>;
         })}
                 {sel != null && <react_native_svg_1.Line x1={xAt(sel)} x2={xAt(sel)} y1={padTop} y2={padTop + plotH} stroke={r.axisFill} strokeWidth={1} strokeDasharray="3 3"/>}
                 <react_native_svg_1.G clipPath={`url(#${clipId})`}>
@@ -644,7 +646,7 @@ const LineBase = (_a) => {
             var _a, _b;
             return (isNum(target[s][sel]) ? (<react_native_svg_1.Circle key={s} cx={xAt(sel)} cy={target[s][sel]} r={dotSize + 2} fill={r.colors[s]} stroke={(_b = (_a = r.theme.colors) === null || _a === void 0 ? void 0 : _a.surface) !== null && _b !== void 0 ? _b : "#fff"} strokeWidth={2}/>) : null);
         })}
-                {showValues && r.series.map((s, si) => s.data.map((v, i) => (isNum(v) && inView(i) ? (<react_native_svg_1.Text key={`${si}.${i}`} x={xAt(i)} y={target[si][i] - dotSize - 4} textAnchor="middle" {...r.valueLabel}>{r.fmtValue(v)}</react_native_svg_1.Text>) : null)))}
+                {showValues && r.series.map((s, si) => s.data.map((v, i) => (isNum(v) && inView(i) ? (<SvgText key={`${si}.${i}`} x={xAt(i)} y={target[si][i] - dotSize - 4} textAnchor="middle" {...r.valueLabel}>{r.fmtValue(v)}</SvgText>) : null)))}
             </react_native_svg_1.default>
         </ChartFrame>);
 };
@@ -812,8 +814,8 @@ const BarBase = (_a) => {
             : <react_native_svg_1.Line key={t} x1={plotL} x2={plotR} y1={vPx(t)} y2={vPx(t)} {...r.grid}/>))}
                 {/* Eje de valores */}
                 {(horizontal ? showXAxis : showYAxis) && ticks.map(t => (horizontal
-            ? <react_native_svg_1.Text key={t} x={vPx(t)} y={height - 4} fontSize={fs} fill={r.axisFill} textAnchor="middle">{r.fmtY(t)}</react_native_svg_1.Text>
-            : <react_native_svg_1.Text key={t} x={plotL - 6} y={vPx(t) + fs / 3} fontSize={fs} fill={r.axisFill} textAnchor="end">{r.fmtY(t)}</react_native_svg_1.Text>))}
+            ? <SvgText key={t} x={vPx(t)} y={height - 4} fontSize={fs} fill={r.axisFill} textAnchor="middle">{r.fmtY(t)}</SvgText>
+            : <SvgText key={t} x={plotL - 6} y={vPx(t) + fs / 3} fontSize={fs} fill={r.axisFill} textAnchor="end">{r.fmtY(t)}</SvgText>))}
                 {/* Eje de categorías */}
                 {(horizontal ? showYAxis : showXAxis) && labelTexts.map((l, i) => {
             if (!l || i < lo || i > hi || i % every)
@@ -823,8 +825,8 @@ const BarBase = (_a) => {
             if (!horizontal && (c < plotL || c > plotR))
                 return null;
             return horizontal
-                ? <react_native_svg_1.Text key={i} x={catLabelW - 6} y={c + fs / 3} fontSize={fs} fill={r.axisFill} textAnchor="end">{truncate(l)}</react_native_svg_1.Text>
-                : <react_native_svg_1.Text key={i} x={c} y={height - 4} fontSize={fs} fill={r.axisFill} textAnchor={xLabelAnchor(c, l, fs, width)}>{l}</react_native_svg_1.Text>;
+                ? <SvgText key={i} x={catLabelW - 6} y={c + fs / 3} fontSize={fs} fill={r.axisFill} textAnchor="end">{truncate(l)}</SvgText>
+                : <SvgText key={i} x={c} y={height - 4} fontSize={fs} fill={r.axisFill} textAnchor={xLabelAnchor(c, l, fs, width)}>{l}</SvgText>;
         })}
                 <react_native_svg_1.G clipPath={horizontal ? undefined : `url(#${clipId})`}>
                     {bars.map(b => {
@@ -845,14 +847,14 @@ const BarBase = (_a) => {
                 const c = catAt(i) + slot / 2;
                 const end = vPx(s.pos > 0 ? s.pos : s.neg);
                 return horizontal
-                    ? <react_native_svg_1.Text key={i} x={end + 4} y={c + r.valueLabel.fontSize / 3} textAnchor="start" {...r.valueLabel}>{r.fmtValue(total)}</react_native_svg_1.Text>
-                    : <react_native_svg_1.Text key={i} x={c} y={end - 4} textAnchor="middle" {...r.valueLabel}>{r.fmtValue(total)}</react_native_svg_1.Text>;
+                    ? <SvgText key={i} x={end + 4} y={c + r.valueLabel.fontSize / 3} textAnchor="start" {...r.valueLabel}>{r.fmtValue(total)}</SvgText>
+                    : <SvgText key={i} x={c} y={end - 4} textAnchor="middle" {...r.valueLabel}>{r.fmtValue(total)}</SvgText>;
             })
             : bars.map(b => {
                 const neg = b.value < 0;
                 return horizontal
-                    ? <react_native_svg_1.Text key={b.key} x={neg ? b.pos - 4 : b.pos + b.len + 4} y={b.cross + barW / 2 + r.valueLabel.fontSize / 3} textAnchor={neg ? 'end' : 'start'} {...r.valueLabel}>{r.fmtValue(b.value)}</react_native_svg_1.Text>
-                    : <react_native_svg_1.Text key={b.key} x={b.cross + barW / 2} y={neg ? b.pos + b.len + r.valueLabel.fontSize + 2 : b.pos - 4} textAnchor="middle" {...r.valueLabel}>{r.fmtValue(b.value)}</react_native_svg_1.Text>;
+                    ? <SvgText key={b.key} x={neg ? b.pos - 4 : b.pos + b.len + 4} y={b.cross + barW / 2 + r.valueLabel.fontSize / 3} textAnchor={neg ? 'end' : 'start'} {...r.valueLabel}>{r.fmtValue(b.value)}</SvgText>
+                    : <SvgText key={b.key} x={b.cross + barW / 2} y={neg ? b.pos + b.len + r.valueLabel.fontSize + 2 : b.pos - 4} textAnchor="middle" {...r.valueLabel}>{r.fmtValue(b.value)}</SvgText>;
             }))}
             </react_native_svg_1.default>
         </ChartFrame>);
@@ -982,7 +984,7 @@ const PieBase = (_a) => {
                     const mid = (a0 + a1) / 2;
                     const rr = inner ? (r + inner) / 2 : r * 0.62;
                     const text = showValues === 'value' ? formatValue(it.value) : formatPercent((it.value / total) * 100);
-                    return (<react_native_svg_1.Text key={i} x={cx + Math.sin(mid) * rr} y={cy - Math.cos(mid) * rr + valueLabel.fontSize / 3} textAnchor="middle" {...valueLabel}>{text}</react_native_svg_1.Text>);
+                    return (<SvgText key={i} x={cx + Math.sin(mid) * rr} y={cy - Math.cos(mid) * rr + valueLabel.fontSize / 3} textAnchor="middle" {...valueLabel}>{text}</SvgText>);
                 })}
                             </react_native_svg_1.default>
                             {center && (<react_native_1.View pointerEvents="none" style={[react_native_1.StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}>{center}</react_native_1.View>)}

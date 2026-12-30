@@ -6,7 +6,7 @@ import { Keyboard, NativeScrollEvent, NativeSyntheticEvent, Platform, Pressable,
 import { Box, EABoxProps } from "./Box";
 import { Button } from "./Button";
 import { FormGroupRef, useFormControl } from "./EAForm";
-import { Icon } from "./Icon";
+import { Icon, IconName } from "./Icon";
 import { Input } from "./Input";
 import { Label, LabelRef, LabelType } from "./Label";
 import { Menu, MenuRef } from "./Menu";
@@ -443,7 +443,7 @@ export interface RichBuiltinCommands {
     table: { rows: number; cols: number; header?: boolean };
     /** Acción sobre la tabla donde está el cursor */
     tableAction: 'addRow' | 'addColumn' | 'deleteRow' | 'deleteColumn' | 'deleteTable';
-    /** Sustituye el @texto que se está escribiendo por la mención */
+    /** Pone la mención en lugar del texto con arroba que se está escribiendo */
     mention: { id: string; label: string };
     // Edición
     undo: void; redo: void; selectAll: void; delete: void;
@@ -588,14 +588,14 @@ const TABLE_SIZES = [{ rows: 2, cols: 2 }, { rows: 3, cols: 3 }, { rows: 4, cols
 
 /* ---------------- Barra de herramientas ---------------- */
 
-const ICONS: Record<Exclude<RichToolbarAction, '|'>, string> = {
-    bold: 'format-bold', italic: 'format-italic', underline: 'format-underline', strike: 'format-strikethrough-variant',
-    heading: 'format-header-pound', fontSize: 'format-size', bulletList: 'format-list-bulleted', orderedList: 'format-list-numbered',
-    checkList: 'format-list-checks', alignLeft: 'format-align-left', alignCenter: 'format-align-center', alignRight: 'format-align-right',
-    quote: 'format-quote-close', code: 'code-tags', link: 'link-variant', removeFormat: 'format-clear', undo: 'undo', redo: 'redo',
-    textColor: 'format-color-text', highlight: 'format-color-highlight', image: 'image-outline', table: 'table', hr: 'minus',
-    subscript: 'format-subscript', superscript: 'format-superscript', alignJustify: 'format-align-justify',
-    lineHeight: 'format-line-spacing', letterSpacing: 'format-letter-spacing',
+const ICONS: Record<Exclude<RichToolbarAction, '|'>, IconName> = {
+    bold: 'text-bold', italic: 'italic', underline: 'underline', strike: 'strikethrough',
+    heading: 'heading', fontSize: 'text-size', bulletList: 'list', orderedList: 'list-ordered',
+    checkList: 'list-checks', alignLeft: 'align-left', alignCenter: 'align-center', alignRight: 'align-right',
+    quote: 'quote', code: 'code', link: 'link', removeFormat: 'remove-formatting', undo: 'undo', redo: 'redo',
+    textColor: 'text-color', highlight: 'highlighter', image: 'image', table: 'table', hr: 'minus',
+    subscript: 'subscript', superscript: 'superscript', alignJustify: 'align-justify',
+    lineHeight: 'line-height', letterSpacing: 'letter-spacing',
 };
 
 // Comando de execCommand de cada botón simple (y qué mirar del estado para marcarlo activo)
@@ -628,7 +628,7 @@ const ToolButton = ({ icon, active, disabled, onPress, accent, _button, label, .
     >
         <Box w={34} h={34} rounded={1.5} alignItems="center" justifyContent="center" bg={active ? 'light.50' : undefined} {..._button}>
             {typeof icon === 'string'
-                ? <Icon as="MaterialCommunityIcons" name={icon as any} size={20} color={(active ? accent : 'gray.100') as any} />
+                ? <Icon name={icon} size={20} color={(active ? accent : 'gray.100') as any} />
                 : icon}
         </Box>
     </Pressable>
@@ -814,7 +814,7 @@ const RichTextEditorBase = forwardRef<RichTextEditorRef, BaseProps>(({ theme, ..
         <Pressable onPress={() => scrollBar(dir)} accessibilityRole="button" accessibilityLabel={dir > 0 ? '→' : '←'} hitSlop={6}
             style={{ position: 'absolute', top: 0, bottom: 0, [dir > 0 ? 'right' : 'left']: 0, justifyContent: 'center' }}>
             <Box h="100%" justifyContent="center" px={0.5} bg={arrowBg as any} style={{ shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 4, shadowOffset: { width: -dir * 2, height: 0 }, elevation: 3 }} {..._toolbarArrow}>
-                <Icon as="MaterialCommunityIcons" name={dir > 0 ? 'chevron-right' : 'chevron-left'} size={20} color={'gray.100' as any} />
+                <Icon name={dir > 0 ? 'chevron-right' : 'chevron-left'} size={20} color={'gray.100'} />
             </Box>
         </Pressable>
     );
@@ -968,7 +968,7 @@ const RichTextEditorBase = forwardRef<RichTextEditorRef, BaseProps>(({ theme, ..
 
 /** Menú de colores: una cuadrícula de muestras y "Sin color" */
 const ColorMenu = ({ colors, icon, label, accent, disabled, _button, onPick }: {
-    colors: string[]; icon: string; label: string; accent: string; disabled?: boolean; _button?: EABoxProps; onPick: (color: string | null) => void;
+    colors: string[]; icon: IconName; label: string; accent: string; disabled?: boolean; _button?: EABoxProps; onPick: (color: string | null) => void;
 }) => {
     const menu = useRef<MenuRef>(null);
     const pick = (c: string | null) => { menu.current?.close(); onPick(c) };

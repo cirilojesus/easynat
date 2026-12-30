@@ -189,7 +189,7 @@ function TableBase(props) {
                 {typeof c.title === 'string' || typeof c.title === 'number' || c.title == null
                 ? <Text_1.Text fontSize={s.fs - 1} fontWeight="700" color={active ? accent : 'gray.100'} textAlign={c.align} {..._headerText} {...c._headerText}>{(_a = c.title) !== null && _a !== void 0 ? _a : c.key}</Text_1.Text>
                 : c.title}
-                {c.sortable && (<Icon_1.Icon as="MaterialCommunityIcons" size={14} color={(active ? accent : 'silver.100')} name={!active ? 'unfold-more-horizontal' : sort.direction === 'asc' ? 'arrow-up' : 'arrow-down'}/>)}
+                {c.sortable && (<Icon_1.Icon size={14} color={(active ? accent : 'silver.100')} name={!active ? 'chevrons-up-down' : sort.direction === 'asc' ? 'arrow-up' : 'arrow-down'}/>)}
             </Box_1.Box>);
         const cellStyle = [{ width: widths[i], paddingHorizontal: s.px, paddingVertical: s.py, justifyContent: 'center' }, i < columns.length - 1 ? cellBorder : null];
         return c.sortable ? (<react_native_1.Pressable key={c.key} onPress={() => toggleSort(c.key)} accessibilityRole="button" accessibilityLabel={typeof c.title === 'string' ? c.title : c.key} accessibilityState={{ selected: active }} style={({ pressed }) => [...cellStyle, { opacity: pressed ? 0.6 : 1 }]}>
@@ -231,7 +231,7 @@ function TableBase(props) {
         let covered = 0;
         const content = (pressed) => (<Box_1.Box flexDir="row" borderBottomWidth={react_native_1.StyleSheet.hairlineWidth} borderColor={border} {...rowStyle} opacity={pressed ? 0.7 : 1}>
                             {renderExpanded && (<react_native_1.Pressable onPress={() => toggleExpanded(key)} hitSlop={6} accessibilityRole="button" accessibilityLabel="expand" accessibilityState={{ expanded: isExpanded }} style={[{ width: EXPAND_W, alignItems: 'center', justifyContent: 'center' }, cellBorder]}>
-                                    <Icon_1.Icon as="MaterialCommunityIcons" name={isExpanded ? 'chevron-down' : 'chevron-right'} size={20} color={'gray.100'}/>
+                                    <Icon_1.Icon name={isExpanded ? 'chevron-down' : 'chevron-right'} size={20} color={'gray.100'}/>
                                 </react_native_1.Pressable>)}
                             {selectable && (<Box_1.Box w={CHECK_W} alignItems="center" justifyContent="center" style={cellBorder !== null && cellBorder !== void 0 ? cellBorder : undefined}>
                                     <CheckBox_1.CheckBox size="sm" checked={isSelected} onChange={() => toggleRow(key)} colorScheme={colorScheme} rounded={selectable === 'single' ? 40 : undefined}/>
@@ -310,9 +310,9 @@ function TableBase(props) {
             {['first', 'prev', 'next', 'last'].map(dir => {
             const target = dir === 'first' ? 0 : dir === 'prev' ? currentPage - 1 : dir === 'next' ? currentPage + 1 : pages - 1;
             const disabled = target < 0 || target > pages - 1 || target === currentPage;
-            const icon = { first: 'page-first', prev: 'chevron-left', next: 'chevron-right', last: 'page-last' }[dir];
+            const icon = { first: 'chevron-first', prev: 'chevron-left', next: 'chevron-right', last: 'chevron-last' }[dir];
             return (<react_native_1.Pressable key={dir} disabled={disabled} onPress={() => setPage(target)} accessibilityRole="button" accessibilityLabel={dir} hitSlop={6} style={({ pressed }) => ({ opacity: disabled ? 0.3 : pressed ? 0.5 : 1, padding: 2 })}>
-                        <Icon_1.Icon as="MaterialCommunityIcons" name={icon} size={22} color={(disabled ? 'silver.100' : accent)}/>
+                        <Icon_1.Icon name={icon} size={22} color={(disabled ? 'silver.100' : accent)}/>
                     </react_native_1.Pressable>);
         })}
         </Box_1.Box>);
@@ -331,13 +331,13 @@ const StoreFooter = ({ store, accent, auto }) => {
     if (status === 'loadingMore')
         return <Box_1.Box p={3} alignItems="center"><Spinner_1.Spinner color={accent}/></Box_1.Box>;
     const button = (label, onPress, icon) => (<react_native_1.Pressable onPress={onPress} accessibilityRole="button" hitSlop={8} style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, padding: 12 })}>
-            <Icon_1.Icon as="Feather" name={icon} size={14} color={accent}/>
+            <Icon_1.Icon name={icon} size={14} color={accent}/>
             <Text_1.Text color={accent} fontWeight="700" fontSize={13}>{label}</Text_1.Text>
         </react_native_1.Pressable>);
     if (status === 'error')
         return (<Box_1.Box alignItems="center">
             <Text_1.Text color="gray" fontSize={13} pt={2}>{(0, translate_1.libT)('loadError')}</Text_1.Text>
-            {button((0, translate_1.libT)('retry'), () => { store.retry(); }, 'refresh-cw')}
+            {button((0, translate_1.libT)('retry'), () => { store.retry(); }, 'refresh')}
         </Box_1.Box>);
     if (!auto && hasMore && data.length > 0 && status === 'success')
         return button((0, translate_1.libT)('loadMore'), () => { store.loadMore(); }, 'chevron-down');

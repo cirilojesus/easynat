@@ -204,8 +204,8 @@ const VIEWER_SCRIPT = String.raw `(function () {
   post({ type: 'ready' });
 })();`;
 /* ---------------- Componente ---------------- */
-const ArrowButton = ({ dir, onPress }) => (<react_native_1.Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={dir === 'left' ? '←' : '→'} hitSlop={8} style={({ pressed }) => ({ position: 'absolute', top: '50%', marginTop: -22, [dir]: 8, width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(0,0,0,0.35)', alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
-        <Icon_1.Icon as="Feather" name={dir === 'left' ? 'chevron-left' : 'chevron-right'} size={26} color={'white'}/>
+const ArrowButton = ({ dir, inset, onPress }) => (<react_native_1.Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={dir === 'left' ? '←' : '→'} hitSlop={8} style={({ pressed }) => ({ position: 'absolute', top: '50%', marginTop: -22, [dir]: 8 + inset, width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(0,0,0,0.35)', alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
+        <Icon_1.Icon name={dir === 'left' ? 'chevron-left' : 'chevron-right'} size={26} color={'white'}/>
     </react_native_1.Pressable>);
 /**
  * Visor de imágenes con zoom. Necesita react-native-webview (dependencia opcional)
@@ -291,22 +291,22 @@ exports.ImageViewer = (0, react_1.forwardRef)((rawProps, ref) => {
     const indicator = indicatorProp !== null && indicatorProp !== void 0 ? indicatorProp : (images.length > 10 ? 'counter' : 'dots');
     const item = images[index];
     const title = item ? titleOf(item) : undefined;
-    return (<Box_1.Box flex={1} style={{ backgroundColor }} overflow="hidden" {...boxProps}>
+    return (<Box_1.Box flex={(0, webview_1.viewerFlex)(boxProps)} style={{ backgroundColor }} overflow="hidden" {...boxProps}>
             <WebView ref={web} originWhitelist={['*']} source={source} onMessage={onMessage} style={{ flex: 1, backgroundColor }} containerStyle={{ backgroundColor }} scrollEnabled={false} bounces={false} overScrollMode="never" showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} setSupportMultipleWindows={false} javaScriptEnabled/>
             {chrome && (<>
                     {/* Arriba: "2 / 5" y cerrar */}
-                    <react_native_1.View pointerEvents="box-none" style={[react_native_1.StyleSheet.absoluteFill, { paddingTop: onClose ? insets.top : 0 }]}>
+                    <react_native_1.View pointerEvents="box-none" style={[react_native_1.StyleSheet.absoluteFill, onClose && { paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right }]}>
                         <react_native_1.View pointerEvents="box-none" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', minHeight: 48, paddingHorizontal: 56 }}>
                             {many && indicator === 'counter' && <Text_1.Text color="white" fontWeight="600">{`${index + 1} / ${images.length}`}</Text_1.Text>}
                             {onClose && (<react_native_1.Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="close" hitSlop={10} style={({ pressed }) => ({ position: 'absolute', right: 8, top: 6, width: 38, height: 38, borderRadius: 19, backgroundColor: 'rgba(0,0,0,0.4)', alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
-                                    <Icon_1.Icon as="Feather" name="x" size={22} color={'white'}/>
+                                    <Icon_1.Icon name="x" size={22} color={'white'}/>
                                 </react_native_1.Pressable>)}
                         </react_native_1.View>
                     </react_native_1.View>
-                    {many && showArrows && !zoomed && index > 0 && <ArrowButton dir="left" onPress={() => goTo(index - 1)}/>}
-                    {many && showArrows && !zoomed && index < images.length - 1 && <ArrowButton dir="right" onPress={() => goTo(index + 1)}/>}
+                    {many && showArrows && !zoomed && index > 0 && <ArrowButton dir="left" inset={onClose ? insets.left : 0} onPress={() => goTo(index - 1)}/>}
+                    {many && showArrows && !zoomed && index < images.length - 1 && <ArrowButton dir="right" inset={onClose ? insets.right : 0} onPress={() => goTo(index + 1)}/>}
                     {/* Abajo: título, puntos o miniaturas y lo propio */}
-                    <react_native_1.View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingBottom: onClose ? insets.bottom + 8 : 8, gap: 8 }}>
+                    <react_native_1.View pointerEvents="box-none" style={Object.assign({ position: 'absolute', left: 0, right: 0, bottom: 0, paddingBottom: 8, gap: 8 }, (onClose && { paddingBottom: insets.bottom + 8, paddingLeft: insets.left, paddingRight: insets.right }))}>
                         {title ? <Text_1.Text color="white" textAlign="center" px={4} {..._title}>{title}</Text_1.Text> : null}
                         {many && indicator === 'dots' && (<react_native_1.View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6 }}>
                                 {images.map((_, i) => (<react_native_1.Pressable key={i} onPress={() => goTo(i)} hitSlop={6} accessibilityRole="button" accessibilityLabel={`${i + 1}`} style={{ width: i === index ? 18 : 7, height: 7, borderRadius: 4, backgroundColor: i === index ? 'white' : 'rgba(255,255,255,0.45)' }}/>))}
@@ -331,6 +331,9 @@ const openImageViewer = (images, options) => {
     return (0, Modal_1.openModal)({
         animationType: 'fade',
         buttonClose: false,
+        // De borde a borde: los botones ya dejan libre el área segura
+        safeAreaLeft: false,
+        safeAreaRight: false,
         _contentStyle: { h: '100%', my: 0, roundedTop: 0, roundedBottom: 0, bg: ((_a = rest.backgroundColor) !== null && _a !== void 0 ? _a : 'black') },
         children: ({ close }) => <exports.ImageViewer images={images} initialIndex={index} onClose={() => close()} {...rest}/>,
     });

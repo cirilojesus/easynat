@@ -1,3 +1,4 @@
+import type { BreakpointKey } from "./utils/breakpoints";
 import React from "react";
 import { ThemeColor } from "./theme";
 import { Box, EABoxProps } from "./Box";
@@ -5,7 +6,7 @@ import { Icon } from "./Icon";
 import { EAButtonProps, Button } from "./Button";
 
 import { mergeProps, useThemeProps } from "./utils/useThemeProps";
-export type EACheckBoxProps = Omit<EAButtonProps, '_ios' | '_android' | '_web'> & {
+export type EACheckBoxProps = Omit<EAButtonProps, '_ios' | '_android' | '_web' | BreakpointKey> & {
     checked?: boolean;
     onChange?: (checked: boolean) => void;
     pointerBox?: boolean,
@@ -14,9 +15,11 @@ export type EACheckBoxProps = Omit<EAButtonProps, '_ios' | '_android' | '_web'> 
     variant?: (string & {});
     size?: 'sm' | 'md' | 'lg' | 'xl';
     _containerIcon?: EABoxProps;
-    _ios?: Omit<EACheckBoxProps, '_ios' | '_android' | '_web'>;
-    _android?: Omit<EACheckBoxProps, '_ios' | '_android' | '_web'>;
-    _web?: Omit<EACheckBoxProps, '_ios' | '_android' | '_web'>;
+    _ios?: Omit<EACheckBoxProps, '_ios' | '_android' | '_web' | BreakpointKey>;
+    _android?: Omit<EACheckBoxProps, '_ios' | '_android' | '_web' | BreakpointKey>;
+    _web?: Omit<EACheckBoxProps, '_ios' | '_android' | '_web' | BreakpointKey>;
+    /** Props por tamaño de pantalla: se aplican desde ese ancho hacia arriba */
+    _xs?: Omit<EACheckBoxProps, '_ios' | '_android' | '_web' | BreakpointKey>; _sm?: Omit<EACheckBoxProps, '_ios' | '_android' | '_web' | BreakpointKey>; _md?: Omit<EACheckBoxProps, '_ios' | '_android' | '_web' | BreakpointKey>; _lg?: Omit<EACheckBoxProps, '_ios' | '_android' | '_web' | BreakpointKey>; _xl?: Omit<EACheckBoxProps, '_ios' | '_android' | '_web' | BreakpointKey>; _xxl?: Omit<EACheckBoxProps, '_ios' | '_android' | '_web' | BreakpointKey>;
 };
 
 const CHECKBOX_SIZES: Record<NonNullable<EACheckBoxProps['size']>, EACheckBoxProps> = {
@@ -65,7 +68,7 @@ export const CheckBox: React.FC<EACheckBoxProps> = (props) => {
                     // Centrado: la marca quedaba arriba a la izquierda de la caja
                     alignItems="center" justifyContent="center"
                     {...combinedProps._containerIcon}>
-                    {checked ? combinedProps.icon || <Icon name={'check'} as={'Feather'} color="white" {...combinedProps._icon} /> : null}
+                    {checked ? combinedProps.icon || <Icon name={'check'} color="white" {...combinedProps._icon} /> : null}
                 </Box>
             }
             _text={{ textAlign: 'left', ...combinedProps._text }}

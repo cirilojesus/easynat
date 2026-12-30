@@ -9,7 +9,7 @@ import { Icon } from "./Icon";
 import { openModal } from "./Modal";
 import { EATextProps, Text } from "./Text";
 import { useThemeProps } from "./utils/useThemeProps";
-import { jsValue, loadWebView, MissingWebView, toDataUri, webViewCanLoad, WebViewHandle, WebViewMessageEvent } from "./utils/webview";
+import { jsValue, loadWebView, MissingWebView, toDataUri, webViewCanLoad, WebViewHandle, WebViewMessageEvent, viewerFlex } from "./utils/webview";
 
 /* ---------------- Tipos ---------------- */
 
@@ -201,10 +201,10 @@ const VIEWER_SCRIPT = String.raw`(function () {
 
 /* ---------------- Componente ---------------- */
 
-const ArrowButton = ({ dir, onPress }: { dir: 'left' | 'right'; onPress: () => void }) => (
+const ArrowButton = ({ dir, inset, onPress }: { dir: 'left' | 'right'; inset: number; onPress: () => void }) => (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={dir === 'left' ? '←' : '→'} hitSlop={8}
-        style={({ pressed }) => ({ position: 'absolute', top: '50%', marginTop: -22, [dir]: 8, width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(0,0,0,0.35)', alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
-        <Icon as="Feather" name={dir === 'left' ? 'chevron-left' : 'chevron-right'} size={26} color={'white' as any} />
+        style={({ pressed }) => ({ position: 'absolute', top: '50%', marginTop: -22, [dir]: 8 + inset, width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(0,0,0,0.35)', alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
+        <Icon name={dir === 'left' ? 'chevron-left' : 'chevron-right'} size={26} color={'white' as any} />
     </Pressable>
 );
 
@@ -284,7 +284,7 @@ export const ImageViewer = forwardRef<ImageViewerRef, ImageViewerProps>((rawProp
     const title = item ? titleOf(item) : undefined;
 
     return (
-        <Box flex={1} style={{ backgroundColor }} overflow="hidden" {...boxProps}>
+        <Box flex={viewerFlex(boxProps)} style={{ backgroundColor }} overflow="hidden" {...boxProps}>
             <WebView
                 ref={web}
                 originWhitelist={['*']}
@@ -303,21 +303,21 @@ export const ImageViewer = forwardRef<ImageViewerRef, ImageViewerProps>((rawProp
             {chrome && (
                 <>
                     {/* Arriba: "2 / 5" y cerrar */}
-                    <View pointerEvents="box-none" style={[StyleSheet.absoluteFill, { paddingTop: onClose ? insets.top : 0 }]}>
+                    <View pointerEvents="box-none" style={[StyleSheet.absoluteFill, onClose && { paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right }]}>
                         <View pointerEvents="box-none" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', minHeight: 48, paddingHorizontal: 56 }}>
                             {many && indicator === 'counter' && <Text color="white" fontWeight="600">{`${index + 1} / ${images.length}`}</Text>}
                             {onClose && (
                                 <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="close" hitSlop={10}
                                     style={({ pressed }) => ({ position: 'absolute', right: 8, top: 6, width: 38, height: 38, borderRadius: 19, backgroundColor: 'rgba(0,0,0,0.4)', alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
-                                    <Icon as="Feather" name="x" size={22} color={'white' as any} />
+                                    <Icon name="x" size={22} color={'white' as any} />
                                 </Pressable>
                             )}
                         </View>
                     </View>
-                    {many && showArrows && !zoomed && index > 0 && <ArrowButton dir="left" onPress={() => goTo(index - 1)} />}
-                    {many && showArrows && !zoomed && index < images.length - 1 && <ArrowButton dir="right" onPress={() => goTo(index + 1)} />}
+                    {many && showArrows && !zoomed && index > 0 && <ArrowButton dir="left" inset={onClose ? insets.left : 0} onPress={() => goTo(index - 1)} />}
+                    {many && showArrows && !zoomed && index < images.length - 1 && <ArrowButton dir="right" inset={onClose ? insets.right : 0} onPress={() => goTo(index + 1)} />}
                     {/* Abajo: título, puntos o miniaturas y lo propio */}
-                    <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingBottom: onClose ? insets.bottom + 8 : 8, gap: 8 }}>
+                    <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingBottom: 8, gap: 8, ...(onClose && { paddingBottom: insets.bottom + 8, paddingLeft: insets.left, paddingRight: insets.right }) }}>
                         {title ? <Text color="white" textAlign="center" px={4} {..._title}>{title}</Text> : null}
                         {many && indicator === 'dots' && (
                             <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6 }}>
@@ -354,6 +354,9 @@ export const openImageViewer = (images: ImageViewerItem[], options?: Omit<ImageV
     return openModal({
         animationType: 'fade',
         buttonClose: false,
+        // De borde a borde: los botones ya dejan libre el área segura
+        safeAreaLeft: false,
+        safeAreaRight: false,
         _contentStyle: { h: '100%', my: 0, roundedTop: 0, roundedBottom: 0, bg: (rest.backgroundColor ?? 'black') as any },
         children: ({ close }) => <ImageViewer images={images} initialIndex={index} onClose={() => close()} {...rest} />,
     });

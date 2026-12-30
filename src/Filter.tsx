@@ -207,7 +207,7 @@ export const FilterChips: React.FC<FilterChipsProps> = ({ fields, value, store, 
         <Box key={key} flexDir="row" alignItems="center" gap={1} bg="light.50" rounded={20} pl={2.5} pr={1} py={1} {..._chip}>
             <Text fontSize={12} numberOfLines={1} style={{ maxWidth: 220 }} {..._chipText}>{text}</Text>
             <Pressable onPress={onPress} hitSlop={8} accessibilityRole="button" accessibilityLabel={label}>
-                <Icon as="Feather" name="x" size={14} color="gray.100" />
+                <Icon name="x" size={14} color="gray.100" />
             </Pressable>
         </Box>
     );
@@ -317,7 +317,7 @@ export const Filter = forwardRef<FilterRef, FilterProps>((rawProps, ref) => {
             ...(type === 'dateRange' && { type: 'date-range' }),
             ...(type === 'autocomplete' && { data: f.options ?? [], _item: { label: 'label', value: 'value' } }),
             // Texto sin label: una búsqueda (con su lupa)
-            ...(type === 'text' && !f.label && { iconLeft: <Icon as="Feather" name="search" size={16} color="silver.100" ml={3} />, returnKeyType: 'search' }),
+            ...(type === 'text' && !f.label && { iconLeft: <Icon name="search" size={16} color="silver.100" ml={3} />, returnKeyType: 'search' }),
         };
         const options = type === 'select'
             ? (f.options ?? []).map(o => <Select.Item key={String(o.value)} label={o.label} value={o.value} />)

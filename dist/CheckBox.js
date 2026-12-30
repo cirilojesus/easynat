@@ -42,7 +42,7 @@ const CheckBox = (props) => {
         }} icon={<Box_1.Box w={22} height={22} borderWidth={1} bg={checked ? combinedProps.colorScheme + '.100' : 'transparent'} borderColor={checked ? combinedProps.colorScheme + '.100' : 'light.200'} rounded={1} 
         // Centrado: la marca quedaba arriba a la izquierda de la caja
         alignItems="center" justifyContent="center" {...combinedProps._containerIcon}>
-                    {checked ? combinedProps.icon || <Icon_1.Icon name={'check'} as={'Feather'} color="white" {...combinedProps._icon}/> : null}
+                    {checked ? combinedProps.icon || <Icon_1.Icon name={'check'} color="white" {...combinedProps._icon}/> : null}
                 </Box_1.Box>} _text={Object.assign({ textAlign: 'left' }, combinedProps._text)}>
             {label}
         </Button_1.Button>);

@@ -1,3 +1,4 @@
+import type { BreakpointKey } from "./utils/breakpoints";
 import React, { useEffect, useRef, useState } from "react";
 import { TextInput, TextInputProps, StyleSheet, TextStyle, View } from "react-native";
 import { DEFAULT_PROPS } from "./utils/DEFAULT_PROPS";
@@ -9,10 +10,12 @@ import { Box, EABoxProps } from "./Box";
 import { ThemeColor } from "./theme";
 import { mergeProps, useThemeProps } from "./utils/useThemeProps";
 
-export type EATextInputProps = TextInputProps & Omit<EATextProps, '_ios' | '_android' | '_web'> & {
-    _ios?: Omit<EATextInputProps, '_ios' | '_android' | '_web'>;
-    _android?: Omit<EATextInputProps, '_ios' | '_android' | '_web'>;
-    _web?: Omit<EATextInputProps, '_ios' | '_android' | '_web'>;
+export type EATextInputProps = TextInputProps & Omit<EATextProps, '_ios' | '_android' | '_web' | BreakpointKey> & {
+    _ios?: Omit<EATextInputProps, '_ios' | '_android' | '_web' | BreakpointKey>;
+    _android?: Omit<EATextInputProps, '_ios' | '_android' | '_web' | BreakpointKey>;
+    _web?: Omit<EATextInputProps, '_ios' | '_android' | '_web' | BreakpointKey>;
+    /** Props por tamaño de pantalla: se aplican desde ese ancho hacia arriba */
+    _xs?: Omit<EATextInputProps, '_ios' | '_android' | '_web' | BreakpointKey>; _sm?: Omit<EATextInputProps, '_ios' | '_android' | '_web' | BreakpointKey>; _md?: Omit<EATextInputProps, '_ios' | '_android' | '_web' | BreakpointKey>; _lg?: Omit<EATextInputProps, '_ios' | '_android' | '_web' | BreakpointKey>; _xl?: Omit<EATextInputProps, '_ios' | '_android' | '_web' | BreakpointKey>; _xxl?: Omit<EATextInputProps, '_ios' | '_android' | '_web' | BreakpointKey>;
     label?: string;
     _label?: EATextProps,
     isPassword?: boolean;
@@ -20,7 +23,7 @@ export type EATextInputProps = TextInputProps & Omit<EATextProps, '_ios' | '_and
     isRequired?: boolean;
     iconLeft?: React.ReactElement,
     _containerStyle?: EABoxProps,
-    _focus?: Omit<EATextInputProps, '_ios' | '_android' | '_web' | '_focus'>;
+    _focus?: Omit<EATextInputProps, '_ios' | '_android' | '_web' | BreakpointKey | '_focus'>;
     _iconRight?: EAButtonProps,
     iconRight?: React.ReactElement,
     color?: ThemeColor;
@@ -145,7 +148,7 @@ export const Input: React.FC<EATextInputProps> = ({ style, ...props }) => {
                         mr={2}
                         marginVertical={4.5}
                         accessibilityLabel={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-                        icon={<Icon name={showPassword ? "eye-off" : 'eye'} as={'Feather'} size={16} />}
+                        icon={<Icon name={showPassword ? "eye-off" : 'eye'} size={16} />}
                         {..._iconRight}
                     />
                 )}

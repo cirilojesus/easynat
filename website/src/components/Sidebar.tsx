@@ -2,12 +2,14 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
+import { useUI } from '@/i18n/useUI';
 
 export type NavGroup = { title: string; items: { title: string; href: string }[] };
 
 const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 export function Sidebar({ groups }: { groups: NavGroup[] }) {
+    const { ui } = useUI();
     // Con trailingSlash las rutas acaban en /: se comparan sin ella
     const strip = (p: string) => (p.length > 1 ? p.replace(/\/$/, '') : p);
     const path = strip(usePathname() ?? '');
@@ -21,7 +23,7 @@ export function Sidebar({ groups }: { groups: NavGroup[] }) {
             <input
                 value={q}
                 onChange={e => setQ(e.target.value)}
-                placeholder="Buscar componente…"
+                placeholder={ui.findComponent}
                 className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-brand"
             />
             {shown.map(g => (
@@ -42,13 +44,13 @@ export function Sidebar({ groups }: { groups: NavGroup[] }) {
                     </ul>
                 </div>
             ))}
-            {!shown.length && <p className="text-muted">Sin resultados</p>}
+            {!shown.length && <p className="text-muted">{ui.noResults}</p>}
         </nav>
     );
     return (
         <>
             <button type="button" onClick={() => setOpen(o => !o)} className="mb-4 rounded-lg border border-border px-3 py-1.5 text-sm lg:hidden">
-                {open ? 'Cerrar menú' : 'Menú de la documentación'}
+                {open ? ui.closeMenu : ui.docsMenu}
             </button>
             {open && <div className="mb-8 lg:hidden">{nav}</div>}
             <aside className="sticky top-20 hidden max-h-[calc(100vh-6rem)] w-60 shrink-0 overflow-y-auto pr-2 pb-10 lg:block">{nav}</aside>

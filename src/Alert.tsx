@@ -9,7 +9,7 @@ export type EAAlertProps = EABoxProps & { colorScheme?: COLOR_SCHEME };
 // Contenido del aviso: lee theme.components.Alert (defaults y variantes, p. ej. variants.danger)
 const AlertContent = ({ message, ...props }: EAAlertProps & { message: string }) => {
     const [{ colorScheme, variant, ...rest }] = useThemeProps<EAAlertProps>('Alert', props, { defaults: { p: 3, _text: { color: 'white' } } });
-    return <Box safeAreaTop bg={colorScheme + '.100'} {...rest}>{message}</Box>;
+    return <Box safeAreaTop safeAreaLeft safeAreaRight bg={colorScheme + '.100'} {...rest}>{message}</Box>;
 };
 
 let currentAlert: RootSiblings | null = null;

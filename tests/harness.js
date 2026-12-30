@@ -67,7 +67,7 @@ const RN = {
   },
   useColorScheme: () => (globalThis.__scheme ?? 'light'),
   Appearance: { getColorScheme: () => (globalThis.__scheme ?? 'light'), addChangeListener: () => ({ remove() {} }) },
-  useWindowDimensions: () => ({ width: 400, height: 800 }),
+  useWindowDimensions: () => ({ width: env.windowWidth ?? 400, height: env.windowHeight ?? 800 }),
   // Como el real: ListHeaderComponent arriba y ListEmptyComponent sin datos (elemento o componente)
   FlatList: React.forwardRef((p, ref) => {
     const el = c => (c == null ? null : React.isValidElement(c) ? c : h(c));
@@ -138,9 +138,10 @@ const stubs = {
   'react-native-svg': svg,
   get 'react-native-webview'() { webviewLoads++; if (env.noWebView) throw new Error("Cannot find module 'react-native-webview'"); return { WebView } },
   'react-native-root-siblings': { __esModule: true, default: RootSiblings, RootSiblingParent: ({ children }) => children },
-  'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 20, bottom: 10, left: 0, right: 0 }), SafeAreaProvider: ({ children }) => children },
+  'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 20, bottom: 10, left: 0, right: 0, ...env.insets }), SafeAreaProvider: ({ children }) => children },
   '@react-native-async-storage/async-storage': { __esModule: true, default: { getItem: async k => store[k], setItem: async (k, v) => { store[k] = v }, removeItem: async k => { delete store[k] } } },
-  '@expo/vector-icons': new Proxy({}, { get: () => host('Icon') }),
+  // youricons/native se publica en TypeScript (lo compila Metro): aquí, un host con sus props
+  'youricons/native': { YIcon: host('Icon') },
 };
 const orig = Module._load;
 Module._load = function (r, ...a) { return stubs[r] || orig.call(this, r, ...a) };

@@ -1,3 +1,4 @@
+import type { BreakpointKey } from "./utils/breakpoints";
 import { COLOR_SCHEME, Theme, VARIANT_BUTTON } from './theme';
 import { EAPressableProps, Pressable } from "./Pressable";
 import React, { cloneElement, forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
@@ -14,17 +15,19 @@ import { mergeProps, useThemeProps } from "./utils/useThemeProps";
 
 export type ButtonChangeAnimation = 'zoom' | 'fade' | 'slide' | 'none';
 
-export type EAButtonProps = Omit<EAPressableProps, 'variant' | '_ios' | '_android' | '_web' | '_pressed'> & {
+export type EAButtonProps = Omit<EAPressableProps, 'variant' | '_ios' | '_android' | '_web' | BreakpointKey | '_pressed'> & {
     variant?: VARIANT_BUTTON | (string & {});
     colorScheme?: COLOR_SCHEME;
-    _ios?: Omit<EAButtonProps, '_ios' | '_android' | '_web'>;
-    _android?: Omit<EAButtonProps, '_ios' | '_android' | '_web'>;
-    _web?: Omit<EAButtonProps, '_ios' | '_android' | '_web'>;
-    _icon?: Partial<IconProps<any>>;
-    _iconRight?: Partial<IconProps<any>>;
-    icon?: React.ReactElement<IconProps<any>>
-    iconRight?: React.ReactElement<IconProps<any>>
-    _pressed?: Omit<EAButtonProps, '_ios' | '_android' | '_web' | '_pressed'>;
+    _ios?: Omit<EAButtonProps, '_ios' | '_android' | '_web' | BreakpointKey>;
+    _android?: Omit<EAButtonProps, '_ios' | '_android' | '_web' | BreakpointKey>;
+    _web?: Omit<EAButtonProps, '_ios' | '_android' | '_web' | BreakpointKey>;
+    /** Props por tamaño de pantalla: se aplican desde ese ancho hacia arriba */
+    _xs?: Omit<EAButtonProps, '_ios' | '_android' | '_web' | BreakpointKey>; _sm?: Omit<EAButtonProps, '_ios' | '_android' | '_web' | BreakpointKey>; _md?: Omit<EAButtonProps, '_ios' | '_android' | '_web' | BreakpointKey>; _lg?: Omit<EAButtonProps, '_ios' | '_android' | '_web' | BreakpointKey>; _xl?: Omit<EAButtonProps, '_ios' | '_android' | '_web' | BreakpointKey>; _xxl?: Omit<EAButtonProps, '_ios' | '_android' | '_web' | BreakpointKey>;
+    _icon?: Partial<IconProps>;
+    _iconRight?: Partial<IconProps>;
+    icon?: React.ReactElement<IconProps>
+    iconRight?: React.ReactElement<IconProps>
+    _pressed?: Omit<EAButtonProps, '_ios' | '_android' | '_web' | BreakpointKey | '_pressed'>;
     size?: 'sm' | 'md' | 'lg' | 'xl'
     /** Cargando (controlado): spinner y no se puede pulsar. También con ref.startLoading() o si onPress devuelve una promesa */
     isLoading?: boolean;
@@ -393,8 +396,8 @@ export const SlideButton = forwardRef<SlideButtonRef, SlideButtonProps>((rawProp
                     {state === 'loading'
                         ? <Spinner color="white" size="small" />
                         : doneState
-                            ? (completedIcon ?? <Icon as="Feather" name="check" size={22} color="white" />)
-                            : (icon ?? <Icon as="Feather" name="arrow-right" size={22} color="white" />)}
+                            ? (completedIcon ?? <Icon name="check" size={22} color="white" />)
+                            : (icon ?? <Icon name="arrow-right" size={22} color="white" />)}
                 </Box>
             </RNAnimated.View>
         </Box>

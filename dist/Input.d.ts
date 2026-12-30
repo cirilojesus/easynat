@@ -1,13 +1,21 @@
+import type { BreakpointKey } from "./utils/breakpoints";
 import React from "react";
 import { TextInputProps } from "react-native";
 import { EAButtonProps } from "./Button";
 import { EATextProps } from "./Text";
 import { EABoxProps } from "./Box";
 import { ThemeColor } from "./theme";
-export type EATextInputProps = TextInputProps & Omit<EATextProps, '_ios' | '_android' | '_web'> & {
-    _ios?: Omit<EATextInputProps, '_ios' | '_android' | '_web'>;
-    _android?: Omit<EATextInputProps, '_ios' | '_android' | '_web'>;
-    _web?: Omit<EATextInputProps, '_ios' | '_android' | '_web'>;
+export type EATextInputProps = TextInputProps & Omit<EATextProps, '_ios' | '_android' | '_web' | BreakpointKey> & {
+    _ios?: Omit<EATextInputProps, '_ios' | '_android' | '_web' | BreakpointKey>;
+    _android?: Omit<EATextInputProps, '_ios' | '_android' | '_web' | BreakpointKey>;
+    _web?: Omit<EATextInputProps, '_ios' | '_android' | '_web' | BreakpointKey>;
+    /** Props por tamaño de pantalla: se aplican desde ese ancho hacia arriba */
+    _xs?: Omit<EATextInputProps, '_ios' | '_android' | '_web' | BreakpointKey>;
+    _sm?: Omit<EATextInputProps, '_ios' | '_android' | '_web' | BreakpointKey>;
+    _md?: Omit<EATextInputProps, '_ios' | '_android' | '_web' | BreakpointKey>;
+    _lg?: Omit<EATextInputProps, '_ios' | '_android' | '_web' | BreakpointKey>;
+    _xl?: Omit<EATextInputProps, '_ios' | '_android' | '_web' | BreakpointKey>;
+    _xxl?: Omit<EATextInputProps, '_ios' | '_android' | '_web' | BreakpointKey>;
     label?: string;
     _label?: EATextProps;
     isPassword?: boolean;
@@ -15,7 +23,7 @@ export type EATextInputProps = TextInputProps & Omit<EATextProps, '_ios' | '_and
     isRequired?: boolean;
     iconLeft?: React.ReactElement;
     _containerStyle?: EABoxProps;
-    _focus?: Omit<EATextInputProps, '_ios' | '_android' | '_web' | '_focus'>;
+    _focus?: Omit<EATextInputProps, '_ios' | '_android' | '_web' | BreakpointKey | '_focus'>;
     _iconRight?: EAButtonProps;
     iconRight?: React.ReactElement;
     color?: ThemeColor;

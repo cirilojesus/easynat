@@ -30,7 +30,7 @@ export const FORMS: ComponentDoc[] = [
                 code: `<Input label="Nombre" placeholder="Escribe tu nombre" value={nombre} onChangeText={setNombre} />
 <Input label="Email" isFloat isRequired keyboardType="email-address" />
 <Input label="Contraseña" isFloat isPassword />
-<Input placeholder="Buscar" iconLeft={<Icon as="Feather" name="search" ml={3} color="gray" />} />`,
+<Input placeholder="Buscar" iconLeft={<Icon name="search" ml={3} color="gray" />} />`,
             },
             {
                 title: 'Textarea',

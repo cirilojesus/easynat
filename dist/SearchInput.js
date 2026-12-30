@@ -243,7 +243,7 @@ const SearchInput = (rawProps) => {
     const renderInput = (open, close) => {
         var _a, _b;
         return (<Input_1.Input value={text} {...props === null || props === void 0 ? void 0 : props._input} iconRight={(clearable && (text !== '' || (!multiple && value != null))) || ((_a = props === null || props === void 0 ? void 0 : props._input) === null || _a === void 0 ? void 0 : _a.iconRight) ? (<>
-                    {clearable && (text !== '' || (!multiple && value != null)) && (<Button_1.Button variant="ghost" colorScheme="secondary" rounded={40} p={1} mr={2} accessibilityLabel="Borrar" icon={<Icon_1.Icon name="close" as="AntDesign" size={14} color="silver"/>} {..._clearable} onPress={(e) => {
+                    {clearable && (text !== '' || (!multiple && value != null)) && (<Button_1.Button variant="ghost" colorScheme="secondary" rounded={40} p={1} mr={2} accessibilityLabel="Borrar" icon={<Icon_1.Icon name="x" size={14} color="silver"/>} {..._clearable} onPress={(e) => {
                         var _a, _b;
                         changeText('');
                         if (!multiple && value != null)
@@ -294,7 +294,7 @@ const SearchInput = (rawProps) => {
                     const label = getLabel(item);
                     return (<Box_1.Box key={label + i} variant={'badge'} {..._tag}>
                                 {label}
-                                <Button_1.Button rounded={40} colorScheme={'danger'} p={1} accessibilityLabel={`Quitar ${label}`} icon={<Icon_1.Icon name="close" as={'AntDesign'} size={12}/>} {..._tagRemove} onPress={(e) => {
+                                <Button_1.Button rounded={40} colorScheme={'danger'} p={1} accessibilityLabel={`Quitar ${label}`} icon={<Icon_1.Icon name="x" size={12}/>} {..._tagRemove} onPress={(e) => {
                             var _a, _b;
                             (_a = props.onChange) === null || _a === void 0 ? void 0 : _a.call(props, value.filter((_, j) => j !== i));
                             (_b = _tagRemove === null || _tagRemove === void 0 ? void 0 : _tagRemove.onPress) === null || _b === void 0 ? void 0 : _b.call(_tagRemove, e);

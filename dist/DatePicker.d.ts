@@ -107,7 +107,7 @@ export type DatePickerType = EAPressableProps & DateConfigType & Intl.DateTimeFo
      *   ('day', 'hour', 'minute', 'month', 'year' o 'weekday')
      */
     disabledDates?: DisabledDate[] | ((date: Date, unit: DateUnit) => boolean);
-    _icon?: Partial<IconProps<any>>;
+    _icon?: Partial<IconProps>;
     icon?: React.ReactElement | boolean;
     label?: string;
     _label?: EATextProps;

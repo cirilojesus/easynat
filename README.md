@@ -7,13 +7,13 @@
 
 # easynat
 
-Componentes de React Native listos para usar, con tema claro y oscuro, props de estilo cortas y variantes que se combinan.
+Componentes de React Native listos para usar en iOS, Android y web, con tema claro y oscuro, props de estilo cortas y variantes que se combinan.
 
-> **English:** a React Native UI library with 40+ ready-to-use components: theming with built-in dark mode, short style props,
-> forms with validation, charts, tables, sliders, date pickers, an image editor and a PDF viewer. Documentation (in Spanish):
+> **English:** a React Native UI library with 40+ ready-to-use components for iOS, Android and web: theming with built-in dark mode, short style props,
+> forms with validation, charts, tables, sliders, date pickers, an image editor and a PDF viewer. Documentation:
 > **[easynat.web.app](https://easynat.web.app)**.
 
-📖 **Documentación, ejemplos y capturas: [easynat.web.app](https://easynat.web.app)**
+📖 **Documentación, ejemplos y capturas: [easynat.web.app/es](https://easynat.web.app/es/)**
 
 ## Qué trae
 
@@ -35,18 +35,21 @@ Además: modo oscuro con colores semánticos, idiomas (i18n) con el idioma del d
 Con Expo:
 
 ```bash
-npx expo install easynat react-native-reanimated react-native-worklets react-native-svg react-native-safe-area-context react-native-root-siblings @react-native-async-storage/async-storage @expo/vector-icons
+npx expo install easynat react-native-reanimated react-native-worklets react-native-svg react-native-safe-area-context react-native-root-siblings @react-native-async-storage/async-storage
 ```
 
 Sin Expo (React Native CLI): instala los mismos paquetes con `npm install` y sigue la instalación nativa de cada uno
-(Reanimated necesita su plugin de Babel). `@expo/vector-icons` necesita los módulos de Expo en el proyecto:
-`npx install-expo-modules@latest`.
+(Reanimated necesita su plugin de Babel).
 
 `react-native-worklets` solo hace falta con Reanimated 4.
 
+### Web
+
+Funciona con react-native-web. En Expo, `npx expo install react-dom react-native-web @expo/metro-runtime` y `npx expo start --web`.
+
 ### Opcional: componentes con WebView
 
-RichTextEditor, ImageViewer, ImageEditor y PDFViewer necesitan `react-native-webview`. Si no lo usas, no hace falta instalarlo:
+RichTextEditor, ImageViewer, ImageEditor y PDFViewer necesitan `react-native-webview`. Si no lo usas, o solo compilas para web, no hace falta instalarlo:
 
 ```bash
 npx expo install react-native-webview
@@ -90,6 +93,21 @@ Los colores se usan por nombre del tema:
 <Box p={4} mt={2} bg="primary.50" rounded={3} shadow={2} flexDir="row" gap={2} />
 ```
 
+Por tamaño de pantalla, de menor a mayor (`_sm` 576, `_md` 768, `_lg` 992, `_xl` 1200, `_xxl` 1400):
+
+```tsx
+<Box gap={2} _md={{ flexDir: 'row', p: 6 }} />
+```
+
+### Iconos
+
+Los de [youricons](https://youricons-3af51.web.app), sin fuentes que cargar. Los de otra librería, con `as`:
+
+```tsx
+<Icon name="heart" variant="duotone" color="danger.100" />
+<Icon as={Feather} name="feather" />
+```
+
 ### Tema y modo oscuro
 
 Solo se pone lo que cambia; lo de `light` vale también para el oscuro:
@@ -101,6 +119,8 @@ const theme = {
         components: { Button: { rounded: 2, variants: { pill: { rounded: 40 } } } },
     },
     dark: { colors: { background: '#000000' } },
+    // Los temas que quieras, a partir de otro: setMode('ocean')
+    ocean: { extends: 'dark', colors: { background: '#04121f', 'primary.100': '#22d3ee' } },
 };
 
 <ThemeProvider theme={theme} defaultMode="system">…</ThemeProvider>

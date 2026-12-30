@@ -36,7 +36,9 @@ const Switch = (props) => {
     trackColor={{
             false: theme.colors['muted.100'],
             true: theme.colors[colorScheme + '.100'],
-        }} thumbColor={theme.colors['white']} ios_backgroundColor={theme.colors['muted.100']} {...rest} onLayout={e => {
+        }} thumbColor={theme.colors['white']} 
+    // En web, encendido, la bolita es verde si no se dice otra cosa
+    {...(react_native_1.Platform.OS === 'web' && { activeThumbColor: theme.colors['white'] })} ios_backgroundColor={theme.colors['muted.100']} {...rest} onLayout={e => {
             var _a;
             const { width, height } = e.nativeEvent.layout;
             if (Math.round(width) !== Math.round(size.w) || Math.round(height) !== Math.round(size.h))

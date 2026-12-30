@@ -23,7 +23,7 @@ const useThemeProps_1 = require("./utils/useThemeProps");
 const AlertContent = (_a) => {
     var { message } = _a, props = __rest(_a, ["message"]);
     const [_b] = (0, useThemeProps_1.useThemeProps)('Alert', props, { defaults: { p: 3, _text: { color: 'white' } } }), { colorScheme, variant } = _b, rest = __rest(_b, ["colorScheme", "variant"]);
-    return <Box_1.Box safeAreaTop bg={colorScheme + '.100'} {...rest}>{message}</Box_1.Box>;
+    return <Box_1.Box safeAreaTop safeAreaLeft safeAreaRight bg={colorScheme + '.100'} {...rest}>{message}</Box_1.Box>;
 };
 let currentAlert = null;
 let timer = null;

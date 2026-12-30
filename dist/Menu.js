@@ -45,6 +45,7 @@ var __rest = (this && this.__rest) || function (s, e) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Menu = void 0;
+const back_1 = require("./utils/back");
 const react_1 = __importStar(require("react"));
 const react_native_1 = require("react-native");
 const DEFAULT_PROPS_1 = require("./utils/DEFAULT_PROPS");
@@ -115,15 +116,18 @@ function MenuContent({ triggerLayout, positioned, placement, menuDir, useTrigger
     // Tamaño del menú (se conoce tras el primer layout; hasta entonces no se muestra)
     const [menuSize, setMenuSize] = (0, react_1.useState)({ w: 0, h: 0 });
     const width = useTriggerWidth ? triggerLayout.width : menuSize.w;
-    const clampLeft = (x) => Math.min(Math.max(x, EDGE), Math.max(window.width - width - EDGE, EDGE));
+    // Sin salirse por los lados, tampoco del área segura (móvil girado)
+    const minLeft = insets.left + EDGE;
+    const maxRight = window.width - insets.right - EDGE;
+    const clampLeft = (x) => Math.min(Math.max(x, minLeft), Math.max(maxRight - width, minLeft));
     const spaceBelow = window.height - keyboardHeight - insets.bottom - (triggerLayout.y + triggerLayout.height) - GAP - EDGE;
     const spaceAbove = triggerLayout.y - insets.top - GAP - EDGE;
     let position;
     let offset;
     if (placement === 'right' || placement === 'left') {
         // Al lado del trigger (submenús), alineado con su parte superior; si no cabe, al otro lado
-        const spaceRight = window.width - (triggerLayout.x + triggerLayout.width) - GAP - EDGE;
-        const spaceLeft = triggerLayout.x - GAP - EDGE;
+        const spaceRight = maxRight - (triggerLayout.x + triggerLayout.width) - GAP;
+        const spaceLeft = triggerLayout.x - GAP - minLeft;
         const side = fixedPlacement ? placement : placement === 'right'
             ? (spaceRight < width && spaceLeft > spaceRight ? 'left' : 'right')
             : (spaceLeft < width && spaceRight > spaceLeft ? 'right' : 'left');
@@ -297,7 +301,7 @@ function InternalMenu(rawProps, ref) {
     (0, react_1.useEffect)(() => {
         if (!mounted)
             return;
-        const sub = react_native_1.BackHandler.addEventListener("hardwareBackPress", () => {
+        const sub = (0, back_1.onBack)(() => {
             if (!isOpen.current)
                 return false;
             close();

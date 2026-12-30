@@ -69,7 +69,7 @@ const RotatingIcon = ({ progress, icon, ...iconProps }: { progress: SharedValue<
     const style = useAnimatedStyle(() => ({ transform: [{ rotate: `${progress.value * 180}deg` }] }));
     return (
         <Animated.View style={style}>
-            {icon ? React.cloneElement(icon, { ...iconProps, ...icon.props }) : <Icon as="Feather" name="chevron-down" {...iconProps} />}
+            {icon ? React.cloneElement(icon, { ...iconProps, ...icon.props }) : <Icon name="chevron-down" {...iconProps} />}
         </Animated.View>
     );
 };

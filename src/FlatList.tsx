@@ -15,6 +15,8 @@ export type EAFlatListProps<T> = FlatListProps<T> &
         _ios?: EAFlatListProps<T>;
         _android?: EAFlatListProps<T>;
         _web?: EAFlatListProps<T>;
+        /** Props por tamaño de pantalla: se aplican desde ese ancho hacia arriba */
+        _xs?: EAFlatListProps<T>; _sm?: EAFlatListProps<T>; _md?: EAFlatListProps<T>; _lg?: EAFlatListProps<T>; _xl?: EAFlatListProps<T>; _xxl?: EAFlatListProps<T>;
         _contentContainerStyle?: EABoxProps;
         variant?: (string & {});
     };

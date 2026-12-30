@@ -7,7 +7,9 @@ import { Box, EABoxProps } from "./Box";
 import { EAButtonProps, Button } from "./Button";
 import { COLOR_SCHEME } from "./theme";
 import { FlatList } from "./FlatList";
-import { View } from "react-native";
+import { useWindowDimensions, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ScrollView } from "./ScrollView";
 import { Menu } from "./Menu";
 import { Label, LabelRef } from "./Label";
 import { useThemeProps } from "./utils/useThemeProps";
@@ -107,7 +109,7 @@ export type DatePickerType = EAPressableProps & DateConfigType & Intl.DateTimeFo
      *   ('day', 'hour', 'minute', 'month', 'year' o 'weekday')
      */
     disabledDates?: DisabledDate[] | ((date: Date, unit: DateUnit) => boolean);
-    _icon?: Partial<IconProps<any>>;
+    _icon?: Partial<IconProps>;
     icon?: React.ReactElement | boolean,
     label?: string;
     _label?: EATextProps,
@@ -387,17 +389,17 @@ function Stepper({ label, menu, onPrev, onNext, prevDisabled, nextDisabled, colo
     prevDisabled?: boolean;
     nextDisabled?: boolean;
     colorScheme: COLOR_SCHEME;
-    iconLeft?: React.ReactElement<IconProps<any>>;
-    iconRight?: React.ReactElement<IconProps<any>>;
+    iconLeft?: React.ReactElement<IconProps>;
+    iconRight?: React.ReactElement<IconProps>;
 } & EABoxProps) {
     return (
         <Box flexDir="row" alignItems="center" flex={1} {...props}>
-            <Button variant="ghost" colorScheme={colorScheme} rounded={40} icon={iconLeft || <Icon name="minus" as="AntDesign" />}
+            <Button variant="ghost" colorScheme={colorScheme} rounded={40} icon={iconLeft || <Icon name="minus" />}
                 disabled={prevDisabled} onPress={onPrev} />
             {menu
                 ? <PickerMenu label={label} colorScheme={colorScheme} {...menu} />
                 : <Text flex={1} textAlign="center">{label}</Text>}
-            <Button variant="ghost" colorScheme={colorScheme} rounded={40} icon={iconRight || <Icon name="plus" as="AntDesign" />}
+            <Button variant="ghost" colorScheme={colorScheme} rounded={40} icon={iconRight || <Icon name="plus" />}
                 disabled={nextDisabled} onPress={onNext} />
         </Box>
     );
@@ -406,7 +408,8 @@ function Stepper({ label, menu, onPrev, onNext, prevDisabled, nextDisabled, colo
 type DayStatus = 'edge' | 'range' | 'none';
 
 /** Un día del calendario. Memorizado: al elegir un día solo se repintan los que cambian de estado */
-const DayCell = memo(({ day, label, status, disabled, colorScheme, button, onPress }: {
+const DayCell = memo(({ day, label, status, disabled, colorScheme, compact, button, onPress }: {
+    compact?: boolean;
     day: number; label: string; status: DayStatus; disabled: boolean; colorScheme: COLOR_SCHEME;
     button?: EAButtonProps; onPress: (day: number) => void;
 }) => (
@@ -415,9 +418,9 @@ const DayCell = memo(({ day, label, status, disabled, colorScheme, button, onPre
         variant={status === 'edge' ? "solid" : status === 'range' ? "outline" : "ghost"}
         w={'11%'}
         mx="1.5%"
-        my={1}
+        my={compact ? 0.5 : 1}
         px={1}
-        py={10}
+        py={compact ? 1.5 : 10}
         borderWidth={1}
         borderColor={status === 'range' ? undefined : "transparent"}
         disabled={disabled}
@@ -433,7 +436,8 @@ const DayCell = memo(({ day, label, status, disabled, colorScheme, button, onPre
  * Cuadrícula del mes: filas de 7, con el día 1 en la columna de su día de la semana. Sin FlatList
  * (sin scroll no aporta nada y pintaba los días por tandas): se pinta entero en un frame.
  */
-const CalendarGrid = memo(({ year, month, firstDay, dayLabels, isEdge, isDayDisabled, rangeStart, rangeEnd, lo, hi, colorScheme, button, onDay }: {
+const CalendarGrid = memo(({ year, month, firstDay, dayLabels, isEdge, isDayDisabled, rangeStart, rangeEnd, lo, hi, colorScheme, compact, button, onDay }: {
+    compact?: boolean;
     year: number; month: number; firstDay: WeekDay; dayLabels: string[];
     isEdge: (day: number) => boolean; isDayDisabled: (y: number, m: number, d: number) => boolean; rangeStart?: number; rangeEnd?: number;
     lo?: number; hi?: number; colorScheme: COLOR_SCHEME; button?: EAButtonProps; onDay: (day: number) => void;
@@ -447,7 +451,7 @@ const CalendarGrid = memo(({ year, month, firstDay, dayLabels, isEdge, isDayDisa
     for (let i = 0; i < cells.length; i += 7) rows.push(cells.slice(i, i + 7));
 
     return (
-        <Box p={2}>
+        <Box p={2} pt={compact ? 1 : 2}>
             {rows.map((row, r) => (
                 <Box key={r} flexDir="row">
                     {row.map((day, c) => {
@@ -459,7 +463,7 @@ const CalendarGrid = memo(({ year, month, firstDay, dayLabels, isEdge, isDayDisa
                             <DayCell key={c} day={day} label={dayLabels[day - 1]} status={status}
                                 // Por día completo: con minValue="today" el día de hoy se puede elegir
                                 disabled={!overlaps(ts, ts + DAY_MS - 1, lo, hi) || isDayDisabled(year, month, day)}
-                                colorScheme={colorScheme} button={button} onPress={onDay} />
+                                colorScheme={colorScheme} compact={compact} button={button} onPress={onDay} />
                         );
                     })}
                 </Box>
@@ -546,6 +550,12 @@ export function DatePicker(rawProps: DatePickerType) {
 
     const [state, setState] = useState(initDatePicker);
     const setPart = <K extends keyof typeof state>(k: K, v: typeof state[K]) => setState(s => ({ ...s, [k]: v }));
+
+    // Poco alto (móvil girado): el calendario va a la derecha y lo demás a la izquierda, y las listas se acortan
+    const window = useWindowDimensions();
+    const insets = useSafeAreaInsets();
+    const compact = window.width > window.height && window.height < 560;
+    const listHeight = Math.max(ITEM_HEIGHT * 2, Math.min(365, window.height - insets.top - insets.bottom - 110));
 
     const modal = useRef<EAModalRef>(null);
     const labelRef = useRef<LabelRef>(null);
@@ -825,8 +835,125 @@ export function DatePicker(rawProps: DatePickerType) {
                     ? `${confirmed?.start?.format || confirmed?.format}${confirmed?.end?.format ? " - " + confirmed.end.format : ""}`
                     // Label flotante sin valor: el label hace de placeholder (el espacio mantiene el alto)
                     : isFloat && label ? ' ' : placeholder}
-                {icon === true ? <Icon name="calendar" as={'Feather'} color={'dark.50'} {..._icon} /> : icon}
+                {icon === true ? <Icon name="calendar" color={'dark.50'} {..._icon} /> : icon}
             </Pressable>
+    );
+
+    // Las partes del calendario, para colocarlas en vertical o en dos columnas
+    const steppers = fullPicker && (
+        <Box flexDir={compact ? 'column' : 'row'} p={3} gap={compact ? 2 : 4}>
+            <Stepper
+                flex={compact ? undefined : 1}
+                label={currentYearLabel}
+                iconLeft={<Icon name="arrow-left" />}
+                iconRight={<Icon name="arrow-right" />}
+                prevDisabled={!yearAllowed(year! - 1)}
+                nextDisabled={!yearAllowed(year! + 1)}
+                onPrev={() => goTo(year! - 1, month!)}
+                onNext={() => goTo(year! + 1, month!)}
+                menu={{ options: yearOptions, selected: year!, onSelect: y => goTo(y, month!), infinite: years }}
+                colorScheme={colorScheme}
+            />
+            <Stepper
+                flex={compact ? undefined : 1}
+                label={monthLabels[month!]}
+                iconLeft={<Icon name="arrow-left" />}
+                iconRight={<Icon name="arrow-right" />}
+                prevDisabled={!monthAllowed(prevMonth.getFullYear(), prevMonth.getMonth())}
+                nextDisabled={!monthAllowed(nextMonth.getFullYear(), nextMonth.getMonth())}
+                onPrev={() => goTo(year!, month! - 1)}
+                onNext={() => goTo(year!, month! + 1)}
+                menu={{ options: monthOptions, selected: month!, onSelect: m => goTo(year!, m) }}
+                colorScheme={colorScheme}
+            />
+        </Box>
+    );
+    const calendar = fullPicker && (
+        <>
+            <Box flexDir="row" p={2} py={compact ? 1 : 2} bg="light.50">
+                {weekdayLabels.map((w, i) =>
+                    <Text key={i} w="11%" mx="1.5%" textAlign="center" {..._weekdays?._text}>{w}</Text>
+                )}
+            </Box>
+            <CalendarGrid
+                year={year!}
+                month={month!}
+                firstDay={firstDay}
+                dayLabels={dayLabels}
+                isEdge={isEdge}
+                isDayDisabled={isDayDisabled}
+                rangeStart={isRange ? startTs : undefined}
+                rangeEnd={isRange ? endTs : undefined}
+                lo={lo}
+                hi={hi}
+                colorScheme={colorScheme}
+                compact={compact}
+                button={_days?._button}
+                onDay={onDay}
+            />
+        </>
+    );
+    const timeSteppers = isDatetime && (
+        <Box flexDir="row" p={3} py={compact ? 0 : 3} gap={compact ? 1 : 12} alignItems="center">
+            <Stepper
+                label={hourLabels[hour!]}
+                borderWidth={1}
+                borderColor="light.100"
+                rounded={2}
+                prevDisabled={prevHour == null}
+                nextDisabled={nextHour == null}
+                onPrev={() => prevHour != null && setTime(...fitTime(baseDay, baseFields, prevHour, minute!))}
+                onNext={() => nextHour != null && setTime(...fitTime(baseDay, baseFields, nextHour, minute!))}
+                menu={{ options: hourOptions, selected: hour!, onSelect: h => setTime(...fitTime(baseDay, baseFields, h, minute!)) }}
+                colorScheme={colorScheme}
+            />
+            <Text>:</Text>
+            <Stepper
+                label={minuteLabels[minute!]}
+                borderWidth={1}
+                borderColor="light.100"
+                rounded={2}
+                prevDisabled={prevMinute == null}
+                nextDisabled={nextMinute == null}
+                onPrev={() => prevMinute != null && setTime(hour!, prevMinute)}
+                onNext={() => nextMinute != null && setTime(hour!, nextMinute)}
+                menu={{ options: minuteOptions, selected: minute!, onSelect: m => setTime(hour!, m) }}
+                colorScheme={colorScheme}
+            />
+        </Box>
+    );
+    const buttons = (
+        <Box flexDir="row" p={3} mt={compact ? undefined : 1} style={{ gap: 12 }}>
+            {clearable &&
+                <Button
+                    variant="ghost"
+                    colorScheme={colorScheme}
+                    flex={1}
+                    children={libT("clear")}
+                    // Sin nada que borrar (ni confirmado ni elegido) no hace falta
+                    disabled={!hasValue && !(isRange ? draft?.start : draft)}
+                    {..._buttonClear}
+                    onPress={clear}
+                />
+            }
+            <Button
+                variant="outline"
+                colorScheme={colorScheme}
+                flex={1}
+                children={libT("cancel")}
+                {..._buttonCancel}
+                onPress={() => modal.current?.close()}
+            />
+            <Button
+                flex={1}
+                colorScheme={colorScheme}
+                children={libT("done")}
+                {..._buttonDone}
+                // Rango a medias (inicio sin fin): no se puede confirmar hasta elegir las dos fechas
+                disabled={isRange && !!draft?.start && !draft?.end || _buttonDone?.disabled}
+                onPress={commit}
+            />
+        </Box>
     );
 
     return (
@@ -842,84 +969,22 @@ export function DatePicker(rawProps: DatePickerType) {
 
             <Modal ref={modal} _contentStyle={{ h: "auto", roundedTop: 40 }} buttonClose={false}>
 
-                {fullPicker &&
-                    <>
-                        <Box flexDir="row" p={3} gap={4}>
-                            <Stepper
-                                label={currentYearLabel}
-                                iconLeft={<Icon name="arrow-left" as="Feather" />}
-                                iconRight={<Icon name="arrow-right" as="Feather" />}
-                                prevDisabled={!yearAllowed(year! - 1)}
-                                nextDisabled={!yearAllowed(year! + 1)}
-                                onPrev={() => goTo(year! - 1, month!)}
-                                onNext={() => goTo(year! + 1, month!)}
-                                menu={{ options: yearOptions, selected: year!, onSelect: y => goTo(y, month!), infinite: years }}
-                                colorScheme={colorScheme}
-                            />
-                            <Stepper
-                                label={monthLabels[month!]}
-                                iconLeft={<Icon name="arrow-left" as="Feather" />}
-                                iconRight={<Icon name="arrow-right" as="Feather" />}
-                                prevDisabled={!monthAllowed(prevMonth.getFullYear(), prevMonth.getMonth())}
-                                nextDisabled={!monthAllowed(nextMonth.getFullYear(), nextMonth.getMonth())}
-                                onPrev={() => goTo(year!, month! - 1)}
-                                onNext={() => goTo(year!, month! + 1)}
-                                menu={{ options: monthOptions, selected: month!, onSelect: m => goTo(year!, m) }}
-                                colorScheme={colorScheme}
-                            />
+                {fullPicker && (compact
+                    ? <Box flexDir="row" flexShrink={1}>
+                        <Box flex={1} justifyContent="space-between" py={1}>
+                            <Box>
+                                {steppers}
+                                {timeSteppers}
+                            </Box>
+                            {buttons}
                         </Box>
-                        <Box flexDir="row" p={2} bg="light.50">
-                            {weekdayLabels.map((w, i) =>
-                                <Text key={i} w="11%" mx="1.5%" textAlign="center" {..._weekdays?._text}>{w}</Text>
-                            )}
-                        </Box>
-                        <CalendarGrid
-                            year={year!}
-                            month={month!}
-                            firstDay={firstDay}
-                            dayLabels={dayLabels}
-                            isEdge={isEdge}
-                            isDayDisabled={isDayDisabled}
-                            rangeStart={isRange ? startTs : undefined}
-                            rangeEnd={isRange ? endTs : undefined}
-                            lo={lo}
-                            hi={hi}
-                            colorScheme={colorScheme}
-                            button={_days?._button}
-                            onDay={onDay}
-                        />
-                    </>
-                }
-
-                {isDatetime && (
-                    <Box flexDir="row" p={3} gap={12} alignItems="center">
-                        <Stepper
-                            label={hourLabels[hour!]}
-                            borderWidth={1}
-                            borderColor="light.100"
-                            rounded={2}
-                            prevDisabled={prevHour == null}
-                            nextDisabled={nextHour == null}
-                            onPrev={() => prevHour != null && setTime(...fitTime(baseDay, baseFields, prevHour, minute!))}
-                            onNext={() => nextHour != null && setTime(...fitTime(baseDay, baseFields, nextHour, minute!))}
-                            menu={{ options: hourOptions, selected: hour!, onSelect: h => setTime(...fitTime(baseDay, baseFields, h, minute!)) }}
-                            colorScheme={colorScheme}
-                        />
-                        <Text>:</Text>
-                        <Stepper
-                            label={minuteLabels[minute!]}
-                            borderWidth={1}
-                            borderColor="light.100"
-                            rounded={2}
-                            prevDisabled={prevMinute == null}
-                            nextDisabled={nextMinute == null}
-                            onPrev={() => prevMinute != null && setTime(hour!, prevMinute)}
-                            onNext={() => nextMinute != null && setTime(hour!, nextMinute)}
-                            menu={{ options: minuteOptions, selected: minute!, onSelect: m => setTime(hour!, m) }}
-                            colorScheme={colorScheme}
-                        />
+                        <ScrollView flex={1.4} flexGrow={1.4} showsVerticalScrollIndicator={false}>{calendar}</ScrollView>
                     </Box>
-                )}
+                    : <>
+                        {steppers}
+                        {calendar}
+                        {timeSteppers}
+                    </>)}
 
                 {(type == 'month-year' || type == 'year' || type == 'month') &&
                     <Box flexDir="row" px={1} pt={4}>
@@ -929,6 +994,7 @@ export function DatePicker(rawProps: DatePickerType) {
                                 selected={draft?.year}
                                 anchor={year}
                                 colorScheme={colorScheme}
+                                height={listHeight}
                                 infinite={years}
                                 onChange={e => {
                                     // month-year: si con el mes actual (o enero) queda fuera de los límites, el mes se ajusta al límite
@@ -942,6 +1008,7 @@ export function DatePicker(rawProps: DatePickerType) {
                             <OptionList
                                 options={monthOptions}
                                 selected={draft?.month}
+                                height={listHeight}
                                 anchor={month}
                                 colorScheme={colorScheme}
                                 onChange={e => setPart('draft', toDetails(new Date(draft?.year ?? year, e), defaultCfg))}
@@ -955,6 +1022,7 @@ export function DatePicker(rawProps: DatePickerType) {
                         <OptionList
                             options={hourOptions}
                             selected={draft?.hour}
+                            height={listHeight}
                             colorScheme={colorScheme}
                             onChange={e => {
                                 const date = toDetails(new Date(2000, 0, 1, e, draft?.minute || 0), defaultCfg)
@@ -964,6 +1032,7 @@ export function DatePicker(rawProps: DatePickerType) {
                         <OptionList
                             options={minuteOptions}
                             selected={draft?.minute}
+                            height={listHeight}
                             colorScheme={colorScheme}
                             onChange={e => {
                                 const date = toDetails(new Date(2000, 0, 1, draft?.hour || 0, e), defaultCfg)
@@ -979,43 +1048,13 @@ export function DatePicker(rawProps: DatePickerType) {
                             options={weekdayOptions}
                             selected={draft?.weekday}
                             colorScheme={colorScheme}
-                            height="auto"
+                            height={compact ? listHeight : 'auto'}
                             onChange={e => setPart('draft', toDetails(new Date(2012, 0, e + 1), defaultCfg))}
                         />
                     </Box>
                 }
 
-                <Box flexDir="row" p={3} mt={1} style={{ gap: 12 }}>
-                    {clearable &&
-                        <Button
-                            variant="ghost"
-                            colorScheme={colorScheme}
-                            flex={1}
-                            children={libT("clear")}
-                            // Sin nada que borrar (ni confirmado ni elegido) no hace falta
-                            disabled={!hasValue && !(isRange ? draft?.start : draft)}
-                            {..._buttonClear}
-                            onPress={clear}
-                        />
-                    }
-                    <Button
-                        variant="outline"
-                        colorScheme={colorScheme}
-                        flex={1}
-                        children={libT("cancel")}
-                        {..._buttonCancel}
-                        onPress={() => modal.current?.close()}
-                    />
-                    <Button
-                        flex={1}
-                        colorScheme={colorScheme}
-                        children={libT("done")}
-                        {..._buttonDone}
-                        // Rango a medias (inicio sin fin): no se puede confirmar hasta elegir las dos fechas
-                        disabled={isRange && !!draft?.start && !draft?.end || _buttonDone?.disabled}
-                        onPress={commit}
-                    />
-                </Box>
+                {!(fullPicker && compact) && buttons}
             </Modal>
         </>
     );

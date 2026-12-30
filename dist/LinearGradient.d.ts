@@ -15,6 +15,13 @@ export type EALinearGradientProps = SvgProps & EADefaultProps & {
     _ios?: EALinearGradientProps;
     _android?: EALinearGradientProps;
     _web?: EALinearGradientProps;
+    /** Props por tamaño de pantalla: se aplican desde ese ancho hacia arriba */
+    _xs?: EALinearGradientProps;
+    _sm?: EALinearGradientProps;
+    _md?: EALinearGradientProps;
+    _lg?: EALinearGradientProps;
+    _xl?: EALinearGradientProps;
+    _xxl?: EALinearGradientProps;
     variant?: (string & {});
 };
 export declare const EALinearGradient: React.FC<EALinearGradientProps>;

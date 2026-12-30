@@ -388,7 +388,7 @@ function AsyncListBase<T>(props: AsyncListProps<T>) {
     ) : state.status === 'success' ? (
         emptyComponent ?? (
             <Box alignItems="center" p={6} gap={8} {..._empty}>
-                <Icon as="Feather" name="inbox" size={40} color="silver.100" />
+                <Icon name="inbox" size={40} color="silver.100" />
                 <Text color="gray" {..._emptyText}>{emptyText ?? libT('noResults')}</Text>
             </Box>
         )
@@ -431,10 +431,10 @@ function AsyncListBase<T>(props: AsyncListProps<T>) {
 
 const ErrorBox = ({ accent, onRetry, compact, _error }: { accent: string; onRetry: () => void; compact?: boolean; _error?: EABoxProps }) => (
     <Box alignItems="center" gap={compact ? 4 : 8} p={compact ? 3 : 6} {..._error}>
-        {!compact && <Icon as="Feather" name="wifi-off" size={36} color="silver.100" />}
+        {!compact && <Icon name="wifi-off" size={36} color="silver.100" />}
         <Text color="gray" fontSize={compact ? 13 : 14}>{libT('loadError')}</Text>
         <Pressable onPress={onRetry} accessibilityRole="button" hitSlop={8} style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1, flexDirection: 'row', alignItems: 'center', gap: 6 })}>
-            <Icon as="Feather" name="refresh-cw" size={14} color={accent as any} />
+            <Icon name="refresh" size={14} color={accent as any} />
             <Text color={accent as any} fontWeight="700">{libT('retry')}</Text>
         </Pressable>
     </Box>

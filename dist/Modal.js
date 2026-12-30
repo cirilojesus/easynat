@@ -50,8 +50,10 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.Modal = exports.closeAllModals = exports.isModalOpen = exports.closeModal = void 0;
 exports.openModal = openModal;
 // Modal.tsx
+const back_1 = require("./utils/back");
 const react_1 = __importStar(require("react"));
 const react_native_1 = require("react-native");
+const react_native_safe_area_context_1 = require("react-native-safe-area-context");
 const Portal_1 = require("./Portal");
 const touches_1 = require("./utils/touches");
 const react_native_root_siblings_1 = __importDefault(require("react-native-root-siblings"));
@@ -92,8 +94,7 @@ const closeAllModals = () => {
 exports.closeAllModals = closeAllModals;
 const AnimatedPressable = react_native_1.Animated.createAnimatedComponent(react_native_1.Pressable);
 /** Estilo animado del contenido según animationType (progress va de 0 = cerrado a 1 = abierto) */
-const contentAnimationStyle = (progress, type = 'slideUp') => {
-    const { width, height } = react_native_1.Dimensions.get('window');
+const contentAnimationStyle = (progress, { width, height }, type = 'slideUp') => {
     const range = (from, to) => progress.interpolate({ inputRange: [0, 1], outputRange: [from, to] });
     switch (type) {
         case 'slideDown': return { transform: [{ translateY: range(-height, 0) }] };
@@ -108,9 +109,12 @@ const contentAnimationStyle = (progress, type = 'slideUp') => {
 /* ---------------- INTERNAL COMPONENT ---------------- */
 const MODAL_MERGE_KEYS = ['header'];
 function InternalModal(props, ref) {
-    var _a, _b, _c, _d, _e, _f, _g, _h, _j;
+    var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m, _o, _p;
     // defaultOpen: el estado inicial ya es "abierto", con la animación en su valor final
     const [visible, setVisible] = (0, react_1.useState)(() => !!props.defaultOpen);
+    // Se vuelve a leer al girar: si no, al cerrar saldría con el alto de antes
+    const window = (0, react_native_1.useWindowDimensions)();
+    const insets = (0, react_native_safe_area_context_1.useSafeAreaInsets)();
     const slideAnim = (0, react_1.useRef)(new react_native_1.Animated.Value(props.defaultOpen ? 1 : 0)).current;
     // isOpen: estado lógico (open/close); contentReady: el contenido ya está montado y medido;
     // pendingOpen: open() pidió animar pero el contenido aún no existía
@@ -131,7 +135,7 @@ function InternalModal(props, ref) {
     (0, react_1.useEffect)(() => {
         if (!visible)
             return;
-        const sub = react_native_1.BackHandler.addEventListener("hardwareBackPress", () => {
+        const sub = (0, back_1.onBack)(() => {
             var _a;
             (_a = onCloseRef.current) === null || _a === void 0 ? void 0 : _a.call(onCloseRef);
             close();
@@ -149,6 +153,19 @@ function InternalModal(props, ref) {
     const buttonClose = (_c = combinedProps.buttonClose) !== null && _c !== void 0 ? _c : true;
     const contentStyle = (0, DEFAULT_PROPS_1.DEFAULT_PROPS)((combinedProps === null || combinedProps === void 0 ? void 0 : combinedProps._contentStyle) || {}, theme);
     const backdropStyle = (0, DEFAULT_PROPS_1.DEFAULT_PROPS)((combinedProps === null || combinedProps === void 0 ? void 0 : combinedProps._backdrop) || {}, theme);
+    // Área segura de los lados: se mete la hoja entera; si ocupa todo el alto, solo su contenido (sin huecos a los lados)
+    const sheet = react_native_1.StyleSheet.flatten([{ height: '90%' }, (_d = combinedProps === null || combinedProps === void 0 ? void 0 : combinedProps._contentStyle) === null || _d === void 0 ? void 0 : _d.style, ...contentStyle]);
+    const fullHeight = sheet.height === '100%';
+    const left = combinedProps.safeAreaLeft === false ? 0 : insets.left;
+    const right = combinedProps.safeAreaRight === false ? 0 : insets.right;
+    const outside = fullHeight ? undefined : { marginLeft: left, marginRight: right };
+    const pad = (own, side) => (typeof own === 'number' ? own : 0) + side;
+    const inside = fullHeight && (left || right) ? {
+        paddingLeft: pad((_f = (_e = sheet.paddingLeft) !== null && _e !== void 0 ? _e : sheet.paddingHorizontal) !== null && _f !== void 0 ? _f : sheet.padding, left),
+        paddingRight: pad((_h = (_g = sheet.paddingRight) !== null && _g !== void 0 ? _g : sheet.paddingHorizontal) !== null && _h !== void 0 ? _h : sheet.padding, right),
+    } : undefined;
+    // Con alto automático, un contenido más alto que la pantalla no se sale por arriba (ni se mete bajo la barra de estado)
+    const autoHeight = sheet.height === 'auto';
     const animate = (toValue, callBack) => {
         if (animationRef.current === 'none') {
             slideAnim.stopAnimation();
@@ -284,7 +301,7 @@ function InternalModal(props, ref) {
                 <AnimatedPressable style={[
             { backgroundColor: "#0003" },
             react_native_1.StyleSheet.absoluteFill,
-            (_d = combinedProps === null || combinedProps === void 0 ? void 0 : combinedProps._backdrop) === null || _d === void 0 ? void 0 : _d.style,
+            (_j = combinedProps === null || combinedProps === void 0 ? void 0 : combinedProps._backdrop) === null || _j === void 0 ? void 0 : _j.style,
             ...backdropStyle,
             {
                 opacity: slideAnim.interpolate({
@@ -294,29 +311,31 @@ function InternalModal(props, ref) {
             },
         ]} onPress={!(combinedProps === null || combinedProps === void 0 ? void 0 : combinedProps.static) ? handleRequestClose : null}/>
 
-                <Box_1.Box bg={combinedProps.bg || "white"} safeAreaTop={combinedProps === null || combinedProps === void 0 ? void 0 : combinedProps.safeAreaTop}/>
+                <Box_1.Box style={outside} bg={combinedProps.bg || "white"} safeAreaTop={combinedProps === null || combinedProps === void 0 ? void 0 : combinedProps.safeAreaTop}/>
 
                 {/* box-none: los toques fuera del contenido llegan al backdrop */}
-                <KeyboardAvoidingView_1.KeyboardAvoidingView flex={1} pointerEvents="box-none" 
+                <KeyboardAvoidingView_1.KeyboardAvoidingView flex={1} pointerEvents="box-none" style={[outside, autoHeight && !combinedProps.safeAreaTop && { paddingTop: insets.top }]} 
     // padding en ambas plataformas: mide el solape real con el teclado, así funciona
     // con altura fija o automática y tanto si Android redimensiona la ventana como si no
-    behavior={(_e = combinedProps.behavior) !== null && _e !== void 0 ? _e : 'padding'} keyboardVerticalOffset={combinedProps.keyboardVerticalOffset}>
+    behavior={(_k = combinedProps.behavior) !== null && _k !== void 0 ? _k : 'padding'} keyboardVerticalOffset={combinedProps.keyboardVerticalOffset}>
                     <react_native_1.Animated.View onLayout={onContentLayout} style={[
             {
                 height: "90%",
                 marginTop: "auto",
-                backgroundColor: (_g = (_f = theme.colors) === null || _f === void 0 ? void 0 : _f.surface) !== null && _g !== void 0 ? _g : "#fff",
+                backgroundColor: (_m = (_l = theme.colors) === null || _l === void 0 ? void 0 : _l.surface) !== null && _m !== void 0 ? _m : "#fff",
                 borderTopRightRadius: 20,
                 borderTopLeftRadius: 20,
                 overflow: 'hidden',
             },
-            contentAnimationStyle(slideAnim, combinedProps.animationType),
-            (_h = combinedProps === null || combinedProps === void 0 ? void 0 : combinedProps._contentStyle) === null || _h === void 0 ? void 0 : _h.style,
+            autoHeight && { maxHeight: '100%' },
+            contentAnimationStyle(slideAnim, window, combinedProps.animationType),
+            (_o = combinedProps === null || combinedProps === void 0 ? void 0 : combinedProps._contentStyle) === null || _o === void 0 ? void 0 : _o.style,
             ...contentStyle,
+            inside,
         ]}>
                         <Box_1.Box zIndex={100} flexDir={'row'} gap={2} {...combinedProps.header}>
-                            {(_j = combinedProps === null || combinedProps === void 0 ? void 0 : combinedProps.header) === null || _j === void 0 ? void 0 : _j.children}
-                            {buttonClose === true ? (<Button_1.Button variant="ghost" position="absolute" rounded={50} right={0} m={2} icon={<Icon_1.Icon name="close" as="AntDesign"/>} onPress={handleRequestClose} {...combinedProps._buttonClose}/>) : (react_1.default.isValidElement(buttonClose) && react_1.default.cloneElement(buttonClose, Object.assign({ onPress: handleRequestClose }, combinedProps._buttonClose)))}
+                            {(_p = combinedProps === null || combinedProps === void 0 ? void 0 : combinedProps.header) === null || _p === void 0 ? void 0 : _p.children}
+                            {buttonClose === true ? (<Button_1.Button variant="ghost" position="absolute" rounded={50} right={0} m={2} icon={<Icon_1.Icon name="x"/>} onPress={handleRequestClose} {...combinedProps._buttonClose}/>) : (react_1.default.isValidElement(buttonClose) && react_1.default.cloneElement(buttonClose, Object.assign({ onPress: handleRequestClose }, combinedProps._buttonClose)))}
                         </Box_1.Box>
                         {typeof combinedProps.children === 'function'
             ? combinedProps.children({ data, close })
@@ -324,7 +343,7 @@ function InternalModal(props, ref) {
                     </react_native_1.Animated.View>
                 </KeyboardAvoidingView_1.KeyboardAvoidingView>
 
-                <Box_1.Box bg={combinedProps.bg || "white"} safeAreaBottom={(combinedProps === null || combinedProps === void 0 ? void 0 : combinedProps.safeAreaBottom) !== undefined
+                <Box_1.Box style={outside} bg={combinedProps.bg || "white"} safeAreaBottom={(combinedProps === null || combinedProps === void 0 ? void 0 : combinedProps.safeAreaBottom) !== undefined
             ? combinedProps === null || combinedProps === void 0 ? void 0 : combinedProps.safeAreaBottom
             : true}/>
             </Box_1.Box>

@@ -18,6 +18,8 @@ export type EAImageProps = ImageProps & EADefaultProps & {
     _ios?: EAImageProps;
     _android?: EAImageProps;
     _web?: EAImageProps;
+    /** Props por tamaño de pantalla: se aplican desde ese ancho hacia arriba */
+    _xs?: EAImageProps; _sm?: EAImageProps; _md?: EAImageProps; _lg?: EAImageProps; _xl?: EAImageProps; _xxl?: EAImageProps;
     fallback?: ImageSourcePropType; // nodo alternativo si falla la imagen
     /**
      * Ancho y alto iguales (cuadrada). Sin size, ni ancho ni alto: ocupa todo el ancho (100%) con la proporción de la
@@ -103,7 +105,7 @@ export const Image: React.FC<EAImageProps> = (props) => {
                 accessibilityRole="image" accessibilityLabel={alt}
                 {..._alt}
             >
-                <Icon as="Feather" name="image" size={iconSize} color="text.subtle" />
+                <Icon name="image" size={iconSize} color="text.subtle" />
                 {!!alt && (!size || size >= 80) && <Text fontSize={12} color="text.subtle" textAlign="center" px={2} numberOfLines={2}>{alt}</Text>}
             </Box>
         )

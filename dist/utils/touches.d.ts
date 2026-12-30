@@ -14,12 +14,13 @@ export declare const addTapListener: (fn: TapListener) => () => void;
  * Eventos de toque que suben desde cualquier hijo (no hacen falta para el responder: no le quitan el toque a
  * nadie). Un ScrollView que empieza a desplazarse cancela el toque (onTouchCancel): no cuenta como toque
  */
-export declare const touchHandlers: {
+declare const nativeHandlers: {
     onTouchStart: (e: GestureResponderEvent) => void;
     onTouchMove: (e: GestureResponderEvent) => void;
     onTouchEnd: () => void;
     onTouchCancel: () => void;
 };
+export declare const touchHandlers: typeof nativeHandlers;
 /** Simula un toque en (pageX, pageY): les llega a todos los que escuchan (pruebas, toques que no pasan por la app) */
 export declare const emitTap: (pageX: number, pageY: number) => void;
 /**

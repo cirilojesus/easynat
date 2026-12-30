@@ -417,7 +417,7 @@ const VIEWER_SCRIPT = String.raw `(function () {
 /* ---------------- Componente ---------------- */
 const CHUNK = 512 * 1024;
 const RoundButton = ({ icon, onPress, label, active }) => (<react_native_1.Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={8} style={({ pressed }) => ({ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: active ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.55)', opacity: pressed ? 0.6 : 1 })}>
-        <Icon_1.Icon as="MaterialCommunityIcons" name={icon} size={22} color={'white'}/>
+        <Icon_1.Icon name={icon} size={22} color={'white'}/>
     </react_native_1.Pressable>);
 const sourceKey = (s) => { var _a; return (typeof s === 'string' ? s : 'uri' in s ? `${s.uri}|${JSON.stringify((_a = s.headers) !== null && _a !== void 0 ? _a : {})}` : `b64:${s.base64.length}:${s.base64.slice(0, 64)}`); };
 /** El PDF en base64 (las uri se leen desde React Native: sin CORS, con cabeceras, y file:// / content:// también) */
@@ -557,7 +557,7 @@ exports.PDFViewer = (0, react_1.forwardRef)((rawProps, ref) => {
     const top = onClose ? insets.top : 0;
     // Al quitar el cuadro con el campo enfocado, Android deja el teclado abierto: se cierra antes
     const submitPassword = () => { react_native_1.Keyboard.dismiss(); setStatus('loading'); run(`window.__password(${(0, webview_1.jsValue)(typedPassword)})`); };
-    return (<Box_1.Box flex={1} style={{ backgroundColor, paddingTop: top }} overflow="hidden" {...boxProps}>
+    return (<Box_1.Box flex={(0, webview_1.viewerFlex)(boxProps)} style={{ backgroundColor, paddingTop: top }} overflow="hidden" {...boxProps}>
             <WebView ref={web} originWhitelist={['*']} source={html} onMessage={onMessage} style={{ flex: 1, backgroundColor }} containerStyle={{ backgroundColor }} bounces={false} overScrollMode="never" 
     // Dentro de un ScrollView (Android): el scroll del PDF no se lo queda la página
     nestedScrollEnabled setSupportMultipleWindows={false} javaScriptEnabled/>
@@ -566,7 +566,7 @@ exports.PDFViewer = (0, react_1.forwardRef)((rawProps, ref) => {
                     {progress > 0 && progress < 1 && <Text_1.Text color="white" fontSize={13}>{`${Math.round(progress * 100)} %`}</Text_1.Text>}
                 </react_native_1.View>)}
             {status === 'error' && (<react_native_1.View style={[react_native_1.StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center', gap: 10, padding: 24 }]}>
-                    <Icon_1.Icon as="MaterialCommunityIcons" name={'file-alert-outline'} size={42} color={'white'}/>
+                    <Icon_1.Icon name={'file-warning'} size={42} color={'white'}/>
                     <Text_1.Text color="white" textAlign="center">{(0, translate_1.libT)('pdfError')}</Text_1.Text>
                     {!!(error === null || error === void 0 ? void 0 : error.message) && <Text_1.Text fontSize={12} textAlign="center" style={{ color: '#ddd' }} numberOfLines={3}>{error.message}</Text_1.Text>}
                     {(error === null || error === void 0 ? void 0 : error.code) !== 'invalid' && (<react_native_1.Pressable onPress={() => setAttempt(a => a + 1)} accessibilityRole="button" accessibilityLabel="retry" style={{ paddingHorizontal: 16, paddingVertical: 8, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.18)' }}>
@@ -587,8 +587,8 @@ exports.PDFViewer = (0, react_1.forwardRef)((rawProps, ref) => {
                     </react_native_1.View>
                 </react_native_1.View>)}
             {/* Arriba: cerrar y buscar (o la barra de búsqueda) */}
-            <react_native_1.View pointerEvents="box-none" style={{ position: 'absolute', top: top + 8, left: 8, right: 8, zIndex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                {onClose && <RoundButton icon="close" label="close" onPress={onClose}/>}
+            <react_native_1.View pointerEvents="box-none" style={{ position: 'absolute', top: top + 8, left: 8 + (onClose ? insets.left : 0), right: 8 + (onClose ? insets.right : 0), zIndex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                {onClose && <RoundButton icon="x" label="close" onPress={onClose}/>}
                 <react_native_1.View style={{ flex: 1 }} pointerEvents="box-none"/>
                 {showSearch && status === 'ready' && (searchOpen ? (<react_native_1.View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(0,0,0,0.7)', borderRadius: 20, paddingLeft: 12, flexShrink: 1, flexGrow: 1, maxWidth: 420 }}>
                         <react_native_1.TextInput value={query} onChangeText={q => setQuery(q.replace(/\s*\n\s*/g, ' '))} numberOfLines={1} autoFocus returnKeyType="search" placeholder={(0, translate_1.libT)('search')} placeholderTextColor="rgba(255,255,255,0.6)" accessibilityLabel="searchInput" onSubmitEditing={() => { if (found && found.count && query.trim())
@@ -598,8 +598,8 @@ exports.PDFViewer = (0, react_1.forwardRef)((rawProps, ref) => {
                         {found && <Text_1.Text fontSize={12} style={{ color: '#ddd', marginHorizontal: 4 }}>{found.count ? `${found.index + 1}/${found.count}` : (0, translate_1.libT)('noResults')}</Text_1.Text>}
                         <RoundButton icon="chevron-up" label="searchPrev" onPress={() => run('window.__searchStep(-1)')}/>
                         <RoundButton icon="chevron-down" label="searchNext" onPress={() => (found ? run('window.__searchStep(1)') : search(query))}/>
-                        <RoundButton icon="close" label="closeSearch" onPress={() => { setSearchOpen(false); setQuery(''); setFound(null); run('window.__clearSearch()'); }}/>
-                    </react_native_1.View>) : <RoundButton icon="magnify" label="openSearch" onPress={() => setSearchOpen(true)}/>)}
+                        <RoundButton icon="x" label="closeSearch" onPress={() => { setSearchOpen(false); setQuery(''); setFound(null); run('window.__clearSearch()'); }}/>
+                    </react_native_1.View>) : <RoundButton icon="search" label="openSearch" onPress={() => setSearchOpen(true)}/>)}
             </react_native_1.View>
             {/* Cambiar el texto busca de nuevo (la próxima vez que se pulse buscar) */}
             <SearchReset query={query} onChange={() => setFound(null)}/>
@@ -628,6 +628,9 @@ const openPDFViewer = (source, options) => {
     return (0, Modal_1.openModal)({
         animationType: 'slideUp',
         buttonClose: false,
+        // De borde a borde: los botones ya dejan libre el área segura
+        safeAreaLeft: false,
+        safeAreaRight: false,
         _contentStyle: { h: '100%', my: 0, roundedTop: 0, roundedBottom: 0, bg: ((_a = options === null || options === void 0 ? void 0 : options.backgroundColor) !== null && _a !== void 0 ? _a : '#525659') },
         children: ({ close }) => <exports.PDFViewer source={source} onClose={() => close()} {...options}/>,
     });

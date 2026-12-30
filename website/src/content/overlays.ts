@@ -180,7 +180,7 @@ if (await modal.result) borrar();`,
     <Menu.Divider />
     <Menu placement="right" trigger={({ onPress }) => (
         <Button variant="ghost" rounded={0} justifyContent="space-between" _text={{ color: 'black' }}
-            iconRight={<Icon as="Feather" name="chevron-right" color="black" />} onPress={onPress}>
+            iconRight={<Icon name="chevron-right" color="black" />} onPress={onPress}>
             Exportar como
         </Button>
     )}>
@@ -213,21 +213,21 @@ if (await modal.result) borrar();`,
             {
                 title: 'Información',
                 code: `<Tooltip label="Se guarda solo cada 5 minutos">
-    <Icon as="Feather" name="info" />
+    <Icon name="info" />
 </Tooltip>
 
 <Tooltip label="Abajo y sin flecha" placement="bottom" hasArrow={false} bg="primary.100" _text={{ color: 'white' }}>
-    <Icon as="Feather" name="help-circle" />
+    <Icon name="help-circle" />
 </Tooltip>`,
             },
             {
                 title: 'Con tu botón, mantener pulsado y absolute',
                 code: `<Tooltip label="Copiar enlace" openOn="longPress">
-    {t => <Button {...t} onPress={copiar} icon={<Icon as="Feather" name="copy" />} />}
+    {t => <Button {...t} onPress={copiar} icon={<Icon name="copy" />} />}
 </Tooltip>
 
 {/* Junto al trigger, sin Portal: se mueve con él (un contenedor con overflow hidden lo recorta) */}
-<Tooltip mode="absolute" label="Dentro de la pantalla"><Icon as="Feather" name="info" /></Tooltip>`,
+<Tooltip mode="absolute" label="Dentro de la pantalla"><Icon name="info" /></Tooltip>`,
             },
         ],
         types: ['EATooltipProps', 'TooltipRef', 'TooltipTriggerProps'],
@@ -363,7 +363,7 @@ export const LAYOUT: ComponentDoc[] = [
             {
                 title: 'Ruta',
                 code: `<Breadcrumbs items={[
-    { label: 'Inicio', icon: <Icon as="Feather" name="home" size={14} />, onPress: () => nav.navigate('Home') },
+    { label: 'Inicio', icon: <Icon name="home" size={14} />, onPress: () => nav.navigate('Home') },
     { label: 'Tienda', onPress: () => nav.navigate('Shop') },
     { label: 'Zapatillas' },
 ]} />
@@ -383,7 +383,7 @@ export const LAYOUT: ComponentDoc[] = [
                 title: 'Desplegable y botones',
                 code: `<Breadcrumbs
     bg="light.50" rounded={3} px={2}
-    startContent={<Button variant="ghost" icon={<Icon as="Feather" name="chevron-left" />} onPress={atras} />}
+    startContent={<Button variant="ghost" icon={<Icon name="chevron-left" />} onPress={atras} />}
     items={[
         { label: 'Equipo', onPress: verEquipo },
         { label: pod, options: pods.map(p => ({ label: p, selected: p === pod, onPress: () => setPod(p) })) },

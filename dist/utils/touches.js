@@ -5,6 +5,7 @@ exports.useTapOutside = exports.emitTap = exports.touchHandlers = exports.addTap
 // del RichTextEditor, un panel, un tooltip). Solo cuenta un toque de verdad: soltar sin moverse; arrastrar (hacer
 // scroll) no cuenta. El ThemeProvider y cada Modal envuelven su contenido con touchHandlers
 const react_1 = require("react");
+const react_native_1 = require("react-native");
 const listeners = new Set();
 // Más de esto (px) entre empezar y soltar: es un arrastre, no un toque
 const SLOP = 10;
@@ -28,7 +29,7 @@ const point = (e) => {
  * Eventos de toque que suben desde cualquier hijo (no hacen falta para el responder: no le quitan el toque a
  * nadie). Un ScrollView que empieza a desplazarse cancela el toque (onTouchCancel): no cuenta como toque
  */
-exports.touchHandlers = {
+const nativeHandlers = {
     onTouchStart: (e) => {
         var _a, _b;
         if (!listeners.size)
@@ -56,6 +57,12 @@ exports.touchHandlers = {
     },
     onTouchCancel: () => { start = null; },
 };
+// En web, además, el ratón. Tras un toque, el navegador manda también los eventos de ratón: esos no cuentan
+let lastTouch = 0;
+const touched = (fn) => (...args) => { lastTouch = Date.now(); fn(...args); };
+const mouse = (fn) => (...args) => { if (Date.now() - lastTouch > 1000)
+    fn(...args); };
+exports.touchHandlers = react_native_1.Platform.OS !== 'web' ? nativeHandlers : Object.assign({ onTouchStart: touched(nativeHandlers.onTouchStart), onTouchMove: touched(nativeHandlers.onTouchMove), onTouchEnd: touched(nativeHandlers.onTouchEnd), onTouchCancel: touched(nativeHandlers.onTouchCancel) }, { onMouseDown: mouse(nativeHandlers.onTouchStart), onMouseMove: mouse(nativeHandlers.onTouchMove), onMouseUp: mouse(nativeHandlers.onTouchEnd) });
 /** Simula un toque en (pageX, pageY): les llega a todos los que escuchan (pruebas, toques que no pasan por la app) */
 const emitTap = (pageX, pageY) => listeners.forEach(fn => fn({ pageX, pageY }));
 exports.emitTap = emitTap;

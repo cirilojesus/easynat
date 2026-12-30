@@ -1,4 +1,5 @@
 // Modal.tsx
+import { onBack } from "./utils/back";
 import React, {
     forwardRef,
     useImperativeHandle,
@@ -11,15 +12,16 @@ import React, {
 } from "react";
 import {
     Animated,
-    BackHandler,
     Easing,
     StyleSheet,
     Pressable,
     ViewProps,
     PressableProps,
-    Dimensions,
+    useWindowDimensions,
+    ViewStyle,
     Keyboard,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Portal } from "./Portal";
 import { touchHandlers } from "./utils/touches";
 import RootSiblings from "react-native-root-siblings";
@@ -55,11 +57,16 @@ export type EAModalProps<T = any, R = any> = Omit<EAKeyboardAvoidingProps, 'chil
     _contentStyle?: ViewProps & EADefaultProps;
     safeAreaTop?: boolean;
     safeAreaBottom?: boolean;
+    /** Deja libres los lados (móvil girado: cámara y barra de navegación). Por defecto sí; con false, de borde a borde */
+    safeAreaLeft?: boolean;
+    safeAreaRight?: boolean;
     /** Cuando el usuario pide cerrar: atrás (Android), tocar fuera o la ×. No con close() por código: para eso, afterClose */
     onClose?: () => void;
     _ios?: EAModalProps<T, R>;
     _android?: EAModalProps<T, R>;
     _web?: EAModalProps<T, R>;
+    /** Props por tamaño de pantalla: se aplican desde ese ancho hacia arriba */
+    _xs?: EAModalProps<T, R>; _sm?: EAModalProps<T, R>; _md?: EAModalProps<T, R>; _lg?: EAModalProps<T, R>; _xl?: EAModalProps<T, R>; _xxl?: EAModalProps<T, R>;
     _backdrop?: PressableProps & EADefaultProps;
     static?: boolean;
     variant?: (string & {});
@@ -143,8 +150,7 @@ export const closeAllModals = () => {
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 /** Estilo animado del contenido según animationType (progress va de 0 = cerrado a 1 = abierto) */
-const contentAnimationStyle = (progress: Animated.Value, type: EAModalAnimation = 'slideUp') => {
-    const { width, height } = Dimensions.get('window');
+const contentAnimationStyle = (progress: Animated.Value, { width, height }: { width: number; height: number }, type: EAModalAnimation = 'slideUp') => {
     const range = (from: number, to: number) => progress.interpolate({ inputRange: [0, 1], outputRange: [from, to] });
     switch (type) {
         case 'slideDown': return { transform: [{ translateY: range(-height, 0) }] };
@@ -167,6 +173,9 @@ function InternalModal(
 ) {
     // defaultOpen: el estado inicial ya es "abierto", con la animación en su valor final
     const [visible, setVisible] = useState(() => !!props.defaultOpen);
+    // Se vuelve a leer al girar: si no, al cerrar saldría con el alto de antes
+    const window = useWindowDimensions();
+    const insets = useSafeAreaInsets();
     const slideAnim = useRef(new Animated.Value(props.defaultOpen ? 1 : 0)).current;
     // isOpen: estado lógico (open/close); contentReady: el contenido ya está montado y medido;
     // pendingOpen: open() pidió animar pero el contenido aún no existía
@@ -188,7 +197,7 @@ function InternalModal(
     useEffect(() => {
         if (!visible) return;
 
-        const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+        const sub = onBack(() => {
             onCloseRef.current?.();
             close();
             return true;
@@ -209,6 +218,19 @@ function InternalModal(
 
     const contentStyle = DEFAULT_PROPS(combinedProps?._contentStyle || {}, theme);
     const backdropStyle = DEFAULT_PROPS(combinedProps?._backdrop || {}, theme);
+    // Área segura de los lados: se mete la hoja entera; si ocupa todo el alto, solo su contenido (sin huecos a los lados)
+    const sheet = StyleSheet.flatten([{ height: '90%' }, combinedProps?._contentStyle?.style, ...contentStyle]) as ViewStyle;
+    const fullHeight = sheet.height === '100%';
+    const left = combinedProps.safeAreaLeft === false ? 0 : insets.left;
+    const right = combinedProps.safeAreaRight === false ? 0 : insets.right;
+    const outside = fullHeight ? undefined : { marginLeft: left, marginRight: right };
+    const pad = (own: any, side: number) => (typeof own === 'number' ? own : 0) + side;
+    const inside = fullHeight && (left || right) ? {
+        paddingLeft: pad(sheet.paddingLeft ?? sheet.paddingHorizontal ?? sheet.padding, left),
+        paddingRight: pad(sheet.paddingRight ?? sheet.paddingHorizontal ?? sheet.padding, right),
+    } : undefined;
+    // Con alto automático, un contenido más alto que la pantalla no se sale por arriba (ni se mete bajo la barra de estado)
+    const autoHeight = sheet.height === 'auto';
 
     const animate = (toValue: 0 | 1, callBack?: () => void) => {
         if (animationRef.current === 'none') {
@@ -356,6 +378,7 @@ function InternalModal(
                 />
 
                 <Box
+                    style={outside}
                     bg={combinedProps.bg || "white"}
                     safeAreaTop={combinedProps?.safeAreaTop}
                 />
@@ -364,6 +387,7 @@ function InternalModal(
                 <KeyboardAvoidingView
                     flex={1}
                     pointerEvents="box-none"
+                    style={[outside, autoHeight && !combinedProps.safeAreaTop && { paddingTop: insets.top }]}
                     // padding en ambas plataformas: mide el solape real con el teclado, así funciona
                     // con altura fija o automática y tanto si Android redimensiona la ventana como si no
                     behavior={combinedProps.behavior ?? 'padding'}
@@ -380,9 +404,11 @@ function InternalModal(
                                 borderTopLeftRadius: 20,
                                 overflow: 'hidden',
                             },
-                            contentAnimationStyle(slideAnim, combinedProps.animationType),
+                            autoHeight && { maxHeight: '100%' },
+                            contentAnimationStyle(slideAnim, window, combinedProps.animationType),
                             combinedProps?._contentStyle?.style,
                             ...contentStyle,
+                            inside,
                         ]}
                     >
                         <Box zIndex={100} flexDir={'row'} gap={2} {...combinedProps.header}>
@@ -396,8 +422,7 @@ function InternalModal(
                                     m={2}
                                     icon={
                                         <Icon
-                                            name="close"
-                                            as="AntDesign"
+                                            name="x"
                                         />
                                     }
                                     onPress={handleRequestClose}
@@ -417,6 +442,7 @@ function InternalModal(
                 </KeyboardAvoidingView>
 
                 <Box
+                    style={outside}
                     bg={combinedProps.bg || "white"}
                     safeAreaBottom={
                         combinedProps?.safeAreaBottom !== undefined

@@ -2,6 +2,7 @@ import React from "react";
 import { Platform } from "react-native";
 import { useTheme } from "../theme-provider";
 import type { ComponentsTheme, Theme } from "../theme";
+import { BREAKPOINT_KEYS, BREAKPOINT_NAMES, Breakpoint } from "./breakpoints";
 
 type AnyProps = Record<string, any>;
 
@@ -33,6 +34,18 @@ const mergeWith = <P extends AnyProps>(mergeKeys: readonly string[] | undefined,
     return result as P;
 };
 
+/**
+ * Aplica _xs … _xxl sobre las props que los llevan: los de los tamaños que caben en la pantalla, de menor a mayor
+ * (con md: _xs, _sm y _md). Los quita del resultado para que no lleguen a los componentes de dentro
+ */
+const applyBreakpoints = <P extends AnyProps>(source: P, current: Breakpoint, mergeKeys?: readonly string[]): P => {
+    if (!source || !BREAKPOINT_KEYS.some(key => key in source)) return source;
+    const base: AnyProps = { ...source };
+    BREAKPOINT_KEYS.forEach(key => delete base[key]);
+    const active = BREAKPOINT_KEYS.slice(0, BREAKPOINT_NAMES.indexOf(current) + 1);
+    return mergeWith<P>(mergeKeys, [base as P, ...active.map(key => source[key])]);
+};
+
 export type ThemePropsOptions<P> = {
     /** Props por defecto del propio componente (las del tema las pisan) */
     defaults?: Partial<P>;
@@ -51,15 +64,18 @@ export type ThemePropsOptions<P> = {
  * Props finales de un componente según el tema, en este orden (cada uno pisa al anterior):
  * defaults del componente → theme.components[name] → variante (del componente + del tema, según
  * props.variant o el variant por defecto; varias separadas por espacios, en orden) → tamaño → props → _ios / _android / _web de la plataforma.
+ * Cada uno puede llevar _xs … _xxl, que se aplican justo encima de él según el ancho de la pantalla (también variant y size).
  *
  * Devuelve [props, theme]: así el componente lee el contexto del tema una sola vez.
  * @example const [{ variant, ...rest }, theme] = useThemeProps('Box', props, { variants: BOX_VARIANTS });
  */
-export const useThemeProps = <P extends AnyProps>(name: keyof ComponentsTheme, props: P, options?: ThemePropsOptions<P>): [P, Theme] => {
-    const { theme } = useTheme();
+export const useThemeProps = <P extends AnyProps>(name: keyof ComponentsTheme, rawProps: P, options?: ThemePropsOptions<P>): [P, Theme] => {
+    const { theme, breakpoint } = useTheme();
     const { variants: themeVariants, ...themeDefaults } = (theme?.components?.[name] ?? {}) as AnyProps;
     const keys = options?.mergeKeys;
-    const base = mergeWith<AnyProps>(keys, [options?.defaults, themeDefaults]);
+    const responsive = <T extends AnyProps>(source: T) => applyBreakpoints(source, breakpoint, keys);
+    const props = responsive(rawProps);
+    const base = mergeWith<AnyProps>(keys, [responsive(options?.defaults), responsive(themeDefaults)]);
     const variant = props.variant ?? base.variant;
     const size = props.size ?? base.size;
     const libVariants = typeof options?.variants === 'function'
@@ -69,10 +85,10 @@ export const useThemeProps = <P extends AnyProps>(name: keyof ComponentsTheme, p
     const names: string[] = typeof variant === 'string' ? variant.split(/\s+/).filter(Boolean) : variant != null ? [variant] : [];
     const merged = mergeWith<AnyProps>(keys, [
         base,
-        ...names.flatMap(n => [libVariants?.[n], themeVariants?.[n]]),
-        size != null && options?.sizes?.[size],
+        ...names.flatMap(n => [responsive(libVariants?.[n]), responsive(themeVariants?.[n])]),
+        size != null && responsive(options?.sizes?.[size]),
         props,
     ]);
-    const platform = merged[`_${Platform.OS}`];
+    const platform = responsive(merged[`_${Platform.OS}`]);
     return [(platform ? mergeWith(keys, [merged, platform]) : merged) as P, theme];
 };

@@ -23,9 +23,10 @@ export type ThemePropsOptions<P> = {
  * Props finales de un componente según el tema, en este orden (cada uno pisa al anterior):
  * defaults del componente → theme.components[name] → variante (del componente + del tema, según
  * props.variant o el variant por defecto; varias separadas por espacios, en orden) → tamaño → props → _ios / _android / _web de la plataforma.
+ * Cada uno puede llevar _xs … _xxl, que se aplican justo encima de él según el ancho de la pantalla (también variant y size).
  *
  * Devuelve [props, theme]: así el componente lee el contexto del tema una sola vez.
  * @example const [{ variant, ...rest }, theme] = useThemeProps('Box', props, { variants: BOX_VARIANTS });
  */
-export declare const useThemeProps: <P extends AnyProps>(name: keyof ComponentsTheme, props: P, options?: ThemePropsOptions<P>) => [P, Theme];
+export declare const useThemeProps: <P extends AnyProps>(name: keyof ComponentsTheme, rawProps: P, options?: ThemePropsOptions<P>) => [P, Theme];
 export {};

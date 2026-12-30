@@ -1,11 +1,24 @@
 {
   "hosting": {
+    "site": "easynat",
     "public": "out",
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
     "trailingSlash": true,
     "cleanUrls": false,
+    "redirects": [
+      { "source": "/docs/componentes/:slug", "destination": "/es/docs/components/:slug/", "type": 301 },
+      { "source": "/docs/instalacion", "destination": "/es/docs/installation/", "type": 301 },
+      { "source": "/docs/props-de-estilo", "destination": "/es/docs/style-props/", "type": 301 },
+      { "source": "/docs/tema", "destination": "/es/docs/theme/", "type": 301 },
+      { "source": "/docs/idiomas", "destination": "/es/docs/i18n/", "type": 301 },
+      { "source": "/docs/tipos", "destination": "/es/docs/types/", "type": 301 },
+      { "source": "/docs/componentes", "destination": "/es/docs/components/", "type": 301 },
+      { "source": "/galeria", "destination": "/es/gallery/", "type": 301 },
+      { "source": "/privacidad", "destination": "/es/privacy/", "type": 301 }
+    ],
     "headers": [
       { "source": "/_next/static/**", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
+      { "source": "/demos/app.*.js", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
       { "source": "/shots/**", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] }
     ]
   }

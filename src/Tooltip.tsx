@@ -1,5 +1,7 @@
+import { onBack } from "./utils/back";
+import type { BreakpointKey } from "./utils/breakpoints";
 import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
-import { Animated, BackHandler, StyleSheet, View, ViewProps, ViewStyle, useWindowDimensions } from "react-native";
+import { Animated, StyleSheet, View, ViewProps, ViewStyle, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { EADefaultProps, DEFAULT_PROPS } from "./utils/DEFAULT_PROPS";
 import { useThemeProps } from "./utils/useThemeProps";
@@ -65,9 +67,11 @@ export type EATooltipProps = Omit<ViewProps, 'children'> & EADefaultProps & {
     _text?: EATextProps;
     /** Estilo del contenedor del trigger */
     _trigger?: EADefaultProps & ViewProps;
-    _ios?: Omit<EATooltipProps, '_ios' | '_android' | '_web'>;
-    _android?: Omit<EATooltipProps, '_ios' | '_android' | '_web'>;
-    _web?: Omit<EATooltipProps, '_ios' | '_android' | '_web'>;
+    _ios?: Omit<EATooltipProps, '_ios' | '_android' | '_web' | BreakpointKey>;
+    _android?: Omit<EATooltipProps, '_ios' | '_android' | '_web' | BreakpointKey>;
+    _web?: Omit<EATooltipProps, '_ios' | '_android' | '_web' | BreakpointKey>;
+    /** Props por tamaño de pantalla: se aplican desde ese ancho hacia arriba */
+    _xs?: Omit<EATooltipProps, '_ios' | '_android' | '_web' | BreakpointKey>; _sm?: Omit<EATooltipProps, '_ios' | '_android' | '_web' | BreakpointKey>; _md?: Omit<EATooltipProps, '_ios' | '_android' | '_web' | BreakpointKey>; _lg?: Omit<EATooltipProps, '_ios' | '_android' | '_web' | BreakpointKey>; _xl?: Omit<EATooltipProps, '_ios' | '_android' | '_web' | BreakpointKey>; _xxl?: Omit<EATooltipProps, '_ios' | '_android' | '_web' | BreakpointKey>;
     variant?: (string & {});
 };
 
@@ -122,7 +126,7 @@ function Bubble({ trigger, placement, hasArrow, relative, style, animation, onRe
         : (spaceBelow < needed && spaceAbove > spaceBelow ? 'top' : 'bottom');
     // Centrada en el trigger, sin salirse de la pantalla (x en la pantalla)
     const center = trigger.x + trigger.width / 2;
-    const left = Math.min(Math.max(center - size.w / 2, EDGE), Math.max(window.width - size.w - EDGE, EDGE));
+    const left = Math.min(Math.max(center - size.w / 2, insets.left + EDGE), Math.max(window.width - insets.right - size.w - EDGE, insets.left + EDGE));
     // Una franja del ancho de la pantalla, encima o debajo del trigger; la burbuja va dentro con marginLeft.
     // En el Portal en coordenadas de la pantalla; en 'absolute', relativas al trigger
     const strip: ViewStyle = relative
@@ -137,7 +141,7 @@ function Bubble({ trigger, placement, hasArrow, relative, style, animation, onRe
     const minArrow = Math.max(radius, 4);
     const arrowLeft = Math.min(Math.max(center - left - ARROW, minArrow), Math.max(size.w - ARROW * 2 - minArrow, minArrow));
     const bg = (style.backgroundColor as string) ?? '#000';
-    const maxWidth = Math.min(Number(style.maxWidth) || Infinity, window.width - EDGE * 2);
+    const maxWidth = Math.min(Number(style.maxWidth) || Infinity, window.width - insets.left - insets.right - EDGE * 2);
 
     useEffect(() => { if (sized) onReady() }, [sized]);
 
@@ -267,7 +271,7 @@ export const Tooltip = forwardRef<TooltipRef, EATooltipProps>((rawProps, ref) =>
     // Botón atrás de Android: lo cierra si está abierto
     useEffect(() => {
         if (!open) return;
-        const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+        const sub = onBack(() => {
             if (!openRef.current) return false;
             setOpen(false);
             return true;

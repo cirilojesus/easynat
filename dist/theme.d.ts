@@ -1,4 +1,5 @@
 import type * as COMPONENTS from './';
+import { Breakpoints } from './utils/breakpoints';
 export type COLOR_SCHEME = 'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'info' | 'white' | 'light' | 'muted' | 'silver' | 'gray' | 'dark' | 'black' | (string & {});
 export type VARIANT_BUTTON = "solid" | "outline" | "ghost" | 'link' | 'subtle' | 'unstyled';
 /**
@@ -104,7 +105,8 @@ export type ComponentTheme<P> = Partial<P> & {
 };
 /**
  * Props por defecto y variantes de cada componente: theme.components.Button = { rounded: 2, variants: { ... } }.
- * Orden de aplicación: defaults del componente → estas props → variante → tamaño → props → _ios/_android/_web
+ * Orden de aplicación: defaults del componente → estas props → variante → tamaño → props → _ios/_android/_web.
+ * Cada una de ellas puede llevar _xs … _xxl (según el ancho de la pantalla)
  */
 export type ComponentsTheme = {
     Accordion?: ComponentTheme<COMPONENTS.AccordionProps>;
@@ -123,7 +125,7 @@ export type ComponentsTheme = {
     EAForm?: ComponentTheme<Pick<COMPONENTS.InputFormParams<any>, '_box' | '_error'>>;
     Filter?: ComponentTheme<COMPONENTS.FilterProps>;
     FlatList?: ComponentTheme<COMPONENTS.EAFlatListProps<any>>;
-    Icon?: ComponentTheme<COMPONENTS.IconProps<any>>;
+    Icon?: ComponentTheme<COMPONENTS.IconProps>;
     Image?: ComponentTheme<COMPONENTS.EAImageProps>;
     Input?: ComponentTheme<COMPONENTS.EATextInputProps>;
     KeyboardAvoidingView?: ComponentTheme<COMPONENTS.EAKeyboardAvoidingProps>;
@@ -161,6 +163,8 @@ export declare const defaultTheme: {
     shadows?: Record<1 | 2 | 3 | 4 | 5 | 6 | string, any>;
     fontFamily?: string;
     fonts?: Record<string, string>;
+    /** Ancho (px) desde el que se aplica cada tamaño (_xs, _sm, _md…) */
+    breakpoints?: Partial<Breakpoints>;
     components?: ComponentsTheme;
 };
 /** Un color: el nombre de uno del tema ('primary.100', 'surface', 'text'…; con autocompletado) o cualquier color ('#fff', 'transparent'…) */
@@ -172,3 +176,8 @@ export declare const theme: {
     dark: typeof defaultTheme;
 };
 export type Theme = typeof defaultTheme;
+/** Un tema propio además de light y dark: solo lo que cambia respecto al tema del que parte */
+export type CustomTheme = Theme & {
+    /** El tema del que parte: 'light' (por defecto), 'dark' u otro de los tuyos */
+    extends?: string;
+};

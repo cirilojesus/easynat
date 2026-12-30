@@ -92,7 +92,7 @@ const OptionRow = react_1.default.memo(({ option: o, itemProps, isSelected, disa
                 <Text_1.Text {..._option === null || _option === void 0 ? void 0 : _option._text} {...itemProps._text} {...(isSelected ? _selected === null || _selected === void 0 ? void 0 : _selected._text : null)}>{o.label}</Text_1.Text>
                 {o.description ? <Text_1.Text variant="caption" mt={0.5}>{o.description}</Text_1.Text> : null}
             </Box_1.Box>
-            {_check !== false && (multiple || isSelected) && (<Icon_1.Icon as="Feather" name={multiple ? (isSelected ? 'check-square' : 'square') : 'check'} size={18} color={isSelected ? 'primary.100' : 'text.subtle'} {..._check}/>)}
+            {_check !== false && (multiple || isSelected) && (<Icon_1.Icon name={multiple ? (isSelected ? 'square-check' : 'square') : 'check'} size={18} color={isSelected ? 'primary.100' : 'text.subtle'} {..._check}/>)}
         </Pressable_1.Pressable>);
 }, (a, b) => a.isSelected === b.isSelected && a.disabled === b.disabled && a.multiple === b.multiple && a.look === b.look
     && a.onPick === b.onPick && sameOption(a.option, b.option) && sameProps(a.itemProps, b.itemProps));
@@ -208,15 +208,15 @@ exports.Select = (0, react_1.forwardRef)((props, ref) => {
             : <Text_1.Text numberOfLines={1} color="text.subtle" {..._text}>{isFloat && label ? ' ' : placeholder || ' '}</Text_1.Text>}
                 </Box_1.Box>
                 {clearable && hasValue && !pressableProps.disabled && (<Pressable_1.Pressable onPress={clear} hitSlop={10} accessibilityRole="button" accessibilityLabel={(0, translate_1.libT)('clear')} _pressed={{ opacity: .5 }}>
-                        <Icon_1.Icon as="Feather" name="x" size={18} color="text.subtle"/>
+                        <Icon_1.Icon name="x" size={18} color="text.subtle"/>
                     </Pressable_1.Pressable>)}
-                {icon === true ? <Icon_1.Icon as="Feather" name={open ? 'chevron-up' : 'chevron-down'} size={20} {..._icon}/> : icon && icon}
+                {icon === true ? <Icon_1.Icon name={open ? 'chevron-up' : 'chevron-down'} size={20} {..._icon}/> : icon && icon}
             </Pressable_1.Pressable>
             <Modal_1.Modal ref={modal} header={{
             children: (<Box_1.Box w="100%" gap={2}>
                             <Box_1.Box height={1} mx="auto" w={40} rounded={4} bg="muted.100"/>
                             {panelTitle ? <Text_1.Text variant="title" px={2}>{panelTitle}</Text_1.Text> : null}
-                            {searchable && (<Input_1.Input value={query} onChangeText={setQuery} placeholder={searchPlaceholder !== null && searchPlaceholder !== void 0 ? searchPlaceholder : (0, translate_1.libT)('search')} variant="filled" autoCorrect={false} iconLeft={<Icon_1.Icon as="Feather" name="search" size={16} ml={3} color="text.subtle"/>} {..._search}/>)}
+                            {searchable && (<Input_1.Input value={query} onChangeText={setQuery} placeholder={searchPlaceholder !== null && searchPlaceholder !== void 0 ? searchPlaceholder : (0, translate_1.libT)('search')} variant="filled" autoCorrect={false} iconLeft={<Icon_1.Icon name="search" size={16} ml={3} color="text.subtle"/>} {..._search}/>)}
                         </Box_1.Box>),
             px: 4, pt: 2, pb: 2,
         }} _contentStyle={Object.assign({ h: "auto", maxH: "90%", roundedTop: 40 }, _menu)} buttonClose={false} onOpen={() => { setOpen(true); onOpen === null || onOpen === void 0 ? void 0 : onOpen(); }} 

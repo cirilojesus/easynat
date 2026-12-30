@@ -9,6 +9,13 @@ export type EASpinnerProps = ActivityIndicatorProps & EADefaultProps & {
     _ios?: EASpinnerProps;
     _android?: EASpinnerProps;
     _web?: EASpinnerProps;
+    /** Props por tamaño de pantalla: se aplican desde ese ancho hacia arriba */
+    _xs?: EASpinnerProps;
+    _sm?: EASpinnerProps;
+    _md?: EASpinnerProps;
+    _lg?: EASpinnerProps;
+    _xl?: EASpinnerProps;
+    _xxl?: EASpinnerProps;
     variant?: (string & {});
 };
 export declare const Spinner: React.FC<EASpinnerProps>;

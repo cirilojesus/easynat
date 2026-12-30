@@ -181,7 +181,7 @@ const { mode, setMode, toggleTheme } = useTheme();
         examples: [{
             title: 'Fila pulsable',
             code: `<Pressable onPress={abrir} p={3} rounded={2} bg="surface" _pressed={{ bg: 'light.50' }} flexDir="row" gap={2}>
-    <Icon as="Feather" name="file" />
+    <Icon name="file" />
     <Text>Factura 0012</Text>
 </Pressable>`,
         }],
@@ -191,16 +191,31 @@ const { mode, setMode, toggleTheme } = useTheme();
         slug: 'icon',
         name: 'Icon',
         category: 'Base',
-        summary: 'Iconos de @expo/vector-icons con colores del tema y autocompletado del nombre.',
-        description: 'Cualquier familia de @expo/vector-icons (Feather, MaterialCommunityIcons, Ionicons, FontAwesome5…) con autocompletado del nombre según la familia, colores del tema y props de estilo.',
-        features: ['as: la familia; name con autocompletado de esa familia', 'color con nombres del tema', 'Tamaño 18 por defecto (cámbialo en theme.components.Icon)'],
+        summary: 'Más de 2.500 iconos en 11 estilos, con colores del tema y autocompletado del nombre.',
+        description: 'Los iconos de youricons (se instala con easynat): se dibujan con react-native-svg, sin cargar fuentes. Cambia el estilo, el grosor y las esquinas de cada uno, y usa los colores del tema. También acepta iconos de otras librerías.',
+        features: ['name con autocompletado de los más de 2.500 iconos', 'variant: outline, solid, duotone, pixel, sketch, ink, bubble, shadow, 3d, neon y gradient', 'weight, corners, rotate, flip y animate (spin, pulse, bounce, shake, draw)', 'color y secondaryColor con nombres del tema', 'as: el componente de otra librería de iconos', 'Tamaño 18 por defecto (cámbialo en theme.components.Icon)'],
         imports: ['Icon'],
         shots: ['misc'],
         examples: [{
             title: 'Iconos',
-            code: `<Icon as="Feather" name="search" color="gray" />
-<Icon as="MaterialCommunityIcons" name="heart" color="danger.100" size={24} ml={2} />`,
+            code: `<Icon name="search" color="gray" />
+<Icon name="heart" variant="duotone" color="danger.100" size={24} ml={2} />
+<Icon name="star" weight="bold" corners="soft" />
+<Icon name="refresh" animate="spin" />`,
+        }, {
+            title: 'Iconos de otra librería',
+            description: 'Instálala en tu app y pasa el componente en as: name se autocompleta con los suyos.',
+            code: `import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
+
+<Icon as={Feather} name="feather" color="primary.100" />
+<Icon as={MaterialCommunityIcons} name="robot" size={24} />`,
+        }, {
+            title: 'El mismo estilo en toda la app',
+            code: `const theme = {
+    light: { components: { Icon: { variant: 'duotone', size: 20 } } },
+};`,
         }],
+        notes: ['Los nombres están en la web de youricons (youricons-3af51.web.app). Si un nombre no existe no se ve nada, y en desarrollo sale un aviso en la consola.'],
         types: ['IconProps'],
     },
     {
@@ -367,7 +382,7 @@ export const BUTTONS: ComponentDoc[] = [
                 title: 'Variantes y colores',
                 code: `<Button>Guardar</Button>
 <Button variant="subtle" colorScheme="secondary">Secundario</Button>
-<Button variant="outline" size="sm" icon={<Icon as="Feather" name="plus" />}>Añadir</Button>
+<Button variant="outline" size="sm" icon={<Icon name="plus" />}>Añadir</Button>
 <Button variant="ghost" colorScheme="danger">Borrar</Button>
 <Button disabled>Deshabilitado</Button>`,
             },
@@ -383,15 +398,15 @@ export const BUTTONS: ComponentDoc[] = [
             {
                 title: 'Cambios al pulsar',
                 code: `{/* "Copy" → "Copied!" un momento */}
-<Button variant="subtle" icon={<Icon as="Feather" name="copy" />}
-    feedback={{ children: 'Copied!', colorScheme: 'success', icon: <Icon as="Feather" name="check" /> }}>
+<Button variant="subtle" icon={<Icon name="copy" />}
+    feedback={{ children: 'Copied!', colorScheme: 'success', icon: <Icon name="check" /> }}>
     Copy
 </Button>
 
 {/* Like: alterna y cambia el icono (con animación) */}
 <Button variant="outline" rounded={40} toggle onActiveChange={a => setLikes(n => n + (a ? 1 : -1))}
-    icon={<Icon as="MaterialCommunityIcons" name="heart-outline" />}
-    _active={{ icon: <Icon as="MaterialCommunityIcons" name="heart" color="danger.100" /> }}>
+    icon={<Icon name="heart" />}
+    _active={{ icon: <Icon name="heart" color="danger.100" /> }}>
     {String(likes)}
 </Button>`,
             },
@@ -409,7 +424,7 @@ export const BUTTONS: ComponentDoc[] = [
         imports: ['HoldButton'],
         examples: [{
             title: 'Borrar manteniendo pulsado',
-            code: `<HoldButton colorScheme="danger" icon={<Icon as="Feather" name="trash-2" />} onComplete={borrarCuenta}>
+            code: `<HoldButton colorScheme="danger" icon={<Icon name="trash" />} onComplete={borrarCuenta}>
     Mantén para borrar
 </HoldButton>`,
         }],

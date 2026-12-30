@@ -85,6 +85,25 @@ export type EARenderHTMLProps = EAScrollViewProps & EADefaultProps & RenderHTMLO
     _web?: EAScrollViewProps & {
         html?: string;
     };
+    /** Props por tamaño de pantalla: se aplican desde ese ancho hacia arriba */
+    _xs?: EAScrollViewProps & {
+        html?: string;
+    };
+    _sm?: EAScrollViewProps & {
+        html?: string;
+    };
+    _md?: EAScrollViewProps & {
+        html?: string;
+    };
+    _lg?: EAScrollViewProps & {
+        html?: string;
+    };
+    _xl?: EAScrollViewProps & {
+        html?: string;
+    };
+    _xxl?: EAScrollViewProps & {
+        html?: string;
+    };
 };
 /**
  * Decodifica las entidades HTML en una sola pasada (&amp;lt; da "&lt;", no "<"): con nombre (&eacute;,

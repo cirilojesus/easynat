@@ -60,6 +60,13 @@ export type EAMenuProps<T = unknown> = ViewProps & EADefaultProps & {
     _ios?: EAMenuProps<T>;
     _android?: EAMenuProps<T>;
     _web?: EAMenuProps<T>;
+    /** Props por tamaño de pantalla: se aplican desde ese ancho hacia arriba */
+    _xs?: EAMenuProps<T>;
+    _sm?: EAMenuProps<T>;
+    _md?: EAMenuProps<T>;
+    _lg?: EAMenuProps<T>;
+    _xl?: EAMenuProps<T>;
+    _xxl?: EAMenuProps<T>;
     /** Menu.Item u otros elementos (los falsy, p. ej. {cond && <Menu.Item/>}, se ignoran) */
     children?: React.ReactNode;
     _contentStyle?: Partial<EAFlatListProps<T>>;

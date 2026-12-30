@@ -4,11 +4,12 @@
 // lo dibujado, zoom, girar y recortar la foto, deshacer y rehacer. Todo se guarda como elementos (no como píxeles):
 // deshacer no copia el lienzo, girar y recortar no lo estropean y se exporta a la resolución de la imagen original.
 // Devuelve un data URI (para guardarlo con expo-file-system, subirlo...)
+import { onBack } from "./utils/back";
 import React, { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
-import { BackHandler, Image as RNImage, Keyboard, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
+import { Image as RNImage, Keyboard, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Box, EABoxProps } from "./Box";
-import { Icon } from "./Icon";
+import { Icon, IconName } from "./Icon";
 import { Menu, MenuRef } from "./Menu";
 import { openModal } from "./Modal";
 import { Spinner } from "./Spinner";
@@ -16,7 +17,7 @@ import { Text } from "./Text";
 import { libT } from "./utils/translate";
 import { readableColor } from "./utils/color";
 import { useThemeProps } from "./utils/useThemeProps";
-import { jsValue, loadWebView, MissingWebView, toDataUri, WebViewHandle, WebViewMessageEvent } from "./utils/webview";
+import { jsValue, loadWebView, MissingWebView, toDataUri, WebViewHandle, WebViewMessageEvent, viewerFlex } from "./utils/webview";
 
 /* ---------------- Tipos ---------------- */
 
@@ -153,22 +154,23 @@ const LINE_WIDTHS = [3, 6, 10, 16, 24];
 const SHAPE_TOOLS: ImageEditorTool[] = ['line', 'arrow', 'doubleArrow', 'square', 'rounded', 'circle', 'triangle', 'star', 'bubble'];
 const PRIVACY_TOOLS: ImageEditorTool[] = ['pixelate', 'blur'];
 const CLOSED_TOOLS: ImageEditorTool[] = ['square', 'rounded', 'circle', 'triangle', 'star', 'bubble'];
-const ICONS: Record<ImageEditorTool | 'crop' | 'shapes' | 'privacy' | 'adjust', string> = {
-    move: 'cursor-move', pencil: 'pencil', highlighter: 'marker', line: 'vector-line', arrow: 'arrow-top-right', doubleArrow: 'arrow-left-right',
-    square: 'square-outline', rounded: 'square-rounded-outline', circle: 'circle-outline', triangle: 'triangle-outline', star: 'star-outline',
-    bubble: 'message-outline', text: 'format-text', sticker: 'sticker-emoji', fill: 'format-color-fill', pixelate: 'checkerboard', blur: 'blur',
-    eraser: 'eraser', crop: 'crop', shapes: 'shape-outline', privacy: 'eye-off-outline', adjust: 'tune-variant',
+const ICONS: Record<ImageEditorTool | 'crop' | 'shapes' | 'privacy' | 'adjust', IconName> = {
+    move: 'move', pencil: 'pencil-line', highlighter: 'highlighter', line: 'minus', arrow: 'arrow-up-right', doubleArrow: 'arrows-left-right',
+    square: 'square', rounded: 'rounded-corner', circle: 'circle', triangle: 'triangle', star: 'star',
+    bubble: 'message', text: 'type', sticker: 'sticker', fill: 'paint-bucket', pixelate: 'grid-3x3', blur: 'blur',
+    eraser: 'eraser', crop: 'crop', shapes: 'shapes', privacy: 'eye-off', adjust: 'sliders',
 };
-const ADJUST_ICONS: Record<ImageEditorAdjustKey, string> = {
-    exposure: 'brightness-7', brightness: 'brightness-6', contrast: 'contrast-box', saturation: 'water', vibrance: 'flare', warmth: 'thermometer',
-    tint: 'palette-outline', highlights: 'white-balance-sunny', shadows: 'weather-night', vignette: 'checkbox-blank-circle-outline',
+const ADJUST_ICONS: Record<ImageEditorAdjustKey, IconName> = {
+    exposure: 'sun', brightness: 'brightness', contrast: 'contrast', saturation: 'droplet', vibrance: 'sparkles', warmth: 'thermometer',
+    tint: 'palette', highlights: 'sun-dim', shadows: 'moon', vignette: 'circle-dot',
 };
 const TEXT_PX = 30;
 const STICKER_PX = 120;
 
 const readable = (hex: string) => readableColor(hex);
 /** La uri de un sticker (los require() se resuelven a su uri) */
-const stickerUri = (u: string | number) => (typeof u === 'number' ? RNImage.resolveAssetSource(u)?.uri ?? '' : u);
+// En web, require('./foto.png') da un objeto { uri } (o la propia dirección) en vez de un número
+const stickerUri = (u: string | number | { uri: string }) => (typeof u === 'number' ? RNImage.resolveAssetSource?.(u)?.uri ?? '' : typeof u === 'string' ? u : u?.uri ?? '');
 const stickerOf = (s: ImageEditorSticker) => (typeof s === 'object' ? s : { uri: s });
 const sameAdjust = (a: ImageEditorAdjust, b: ImageEditorAdjust) => {
     const keys = new Set([...Object.keys(a), ...Object.keys(b)]) as Set<keyof ImageEditorAdjust>;
@@ -956,11 +958,11 @@ const EDITOR_SCRIPT = String.raw`(function () {
 /* ---------------- Botones ---------------- */
 
 const ToolButton = ({ icon, active, disabled, onPress, label, color = 'white', activeBg = 'rgba(255,255,255,0.18)' }: {
-    icon: string; active?: boolean; disabled?: boolean; onPress?: () => void; label: string; color?: string; activeBg?: string;
+    icon: IconName; active?: boolean; disabled?: boolean; onPress?: () => void; label: string; color?: string; activeBg?: string;
 }) => (
     <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: !!active, disabled: !!disabled }} hitSlop={4}
         style={({ pressed }) => ({ width: 38, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: active ? activeBg : 'transparent', opacity: disabled ? 0.35 : pressed ? 0.6 : 1 })}>
-        <Icon as="MaterialCommunityIcons" name={icon as any} size={22} color={color as any} />
+        <Icon name={icon} size={22} color={color as any} />
     </Pressable>
 );
 const Separator = () => <View style={{ width: 1, height: 22, backgroundColor: '#444', marginHorizontal: 4 }} />;
@@ -1003,22 +1005,22 @@ const AdjustSlider = ({ value, onStart, onChange, onEnd }: { value: number; onSt
 
 type TextValues = { text: string; color: string; bg: ImageEditorTextBg; font: string; align: 'left' | 'center' | 'right' };
 const BG_ORDER: ImageEditorTextBg[] = ['none', 'outline', 'solid', 'soft'];
-const BG_ICON: Record<ImageEditorTextBg, string> = { none: 'format-text', outline: 'alpha-a-box-outline', solid: 'alpha-a-box', soft: 'format-color-fill' };
+const BG_ICON: Record<ImageEditorTextBg, IconName> = { none: 'type', outline: 'square', solid: 'square-dashed', soft: 'paint-bucket' };
 const ALIGN_ORDER: TextValues['align'][] = ['center', 'left', 'right'];
 
-const TextComposer = ({ initial, colors, fonts, top, onDone, onCancel }: {
-    initial: TextValues; colors: string[]; fonts: ImageEditorFont[]; top: number; onDone: (v: TextValues) => void; onCancel: () => void;
+const TextComposer = ({ initial, colors, fonts, insets, onDone, onCancel }: {
+    initial: TextValues; colors: string[]; fonts: ImageEditorFont[]; insets: { top: number; left: number; right: number }; onDone: (v: TextValues) => void; onCancel: () => void;
 }) => {
     const [v, setV] = useState(initial);
     const set = (patch: Partial<TextValues>) => setV(prev => ({ ...prev, ...patch }));
     const font = fonts.find(f => f.id === v.font) ?? fonts[0];
     const textColor = v.bg === 'solid' ? readable(v.color) : v.color;
     return (
-        <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.72)', paddingTop: top + 4 }]}>
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.72)', paddingTop: insets.top + 4, paddingLeft: insets.left, paddingRight: insets.right }]}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 6 }}>
-                <ToolButton icon="close" label={libT('cancel')} onPress={onCancel} />
+                <ToolButton icon="x" label={libT('cancel')} onPress={onCancel} />
                 <View style={{ flexDirection: 'row', gap: 6 }}>
-                    <ToolButton icon={`format-align-${v.align}`} label={`align-${v.align}`} onPress={() => set({ align: ALIGN_ORDER[(ALIGN_ORDER.indexOf(v.align) + 1) % 3] })} />
+                    <ToolButton icon={`align-${v.align}`} label={`align-${v.align}`} onPress={() => set({ align: ALIGN_ORDER[(ALIGN_ORDER.indexOf(v.align) + 1) % 3] })} />
                     <ToolButton icon={BG_ICON[v.bg]} label={`bg-${v.bg}`} active={v.bg !== 'none'} onPress={() => set({ bg: BG_ORDER[(BG_ORDER.indexOf(v.bg) + 1) % 4] })} />
                 </View>
                 <ToolButton icon="check" label={libT('done')} color="#22c55e" onPress={() => onDone(v)} />
@@ -1216,8 +1218,7 @@ export const ImageEditor = forwardRef<ImageEditorRef, ImageEditorProps>((rawProp
     const armed = useRef<ReturnType<typeof setTimeout> | null>(null);
     useEffect(() => () => { if (armed.current) clearTimeout(armed.current) }, []);
     useEffect(() => {
-        if (Platform.OS !== 'android') return;
-        const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+        const sub = onBack(() => {
             if (composer) { onComposerCancel(); return true }
             if (tool === 'adjust' || tool === 'picker') { setTool(prevTool.current); return true }
             if (tool === 'crop') { run('window.__cancelCrop()'); setTool(defaultTool); return true }
@@ -1259,7 +1260,7 @@ export const ImageEditor = forwardRef<ImageEditorRef, ImageEditorProps>((rawProp
     const styleDash = sel ? sel.dash ?? 'solid' : shapeStyle.dash;
     const styleClosed = sel ? sel.closed : CLOSED_TOOLS.includes(tool as ImageEditorTool);
     const shownColor = sel?.color ?? color;
-    const barStyle = { flexDirection: 'row' as const, alignItems: 'center' as const, paddingHorizontal: 6, backgroundColor: '#1b1b1b' };
+    const barStyle = { flexDirection: 'row' as const, alignItems: 'center' as const, paddingLeft: insets.left + 6, paddingRight: insets.right + 6, backgroundColor: '#1b1b1b' };
     const hint = cropping && !state.hasSelection ? libT('cropHint') : tool === 'picker' ? libT('pickHint') : tool === 'fill' ? libT('fillHint') : null;
 
     // Fila 1: herramientas, con las formas y las de privacidad agrupadas en un botón con menú
@@ -1285,7 +1286,7 @@ export const ImageEditor = forwardRef<ImageEditorRef, ImageEditorProps>((rawProp
                     {privacyTools.map(s => (
                         <Pressable key={s} onPress={() => { setTool(s); privacyMenu.current?.close() }} accessibilityRole="button" accessibilityLabel={s}
                             style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 10, backgroundColor: tool === s ? MENU_ACTIVE : 'transparent' }}>
-                            <Icon as="MaterialCommunityIcons" name={ICONS[s] as any} size={20} color={MENU_ICON as any} />
+                            <Icon name={ICONS[s]} size={20} color={MENU_ICON as any} />
                             <Text>{libT(s === 'pixelate' ? 'pixelate' : 'blur')}</Text>
                         </Pressable>
                     ))}
@@ -1315,14 +1316,14 @@ export const ImageEditor = forwardRef<ImageEditorRef, ImageEditorProps>((rawProp
     });
 
     return (
-        <Box flex={1} style={{ backgroundColor }} {...boxProps}>
+        <Box flex={viewerFlex(boxProps)} style={{ backgroundColor }} {...boxProps}>
             {/* Arriba: cancelar, deshacer / rehacer (y quitar el zoom) y guardar */}
             <View style={[barStyle, { paddingTop: insets.top + 4, paddingBottom: 4, justifyContent: 'space-between' }]}>
-                {onCancel ? <ToolButton icon="close" label={libT('cancel')} onPress={onCancel} /> : <View style={{ width: 40 }} />}
+                {onCancel ? <ToolButton icon="x" label={libT('cancel')} onPress={onCancel} /> : <View style={{ width: 40 }} />}
                 <View style={{ flexDirection: 'row', gap: 4 }}>
                     <ToolButton icon="undo" label="undo" disabled={!state.canUndo} onPress={() => run('window.__undo()')} />
                     <ToolButton icon="redo" label="redo" disabled={!state.canRedo} onPress={() => run('window.__redo()')} />
-                    {state.zoom > 1.01 && <ToolButton icon="magnify-minus-outline" label="resetZoom" onPress={() => run('window.__resetZoom()')} />}
+                    {state.zoom > 1.01 && <ToolButton icon="zoom-out" label="resetZoom" onPress={() => run('window.__resetZoom()')} />}
                 </View>
                 {onSave
                     ? (saving ? <View style={{ width: 40, alignItems: 'center' }}><Spinner color={'white' as any} /></View>
@@ -1390,14 +1391,14 @@ export const ImageEditor = forwardRef<ImageEditorRef, ImageEditorProps>((rawProp
                                 ))}
                             </ScrollView>
                             <Separator />
-                            <ToolButton icon="restore" label="resetAdjust" disabled={sameAdjust(adjust, {})} onPress={() => applyAdjust({})} />
+                            <ToolButton icon="rotate-ccw" label="resetAdjust" disabled={sameAdjust(adjust, {})} onPress={() => applyAdjust({})} />
                             <ToolButton icon="check" label="closeAdjust" color="#22c55e" onPress={() => setTool(prevTool.current)} />
                         </View>
                     </View>
                 ) : cropping && state.hasSelection ? (
                     // Mismo alto que las dos filas: así la imagen no salta al empezar a recortar
                     <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 16, height: 84 }}>
-                        <ToolButton icon="close" label={libT('cancel')} onPress={() => run('window.__cancelCrop()')} />
+                        <ToolButton icon="x" label={libT('cancel')} onPress={() => run('window.__cancelCrop()')} />
                         <ToolButton icon="check" label={libT('apply')} color="#22c55e" onPress={() => { run('window.__applyCrop()'); setTool(defaultTool) }} />
                     </View>
                 ) : (
@@ -1423,7 +1424,7 @@ export const ImageEditor = forwardRef<ImageEditorRef, ImageEditorProps>((rawProp
                                         {eyedropper && (
                                             <Pressable onPress={() => { colorMenu.current?.close(); setTool('picker') }} accessibilityRole="button" accessibilityLabel="picker"
                                                 style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 4, opacity: pressed ? 0.5 : 1 })}>
-                                                <Icon as="MaterialCommunityIcons" name="eyedropper" size={20} color={MENU_ICON as any} />
+                                                <Icon name="eye-dropper" size={20} color={MENU_ICON as any} />
                                                 <Text fontSize={13}>{libT('pickColor')}</Text>
                                             </Pressable>
                                         )}
@@ -1445,14 +1446,14 @@ export const ImageEditor = forwardRef<ImageEditorRef, ImageEditorProps>((rawProp
                                 </Menu>
                             )}
                             {showStyle && (
-                                <Menu ref={styleMenu} trigger={tr => <ToolButton icon="palette-swatch-outline" label="style" onPress={tr.onPress} />}>
+                                <Menu ref={styleMenu} trigger={tr => <ToolButton icon="palette" label="style" onPress={tr.onPress} />}>
                                     <Box p={2.5} gap={10}>
                                         {tool === 'fill' && !sel ? (
                                             // Bote: dentro de lo dibujado, o la zona de la foto del mismo color
                                             (['drawing', 'image'] as ImageEditorFillMode[]).map(m => (
                                                 <Pressable key={m} accessibilityRole="button" accessibilityLabel={`fillMode-${m}`} onPress={() => { setShapeStyle(s => ({ ...s, fillMode: m })); run(`window.__setStyle(${jsValue({ fillMode: m })})`); styleMenu.current?.close() }}
                                                     style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 8, paddingVertical: 8, borderRadius: 8, backgroundColor: shapeStyle.fillMode === m ? MENU_ACTIVE : 'transparent' }}>
-                                                    <Icon as="MaterialCommunityIcons" name={(m === 'drawing' ? 'vector-square' : 'image-filter-center-focus') as any} size={20} color={MENU_ICON as any} />
+                                                    <Icon name={(m === 'drawing' ? 'vector-square' : 'focus')} size={20} color={MENU_ICON as any} />
                                                     <Text fontSize={13}>{libT(m === 'drawing' ? 'fillInside' : 'fillByColor')}</Text>
                                                 </Pressable>
                                             ))
@@ -1484,14 +1485,14 @@ export const ImageEditor = forwardRef<ImageEditorRef, ImageEditorProps>((rawProp
                             {(showColor || showWidth || showStyle) && <Separator />}
                             {sel ? (
                                 <>
-                                    {sel.type === 'text' && <ToolButton icon="pencil-box-outline" label="editText" onPress={() => run('window.__editSelected()')} />}
-                                    <ToolButton icon="content-copy" label="duplicate" onPress={() => run('window.__duplicate()')} />
-                                    <ToolButton icon="trash-can-outline" label="delete" color="#f87171" onPress={() => run('window.__deleteSelected()')} />
+                                    {sel.type === 'text' && <ToolButton icon="square-pen" label="editText" onPress={() => run('window.__editSelected()')} />}
+                                    <ToolButton icon="copy" label="duplicate" onPress={() => run('window.__duplicate()')} />
+                                    <ToolButton icon="trash" label="delete" color="#f87171" onPress={() => run('window.__deleteSelected()')} />
                                 </>
                             ) : (
                                 <>
                                     {(adjustKeys.length > 0 || filters.length > 0) && <ToolButton icon={ICONS.adjust} label="adjust" active={!sameAdjust(adjust, {})} onPress={() => setTool('adjust')} />}
-                                    {rotate && <ToolButton icon="rotate-right" label="rotate" onPress={() => rotateTo('right')} />}
+                                    {rotate && <ToolButton icon="rotate-cw" label="rotate" onPress={() => rotateTo('right')} />}
                                     {crop && <ToolButton icon={ICONS.crop} label="crop" active={cropping} onPress={() => setTool(cropping ? defaultTool : 'crop')} />}
                                 </>
                             )}
@@ -1510,7 +1511,7 @@ export const ImageEditor = forwardRef<ImageEditorRef, ImageEditorProps>((rawProp
                 </View>
             )}
             {composer && (
-                <TextComposer key={composer.mode === 'edit' ? `e${composer.index}` : 'new'} initial={composer.initial} colors={colors} fonts={fonts} top={insets.top}
+                <TextComposer key={composer.mode === 'edit' ? `e${composer.index}` : 'new'} initial={composer.initial} colors={colors} fonts={fonts} insets={insets}
                     onDone={onComposerDone} onCancel={onComposerCancel} />
             )}
         </Box>
@@ -1525,6 +1526,9 @@ export const openImageEditor = (source: string, options?: Omit<ImageEditorProps,
     openModal<null, ImageEditorResult | null>({
         buttonClose: false,
         static: true,
+        // De borde a borde: los botones ya dejan libre el área segura
+        safeAreaLeft: false,
+        safeAreaRight: false,
         _contentStyle: { h: '100%', my: 0, roundedTop: 0, roundedBottom: 0, bg: (options?.backgroundColor ?? '#111') as any },
         children: ({ close }) => <ImageEditor source={source} onSave={r => close(r)} onCancel={() => close(null)} {...options} />,
     }).result.then(r => r ?? null);

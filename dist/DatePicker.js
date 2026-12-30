@@ -55,6 +55,8 @@ const Box_1 = require("./Box");
 const Button_1 = require("./Button");
 const FlatList_1 = require("./FlatList");
 const react_native_1 = require("react-native");
+const react_native_safe_area_context_1 = require("react-native-safe-area-context");
+const ScrollView_1 = require("./ScrollView");
 const Menu_1 = require("./Menu");
 const Label_1 = require("./Label");
 const useThemeProps_1 = require("./utils/useThemeProps");
@@ -269,22 +271,22 @@ const PickerMenu = ({ label, options, selected, onSelect, colorScheme, infinite 
 function Stepper(_a) {
     var { label, menu, onPrev, onNext, prevDisabled, nextDisabled, colorScheme, iconLeft, iconRight } = _a, props = __rest(_a, ["label", "menu", "onPrev", "onNext", "prevDisabled", "nextDisabled", "colorScheme", "iconLeft", "iconRight"]);
     return (<Box_1.Box flexDir="row" alignItems="center" flex={1} {...props}>
-            <Button_1.Button variant="ghost" colorScheme={colorScheme} rounded={40} icon={iconLeft || <Icon_1.Icon name="minus" as="AntDesign"/>} disabled={prevDisabled} onPress={onPrev}/>
+            <Button_1.Button variant="ghost" colorScheme={colorScheme} rounded={40} icon={iconLeft || <Icon_1.Icon name="minus"/>} disabled={prevDisabled} onPress={onPrev}/>
             {menu
             ? <PickerMenu label={label} colorScheme={colorScheme} {...menu}/>
             : <Text_1.Text flex={1} textAlign="center">{label}</Text_1.Text>}
-            <Button_1.Button variant="ghost" colorScheme={colorScheme} rounded={40} icon={iconRight || <Icon_1.Icon name="plus" as="AntDesign"/>} disabled={nextDisabled} onPress={onNext}/>
+            <Button_1.Button variant="ghost" colorScheme={colorScheme} rounded={40} icon={iconRight || <Icon_1.Icon name="plus"/>} disabled={nextDisabled} onPress={onNext}/>
         </Box_1.Box>);
 }
 /** Un día del calendario. Memorizado: al elegir un día solo se repintan los que cambian de estado */
-const DayCell = (0, react_1.memo)(({ day, label, status, disabled, colorScheme, button, onPress }) => (<Button_1.Button colorScheme={colorScheme} variant={status === 'edge' ? "solid" : status === 'range' ? "outline" : "ghost"} w={'11%'} mx="1.5%" my={1} px={1} py={10} borderWidth={1} borderColor={status === 'range' ? undefined : "transparent"} disabled={disabled} _text={{ color: status === 'edge' ? "white.100" : "dark.100", textAlign: "center", numberOfLines: 1 }} {...button} onPress={() => onPress(day)}>
+const DayCell = (0, react_1.memo)(({ day, label, status, disabled, colorScheme, compact, button, onPress }) => (<Button_1.Button colorScheme={colorScheme} variant={status === 'edge' ? "solid" : status === 'range' ? "outline" : "ghost"} w={'11%'} mx="1.5%" my={compact ? 0.5 : 1} px={1} py={compact ? 1.5 : 10} borderWidth={1} borderColor={status === 'range' ? undefined : "transparent"} disabled={disabled} _text={{ color: status === 'edge' ? "white.100" : "dark.100", textAlign: "center", numberOfLines: 1 }} {...button} onPress={() => onPress(day)}>
         {label}
     </Button_1.Button>));
 /**
  * Cuadrícula del mes: filas de 7, con el día 1 en la columna de su día de la semana. Sin FlatList
  * (sin scroll no aporta nada y pintaba los días por tandas): se pinta entero en un frame.
  */
-const CalendarGrid = (0, react_1.memo)(({ year, month, firstDay, dayLabels, isEdge, isDayDisabled, rangeStart, rangeEnd, lo, hi, colorScheme, button, onDay }) => {
+const CalendarGrid = (0, react_1.memo)(({ year, month, firstDay, dayLabels, isEdge, isDayDisabled, rangeStart, rangeEnd, lo, hi, colorScheme, compact, button, onDay }) => {
     const daysInMonth = new Date(year, month + 1, 0).getDate();
     const offset = (new Date(year, month, 1).getDay() - firstDay + 7) % 7;
     const cells = [...Array(offset).fill(null), ...Array.from({ length: daysInMonth }, (_, i) => i + 1)];
@@ -293,7 +295,7 @@ const CalendarGrid = (0, react_1.memo)(({ year, month, firstDay, dayLabels, isEd
     const rows = [];
     for (let i = 0; i < cells.length; i += 7)
         rows.push(cells.slice(i, i + 7));
-    return (<Box_1.Box p={2}>
+    return (<Box_1.Box p={2} pt={compact ? 1 : 2}>
             {rows.map((row, r) => (<Box_1.Box key={r} flexDir="row">
                     {row.map((day, c) => {
                 if (day == null)
@@ -303,7 +305,7 @@ const CalendarGrid = (0, react_1.memo)(({ year, month, firstDay, dayLabels, isEd
                     : rangeStart != null && rangeEnd != null && ts > rangeStart && ts < rangeEnd ? 'range' : 'none';
                 return (<DayCell key={c} day={day} label={dayLabels[day - 1]} status={status} 
                 // Por día completo: con minValue="today" el día de hoy se puede elegir
-                disabled={!overlaps(ts, ts + DAY_MS - 1, lo, hi) || isDayDisabled(year, month, day)} colorScheme={colorScheme} button={button} onPress={onDay}/>);
+                disabled={!overlaps(ts, ts + DAY_MS - 1, lo, hi) || isDayDisabled(year, month, day)} colorScheme={colorScheme} compact={compact} button={button} onPress={onDay}/>);
             })}
                 </Box_1.Box>))}
         </Box_1.Box>);
@@ -370,6 +372,11 @@ function DatePicker(rawProps) {
     };
     const [state, setState] = (0, react_1.useState)(initDatePicker);
     const setPart = (k, v) => setState(s => (Object.assign(Object.assign({}, s), { [k]: v })));
+    // Poco alto (móvil girado): el calendario va a la derecha y lo demás a la izquierda, y las listas se acortan
+    const window = (0, react_native_1.useWindowDimensions)();
+    const insets = (0, react_native_safe_area_context_1.useSafeAreaInsets)();
+    const compact = window.width > window.height && window.height < 560;
+    const listHeight = Math.max(ITEM_HEIGHT * 2, Math.min(365, window.height - insets.top - insets.bottom - 110));
     const modal = (0, react_1.useRef)(null);
     const labelRef = (0, react_1.useRef)(null);
     const [fieldHeight, setFieldHeight] = (0, react_1.useState)(0);
@@ -619,8 +626,34 @@ function DatePicker(rawProps) {
             ? `${((_h = confirmed === null || confirmed === void 0 ? void 0 : confirmed.start) === null || _h === void 0 ? void 0 : _h.format) || (confirmed === null || confirmed === void 0 ? void 0 : confirmed.format)}${((_j = confirmed === null || confirmed === void 0 ? void 0 : confirmed.end) === null || _j === void 0 ? void 0 : _j.format) ? " - " + confirmed.end.format : ""}`
             // Label flotante sin valor: el label hace de placeholder (el espacio mantiene el alto)
             : isFloat && label ? ' ' : placeholder}
-                {icon === true ? <Icon_1.Icon name="calendar" as={'Feather'} color={'dark.50'} {..._icon}/> : icon}
+                {icon === true ? <Icon_1.Icon name="calendar" color={'dark.50'} {..._icon}/> : icon}
             </Pressable_1.Pressable>);
+    // Las partes del calendario, para colocarlas en vertical o en dos columnas
+    const steppers = fullPicker && (<Box_1.Box flexDir={compact ? 'column' : 'row'} p={3} gap={compact ? 2 : 4}>
+            <Stepper flex={compact ? undefined : 1} label={currentYearLabel} iconLeft={<Icon_1.Icon name="arrow-left"/>} iconRight={<Icon_1.Icon name="arrow-right"/>} prevDisabled={!yearAllowed(year - 1)} nextDisabled={!yearAllowed(year + 1)} onPrev={() => goTo(year - 1, month)} onNext={() => goTo(year + 1, month)} menu={{ options: yearOptions, selected: year, onSelect: y => goTo(y, month), infinite: years }} colorScheme={colorScheme}/>
+            <Stepper flex={compact ? undefined : 1} label={monthLabels[month]} iconLeft={<Icon_1.Icon name="arrow-left"/>} iconRight={<Icon_1.Icon name="arrow-right"/>} prevDisabled={!monthAllowed(prevMonth.getFullYear(), prevMonth.getMonth())} nextDisabled={!monthAllowed(nextMonth.getFullYear(), nextMonth.getMonth())} onPrev={() => goTo(year, month - 1)} onNext={() => goTo(year, month + 1)} menu={{ options: monthOptions, selected: month, onSelect: m => goTo(year, m) }} colorScheme={colorScheme}/>
+        </Box_1.Box>);
+    const calendar = fullPicker && (<>
+            <Box_1.Box flexDir="row" p={2} py={compact ? 1 : 2} bg="light.50">
+                {weekdayLabels.map((w, i) => <Text_1.Text key={i} w="11%" mx="1.5%" textAlign="center" {..._weekdays === null || _weekdays === void 0 ? void 0 : _weekdays._text}>{w}</Text_1.Text>)}
+            </Box_1.Box>
+            <CalendarGrid year={year} month={month} firstDay={firstDay} dayLabels={dayLabels} isEdge={isEdge} isDayDisabled={isDayDisabled} rangeStart={isRange ? startTs : undefined} rangeEnd={isRange ? endTs : undefined} lo={lo} hi={hi} colorScheme={colorScheme} compact={compact} button={_days === null || _days === void 0 ? void 0 : _days._button} onDay={onDay}/>
+        </>);
+    const timeSteppers = isDatetime && (<Box_1.Box flexDir="row" p={3} py={compact ? 0 : 3} gap={compact ? 1 : 12} alignItems="center">
+            <Stepper label={hourLabels[hour]} borderWidth={1} borderColor="light.100" rounded={2} prevDisabled={prevHour == null} nextDisabled={nextHour == null} onPrev={() => prevHour != null && setTime(...fitTime(baseDay, baseFields, prevHour, minute))} onNext={() => nextHour != null && setTime(...fitTime(baseDay, baseFields, nextHour, minute))} menu={{ options: hourOptions, selected: hour, onSelect: h => setTime(...fitTime(baseDay, baseFields, h, minute)) }} colorScheme={colorScheme}/>
+            <Text_1.Text>:</Text_1.Text>
+            <Stepper label={minuteLabels[minute]} borderWidth={1} borderColor="light.100" rounded={2} prevDisabled={prevMinute == null} nextDisabled={nextMinute == null} onPrev={() => prevMinute != null && setTime(hour, prevMinute)} onNext={() => nextMinute != null && setTime(hour, nextMinute)} menu={{ options: minuteOptions, selected: minute, onSelect: m => setTime(hour, m) }} colorScheme={colorScheme}/>
+        </Box_1.Box>);
+    const buttons = (<Box_1.Box flexDir="row" p={3} mt={compact ? undefined : 1} style={{ gap: 12 }}>
+            {clearable &&
+            <Button_1.Button variant="ghost" colorScheme={colorScheme} flex={1} children={(0, translate_1.libT)("clear")} 
+            // Sin nada que borrar (ni confirmado ni elegido) no hace falta
+            disabled={!hasValue && !(isRange ? draft === null || draft === void 0 ? void 0 : draft.start : draft)} {..._buttonClear} onPress={clear}/>}
+            <Button_1.Button variant="outline" colorScheme={colorScheme} flex={1} children={(0, translate_1.libT)("cancel")} {..._buttonCancel} onPress={() => { var _a; return (_a = modal.current) === null || _a === void 0 ? void 0 : _a.close(); }}/>
+            <Button_1.Button flex={1} colorScheme={colorScheme} children={(0, translate_1.libT)("done")} {..._buttonDone} 
+    // Rango a medias (inicio sin fin): no se puede confirmar hasta elegir las dos fechas
+    disabled={isRange && !!(draft === null || draft === void 0 ? void 0 : draft.start) && !(draft === null || draft === void 0 ? void 0 : draft.end) || (_buttonDone === null || _buttonDone === void 0 ? void 0 : _buttonDone.disabled)} onPress={commit}/>
+        </Box_1.Box>);
     return (<>
             {/* Con label: label y campo juntos en una vista propia (con hermanos sueltos, el gap del contenedor
             se metía entre ellos y el label flotante no se colocaba sobre el campo). Sin label, el campo tal cual */}
@@ -633,28 +666,27 @@ function DatePicker(rawProps) {
 
             <Modal_1.Modal ref={modal} _contentStyle={{ h: "auto", roundedTop: 40 }} buttonClose={false}>
 
-                {fullPicker &&
-            <>
-                        <Box_1.Box flexDir="row" p={3} gap={4}>
-                            <Stepper label={currentYearLabel} iconLeft={<Icon_1.Icon name="arrow-left" as="Feather"/>} iconRight={<Icon_1.Icon name="arrow-right" as="Feather"/>} prevDisabled={!yearAllowed(year - 1)} nextDisabled={!yearAllowed(year + 1)} onPrev={() => goTo(year - 1, month)} onNext={() => goTo(year + 1, month)} menu={{ options: yearOptions, selected: year, onSelect: y => goTo(y, month), infinite: years }} colorScheme={colorScheme}/>
-                            <Stepper label={monthLabels[month]} iconLeft={<Icon_1.Icon name="arrow-left" as="Feather"/>} iconRight={<Icon_1.Icon name="arrow-right" as="Feather"/>} prevDisabled={!monthAllowed(prevMonth.getFullYear(), prevMonth.getMonth())} nextDisabled={!monthAllowed(nextMonth.getFullYear(), nextMonth.getMonth())} onPrev={() => goTo(year, month - 1)} onNext={() => goTo(year, month + 1)} menu={{ options: monthOptions, selected: month, onSelect: m => goTo(year, m) }} colorScheme={colorScheme}/>
+                {fullPicker && (compact
+            ? <Box_1.Box flexDir="row" flexShrink={1}>
+                        <Box_1.Box flex={1} justifyContent="space-between" py={1}>
+                            <Box_1.Box>
+                                {steppers}
+                                {timeSteppers}
+                            </Box_1.Box>
+                            {buttons}
                         </Box_1.Box>
-                        <Box_1.Box flexDir="row" p={2} bg="light.50">
-                            {weekdayLabels.map((w, i) => <Text_1.Text key={i} w="11%" mx="1.5%" textAlign="center" {..._weekdays === null || _weekdays === void 0 ? void 0 : _weekdays._text}>{w}</Text_1.Text>)}
-                        </Box_1.Box>
-                        <CalendarGrid year={year} month={month} firstDay={firstDay} dayLabels={dayLabels} isEdge={isEdge} isDayDisabled={isDayDisabled} rangeStart={isRange ? startTs : undefined} rangeEnd={isRange ? endTs : undefined} lo={lo} hi={hi} colorScheme={colorScheme} button={_days === null || _days === void 0 ? void 0 : _days._button} onDay={onDay}/>
-                    </>}
-
-                {isDatetime && (<Box_1.Box flexDir="row" p={3} gap={12} alignItems="center">
-                        <Stepper label={hourLabels[hour]} borderWidth={1} borderColor="light.100" rounded={2} prevDisabled={prevHour == null} nextDisabled={nextHour == null} onPrev={() => prevHour != null && setTime(...fitTime(baseDay, baseFields, prevHour, minute))} onNext={() => nextHour != null && setTime(...fitTime(baseDay, baseFields, nextHour, minute))} menu={{ options: hourOptions, selected: hour, onSelect: h => setTime(...fitTime(baseDay, baseFields, h, minute)) }} colorScheme={colorScheme}/>
-                        <Text_1.Text>:</Text_1.Text>
-                        <Stepper label={minuteLabels[minute]} borderWidth={1} borderColor="light.100" rounded={2} prevDisabled={prevMinute == null} nextDisabled={nextMinute == null} onPrev={() => prevMinute != null && setTime(hour, prevMinute)} onNext={() => nextMinute != null && setTime(hour, nextMinute)} menu={{ options: minuteOptions, selected: minute, onSelect: m => setTime(hour, m) }} colorScheme={colorScheme}/>
-                    </Box_1.Box>)}
+                        <ScrollView_1.ScrollView flex={1.4} flexGrow={1.4} showsVerticalScrollIndicator={false}>{calendar}</ScrollView_1.ScrollView>
+                    </Box_1.Box>
+            : <>
+                        {steppers}
+                        {calendar}
+                        {timeSteppers}
+                    </>)}
 
                 {(type == 'month-year' || type == 'year' || type == 'month') &&
             <Box_1.Box flexDir="row" px={1} pt={4}>
                         {(type == 'month-year' || type == 'year') &&
-                    <OptionList options={yearOptions} selected={draft === null || draft === void 0 ? void 0 : draft.year} anchor={year} colorScheme={colorScheme} infinite={years} onChange={e => {
+                    <OptionList options={yearOptions} selected={draft === null || draft === void 0 ? void 0 : draft.year} anchor={year} colorScheme={colorScheme} height={listHeight} infinite={years} onChange={e => {
                             var _a;
                             // month-year: si con el mes actual (o enero) queda fuera de los límites, el mes se ajusta al límite
                             let k = e * 12 + ((_a = draft === null || draft === void 0 ? void 0 : draft.month) !== null && _a !== void 0 ? _a : 0);
@@ -663,16 +695,16 @@ function DatePicker(rawProps) {
                             setPart('draft', toDetails(new Date(Math.floor(k / 12), k % 12), defaultCfg));
                         }}/>}
                         {(type == 'month-year' || type == 'month') &&
-                    <OptionList options={monthOptions} selected={draft === null || draft === void 0 ? void 0 : draft.month} anchor={month} colorScheme={colorScheme} onChange={e => { var _a; return setPart('draft', toDetails(new Date((_a = draft === null || draft === void 0 ? void 0 : draft.year) !== null && _a !== void 0 ? _a : year, e), defaultCfg)); }}/>}
+                    <OptionList options={monthOptions} selected={draft === null || draft === void 0 ? void 0 : draft.month} height={listHeight} anchor={month} colorScheme={colorScheme} onChange={e => { var _a; return setPart('draft', toDetails(new Date((_a = draft === null || draft === void 0 ? void 0 : draft.year) !== null && _a !== void 0 ? _a : year, e), defaultCfg)); }}/>}
                     </Box_1.Box>}
 
                 {type == 'time' &&
             <Box_1.Box flexDir="row" px={1} pt={4}>
-                        <OptionList options={hourOptions} selected={draft === null || draft === void 0 ? void 0 : draft.hour} colorScheme={colorScheme} onChange={e => {
+                        <OptionList options={hourOptions} selected={draft === null || draft === void 0 ? void 0 : draft.hour} height={listHeight} colorScheme={colorScheme} onChange={e => {
                     const date = toDetails(new Date(2000, 0, 1, e, (draft === null || draft === void 0 ? void 0 : draft.minute) || 0), defaultCfg);
                     setPart('draft', Object.assign(Object.assign({}, date), { minute: draft === null || draft === void 0 ? void 0 : draft.minute }));
                 }}/>
-                        <OptionList options={minuteOptions} selected={draft === null || draft === void 0 ? void 0 : draft.minute} colorScheme={colorScheme} onChange={e => {
+                        <OptionList options={minuteOptions} selected={draft === null || draft === void 0 ? void 0 : draft.minute} height={listHeight} colorScheme={colorScheme} onChange={e => {
                     const date = toDetails(new Date(2000, 0, 1, (draft === null || draft === void 0 ? void 0 : draft.hour) || 0, e), defaultCfg);
                     setPart('draft', Object.assign(Object.assign({}, date), { hour: draft === null || draft === void 0 ? void 0 : draft.hour }));
                 }}/>
@@ -680,19 +712,10 @@ function DatePicker(rawProps) {
 
                 {type == 'weekday' &&
             <Box_1.Box px={1} pt={4}>
-                        <OptionList options={weekdayOptions} selected={draft === null || draft === void 0 ? void 0 : draft.weekday} colorScheme={colorScheme} height="auto" onChange={e => setPart('draft', toDetails(new Date(2012, 0, e + 1), defaultCfg))}/>
+                        <OptionList options={weekdayOptions} selected={draft === null || draft === void 0 ? void 0 : draft.weekday} colorScheme={colorScheme} height={compact ? listHeight : 'auto'} onChange={e => setPart('draft', toDetails(new Date(2012, 0, e + 1), defaultCfg))}/>
                     </Box_1.Box>}
 
-                <Box_1.Box flexDir="row" p={3} mt={1} style={{ gap: 12 }}>
-                    {clearable &&
-            <Button_1.Button variant="ghost" colorScheme={colorScheme} flex={1} children={(0, translate_1.libT)("clear")} 
-            // Sin nada que borrar (ni confirmado ni elegido) no hace falta
-            disabled={!hasValue && !(isRange ? draft === null || draft === void 0 ? void 0 : draft.start : draft)} {..._buttonClear} onPress={clear}/>}
-                    <Button_1.Button variant="outline" colorScheme={colorScheme} flex={1} children={(0, translate_1.libT)("cancel")} {..._buttonCancel} onPress={() => { var _a; return (_a = modal.current) === null || _a === void 0 ? void 0 : _a.close(); }}/>
-                    <Button_1.Button flex={1} colorScheme={colorScheme} children={(0, translate_1.libT)("done")} {..._buttonDone} 
-    // Rango a medias (inicio sin fin): no se puede confirmar hasta elegir las dos fechas
-    disabled={isRange && !!(draft === null || draft === void 0 ? void 0 : draft.start) && !(draft === null || draft === void 0 ? void 0 : draft.end) || (_buttonDone === null || _buttonDone === void 0 ? void 0 : _buttonDone.disabled)} onPress={commit}/>
-                </Box_1.Box>
+                {!(fullPicker && compact) && buttons}
             </Modal_1.Modal>
         </>);
 }

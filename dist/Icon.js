@@ -45,18 +45,41 @@ var __rest = (this && this.__rest) || function (s, e) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Icon = void 0;
-const ICONS = __importStar(require("@expo/vector-icons"));
-const DEFAULT_PROPS_1 = require("./utils/DEFAULT_PROPS");
 const react_1 = __importStar(require("react"));
+const youricons_1 = require("youricons");
+const DEFAULT_PROPS_1 = require("./utils/DEFAULT_PROPS");
 const useThemeProps_1 = require("./utils/useThemeProps");
-/** --- 2. Implementación interna --- */
-const IconBase = (0, react_1.forwardRef)((rawProps, ref) => {
-    var _a;
+// Con require: youricons/native se publica en TypeScript y, con import, el compilador revisaría su código en cada app
+const { YIcon } = require("youricons/native");
+const DRAW_VARIANTS = new Set(youricons_1.VARIANTS);
+let known;
+const warned = new Set();
+const warnOnce = (message) => {
+    if (warned.has(message))
+        return;
+    warned.add(message);
+    console.warn(message);
+};
+/**
+ * Un icono de youricons (o de otra librería, con `as`) con colores del tema y props de estilo
+ * @example <Icon name="heart" variant="duotone" color="danger.100" size={24} />
+ * <Icon as={Feather} name="heart" color="danger.100" />
+ */
+exports.Icon = (0, react_1.forwardRef)((rawProps, ref) => {
     // Defaults → theme.components.Icon → variante → props → plataforma
-    const [_b, theme] = (0, useThemeProps_1.useThemeProps)('Icon', rawProps, { defaults: { size: 18 } }), { variant: _variant } = _b, props = __rest(_b, ["variant"]);
-    const styles = (0, DEFAULT_PROPS_1.DEFAULT_PROPS)(props, theme);
-    const IconComponent = ICONS[props.as];
-    return (<IconComponent {...props} ref={ref} color={((_a = theme.colors) === null || _a === void 0 ? void 0 : _a[props.color]) || props.color} style={[props.style, ...styles]}/>);
+    const [_a, theme] = (0, useThemeProps_1.useThemeProps)('Icon', rawProps, { defaults: { size: 18 } }), { variant, as: Family, name, size, color = 'text', style, secondaryColor } = _a, props = __rest(_a, ["variant", "as", "name", "size", "color", "style", "secondaryColor"]);
+    const toColor = (value) => { var _a; return ((_a = theme.colors) === null || _a === void 0 ? void 0 : _a[value]) || value; };
+    const shared = Object.assign(Object.assign({}, (0, DEFAULT_PROPS_1.withoutStyleProps)(props)), { name, size, color: toColor(color), style: [style, ...(0, DEFAULT_PROPS_1.DEFAULT_PROPS)(props, theme)] });
+    if (Family && typeof Family !== 'string')
+        return <Family {...shared} ref={ref}/>;
+    if (process.env.NODE_ENV !== 'production') {
+        if (typeof Family === 'string')
+            warnOnce(`easynat: <Icon as="${Family}"> ya no existe. Usa <Icon name="…"> (youricons) o pasa el componente: as={${Family}}`);
+        known !== null && known !== void 0 ? known : (known = new Set(youricons_1.iconNames));
+        if (!known.has(name))
+            warnOnce(`easynat: el icono "${name}" no está en youricons, no se verá nada`);
+    }
+    // De "variant", los nombres de youricons son el estilo del dibujo; los del tema ya los aplicó useThemeProps
+    const drawing = String(variant !== null && variant !== void 0 ? variant : '').split(/\s+/).filter(v => DRAW_VARIANTS.has(v)).pop();
+    return <YIcon {...shared} variant={drawing} secondaryColor={toColor(secondaryColor)}/>;
 });
-/** --- 3. Export final con genéricos preservados --- */
-exports.Icon = IconBase;

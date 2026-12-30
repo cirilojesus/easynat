@@ -169,7 +169,7 @@ const FilterChips = (_a) => {
     const chip = (key, text, onPress, label) => (<Box_1.Box key={key} flexDir="row" alignItems="center" gap={1} bg="light.50" rounded={20} pl={2.5} pr={1} py={1} {..._chip}>
             <Text_1.Text fontSize={12} numberOfLines={1} style={{ maxWidth: 220 }} {..._chipText}>{text}</Text_1.Text>
             <react_native_1.Pressable onPress={onPress} hitSlop={8} accessibilityRole="button" accessibilityLabel={label}>
-                <Icon_1.Icon as="Feather" name="x" size={14} color="gray.100"/>
+                <Icon_1.Icon name="x" size={14} color="gray.100"/>
             </react_native_1.Pressable>
         </Box_1.Box>);
     return (<Box_1.Box flexDir="row" flexWrap="wrap" gap={6} {...boxProps}>
@@ -272,7 +272,7 @@ exports.Filter = (0, react_1.forwardRef)((rawProps, ref) => {
             isSelect: type === 'select', isSearch: type === 'autocomplete', isDate: type === 'date' || type === 'dateRange',
             isSwitch: type === 'switch', isCheckBox: type === 'checkbox', isRadio: type === 'radio',
         };
-        const extra = Object.assign(Object.assign(Object.assign({}, (type === 'dateRange' && { type: 'date-range' })), (type === 'autocomplete' && { data: (_b = f.options) !== null && _b !== void 0 ? _b : [], _item: { label: 'label', value: 'value' } })), (type === 'text' && !f.label && { iconLeft: <Icon_1.Icon as="Feather" name="search" size={16} color="silver.100" ml={3}/>, returnKeyType: 'search' }));
+        const extra = Object.assign(Object.assign(Object.assign({}, (type === 'dateRange' && { type: 'date-range' })), (type === 'autocomplete' && { data: (_b = f.options) !== null && _b !== void 0 ? _b : [], _item: { label: 'label', value: 'value' } })), (type === 'text' && !f.label && { iconLeft: <Icon_1.Icon name="search" size={16} color="silver.100" ml={3}/>, returnKeyType: 'search' }));
         const options = type === 'select'
             ? ((_c = f.options) !== null && _c !== void 0 ? _c : []).map(o => <Select_1.Select.Item key={String(o.value)} label={o.label} value={o.value}/>)
             : type === 'radio' ? ((_d = f.options) !== null && _d !== void 0 ? _d : []).map(o => <EAForm_1.Control.Item key={String(o.value)} label={o.label} value={o.value}/>) : undefined;

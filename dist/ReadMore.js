@@ -159,7 +159,7 @@ const ReadMore = (rawProps) => {
                 <Text_1.Text color="primary.100" fontWeight="600" fontSize={pill ? 13 : textProps.fontSize} {...(pill ? { color: 'text' } : null)} {..._readMore}>
                     {expanded ? lessText : moreText}
                 </Text_1.Text>
-                {showIcon && <Icon_1.Icon as="Feather" name={expanded ? 'chevron-up' : 'chevron-down'} size={14} color={color}/>}
+                {showIcon && <Icon_1.Icon name={expanded ? 'chevron-up' : 'chevron-down'} size={14} color={color}/>}
             </Pressable_1.Pressable>);
     };
     const content = isText

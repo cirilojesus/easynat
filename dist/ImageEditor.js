@@ -51,6 +51,7 @@ exports.openImageEditor = exports.ImageEditor = exports.IMAGE_EDITOR_FILTERS = e
 // lo dibujado, zoom, girar y recortar la foto, deshacer y rehacer. Todo se guarda como elementos (no como píxeles):
 // deshacer no copia el lienzo, girar y recortar no lo estropean y se exporta a la resolución de la imagen original.
 // Devuelve un data URI (para guardarlo con expo-file-system, subirlo...)
+const back_1 = require("./utils/back");
 const react_1 = __importStar(require("react"));
 const react_native_1 = require("react-native");
 const react_native_safe_area_context_1 = require("react-native-safe-area-context");
@@ -98,20 +99,21 @@ const SHAPE_TOOLS = ['line', 'arrow', 'doubleArrow', 'square', 'rounded', 'circl
 const PRIVACY_TOOLS = ['pixelate', 'blur'];
 const CLOSED_TOOLS = ['square', 'rounded', 'circle', 'triangle', 'star', 'bubble'];
 const ICONS = {
-    move: 'cursor-move', pencil: 'pencil', highlighter: 'marker', line: 'vector-line', arrow: 'arrow-top-right', doubleArrow: 'arrow-left-right',
-    square: 'square-outline', rounded: 'square-rounded-outline', circle: 'circle-outline', triangle: 'triangle-outline', star: 'star-outline',
-    bubble: 'message-outline', text: 'format-text', sticker: 'sticker-emoji', fill: 'format-color-fill', pixelate: 'checkerboard', blur: 'blur',
-    eraser: 'eraser', crop: 'crop', shapes: 'shape-outline', privacy: 'eye-off-outline', adjust: 'tune-variant',
+    move: 'move', pencil: 'pencil-line', highlighter: 'highlighter', line: 'minus', arrow: 'arrow-up-right', doubleArrow: 'arrows-left-right',
+    square: 'square', rounded: 'rounded-corner', circle: 'circle', triangle: 'triangle', star: 'star',
+    bubble: 'message', text: 'type', sticker: 'sticker', fill: 'paint-bucket', pixelate: 'grid-3x3', blur: 'blur',
+    eraser: 'eraser', crop: 'crop', shapes: 'shapes', privacy: 'eye-off', adjust: 'sliders',
 };
 const ADJUST_ICONS = {
-    exposure: 'brightness-7', brightness: 'brightness-6', contrast: 'contrast-box', saturation: 'water', vibrance: 'flare', warmth: 'thermometer',
-    tint: 'palette-outline', highlights: 'white-balance-sunny', shadows: 'weather-night', vignette: 'checkbox-blank-circle-outline',
+    exposure: 'sun', brightness: 'brightness', contrast: 'contrast', saturation: 'droplet', vibrance: 'sparkles', warmth: 'thermometer',
+    tint: 'palette', highlights: 'sun-dim', shadows: 'moon', vignette: 'circle-dot',
 };
 const TEXT_PX = 30;
 const STICKER_PX = 120;
 const readable = (hex) => (0, color_1.readableColor)(hex);
 /** La uri de un sticker (los require() se resuelven a su uri) */
-const stickerUri = (u) => { var _a, _b; return (typeof u === 'number' ? (_b = (_a = react_native_1.Image.resolveAssetSource(u)) === null || _a === void 0 ? void 0 : _a.uri) !== null && _b !== void 0 ? _b : '' : u); };
+// En web, require('./foto.png') da un objeto { uri } (o la propia dirección) en vez de un número
+const stickerUri = (u) => { var _a, _b, _c, _d; return (typeof u === 'number' ? (_c = (_b = (_a = react_native_1.Image.resolveAssetSource) === null || _a === void 0 ? void 0 : _a.call(react_native_1.Image, u)) === null || _b === void 0 ? void 0 : _b.uri) !== null && _c !== void 0 ? _c : '' : typeof u === 'string' ? u : (_d = u === null || u === void 0 ? void 0 : u.uri) !== null && _d !== void 0 ? _d : ''); };
 const stickerOf = (s) => (typeof s === 'object' ? s : { uri: s });
 const sameAdjust = (a, b) => {
     const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
@@ -894,7 +896,7 @@ const EDITOR_SCRIPT = String.raw `(function () {
 })();`;
 /* ---------------- Botones ---------------- */
 const ToolButton = ({ icon, active, disabled, onPress, label, color = 'white', activeBg = 'rgba(255,255,255,0.18)' }) => (<react_native_1.Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: !!active, disabled: !!disabled }} hitSlop={4} style={({ pressed }) => ({ width: 38, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: active ? activeBg : 'transparent', opacity: disabled ? 0.35 : pressed ? 0.6 : 1 })}>
-        <Icon_1.Icon as="MaterialCommunityIcons" name={icon} size={22} color={color}/>
+        <Icon_1.Icon name={icon} size={22} color={color}/>
     </react_native_1.Pressable>);
 const Separator = () => <react_native_1.View style={{ width: 1, height: 22, backgroundColor: '#444', marginHorizontal: 4 }}/>;
 const MENU_ICON = '#1f2937';
@@ -918,19 +920,19 @@ const AdjustSlider = ({ value, onStart, onChange, onEnd }) => {
         </react_native_1.View>);
 };
 const BG_ORDER = ['none', 'outline', 'solid', 'soft'];
-const BG_ICON = { none: 'format-text', outline: 'alpha-a-box-outline', solid: 'alpha-a-box', soft: 'format-color-fill' };
+const BG_ICON = { none: 'type', outline: 'square', solid: 'square-dashed', soft: 'paint-bucket' };
 const ALIGN_ORDER = ['center', 'left', 'right'];
-const TextComposer = ({ initial, colors, fonts, top, onDone, onCancel }) => {
+const TextComposer = ({ initial, colors, fonts, insets, onDone, onCancel }) => {
     var _a, _b;
     const [v, setV] = (0, react_1.useState)(initial);
     const set = (patch) => setV(prev => (Object.assign(Object.assign({}, prev), patch)));
     const font = (_a = fonts.find(f => f.id === v.font)) !== null && _a !== void 0 ? _a : fonts[0];
     const textColor = v.bg === 'solid' ? readable(v.color) : v.color;
-    return (<react_native_1.View style={[react_native_1.StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.72)', paddingTop: top + 4 }]}>
+    return (<react_native_1.View style={[react_native_1.StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.72)', paddingTop: insets.top + 4, paddingLeft: insets.left, paddingRight: insets.right }]}>
             <react_native_1.View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 6 }}>
-                <ToolButton icon="close" label={(0, translate_1.libT)('cancel')} onPress={onCancel}/>
+                <ToolButton icon="x" label={(0, translate_1.libT)('cancel')} onPress={onCancel}/>
                 <react_native_1.View style={{ flexDirection: 'row', gap: 6 }}>
-                    <ToolButton icon={`format-align-${v.align}`} label={`align-${v.align}`} onPress={() => set({ align: ALIGN_ORDER[(ALIGN_ORDER.indexOf(v.align) + 1) % 3] })}/>
+                    <ToolButton icon={`align-${v.align}`} label={`align-${v.align}`} onPress={() => set({ align: ALIGN_ORDER[(ALIGN_ORDER.indexOf(v.align) + 1) % 3] })}/>
                     <ToolButton icon={BG_ICON[v.bg]} label={`bg-${v.bg}`} active={v.bg !== 'none'} onPress={() => set({ bg: BG_ORDER[(BG_ORDER.indexOf(v.bg) + 1) % 4] })}/>
                 </react_native_1.View>
                 <ToolButton icon="check" label={(0, translate_1.libT)('done')} color="#22c55e" onPress={() => onDone(v)}/>
@@ -1129,9 +1131,7 @@ exports.ImageEditor = (0, react_1.forwardRef)((rawProps, ref) => {
     (0, react_1.useEffect)(() => () => { if (armed.current)
         clearTimeout(armed.current); }, []);
     (0, react_1.useEffect)(() => {
-        if (react_native_1.Platform.OS !== 'android')
-            return;
-        const sub = react_native_1.BackHandler.addEventListener('hardwareBackPress', () => {
+        const sub = (0, back_1.onBack)(() => {
             if (composer) {
                 onComposerCancel();
                 return true;
@@ -1192,7 +1192,7 @@ exports.ImageEditor = (0, react_1.forwardRef)((rawProps, ref) => {
     const styleDash = sel ? (_h = sel.dash) !== null && _h !== void 0 ? _h : 'solid' : shapeStyle.dash;
     const styleClosed = sel ? sel.closed : CLOSED_TOOLS.includes(tool);
     const shownColor = (_j = sel === null || sel === void 0 ? void 0 : sel.color) !== null && _j !== void 0 ? _j : color;
-    const barStyle = { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 6, backgroundColor: '#1b1b1b' };
+    const barStyle = { flexDirection: 'row', alignItems: 'center', paddingLeft: insets.left + 6, paddingRight: insets.right + 6, backgroundColor: '#1b1b1b' };
     const hint = cropping && !state.hasSelection ? (0, translate_1.libT)('cropHint') : tool === 'picker' ? (0, translate_1.libT)('pickHint') : tool === 'fill' ? (0, translate_1.libT)('fillHint') : null;
     // Fila 1: herramientas, con las formas y las de privacidad agrupadas en un botón con menú
     const row1 = [];
@@ -1215,7 +1215,7 @@ exports.ImageEditor = (0, react_1.forwardRef)((rawProps, ref) => {
             const active = PRIVACY_TOOLS.includes(tool);
             row1.push(<Menu_1.Menu key="privacy" ref={privacyMenu} trigger={tr => <ToolButton icon={ICONS[active ? tool : lastPrivacy]} label="privacy" active={active} onPress={tr.onPress}/>}>
                     {privacyTools.map(s => (<react_native_1.Pressable key={s} onPress={() => { var _a; setTool(s); (_a = privacyMenu.current) === null || _a === void 0 ? void 0 : _a.close(); }} accessibilityRole="button" accessibilityLabel={s} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 10, backgroundColor: tool === s ? MENU_ACTIVE : 'transparent' }}>
-                            <Icon_1.Icon as="MaterialCommunityIcons" name={ICONS[s]} size={20} color={MENU_ICON}/>
+                            <Icon_1.Icon name={ICONS[s]} size={20} color={MENU_ICON}/>
                             <Text_1.Text>{(0, translate_1.libT)(s === 'pixelate' ? 'pixelate' : 'blur')}</Text_1.Text>
                         </react_native_1.Pressable>))}
                 </Menu_1.Menu>);
@@ -1240,14 +1240,14 @@ exports.ImageEditor = (0, react_1.forwardRef)((rawProps, ref) => {
             row1.push(<ToolButton key={t} icon={ICONS[t]} label={t} active={tool === t} onPress={() => setTool(t)}/>);
         }
     });
-    return (<Box_1.Box flex={1} style={{ backgroundColor }} {...boxProps}>
+    return (<Box_1.Box flex={(0, webview_1.viewerFlex)(boxProps)} style={{ backgroundColor }} {...boxProps}>
             {/* Arriba: cancelar, deshacer / rehacer (y quitar el zoom) y guardar */}
             <react_native_1.View style={[barStyle, { paddingTop: insets.top + 4, paddingBottom: 4, justifyContent: 'space-between' }]}>
-                {onCancel ? <ToolButton icon="close" label={(0, translate_1.libT)('cancel')} onPress={onCancel}/> : <react_native_1.View style={{ width: 40 }}/>}
+                {onCancel ? <ToolButton icon="x" label={(0, translate_1.libT)('cancel')} onPress={onCancel}/> : <react_native_1.View style={{ width: 40 }}/>}
                 <react_native_1.View style={{ flexDirection: 'row', gap: 4 }}>
                     <ToolButton icon="undo" label="undo" disabled={!state.canUndo} onPress={() => run('window.__undo()')}/>
                     <ToolButton icon="redo" label="redo" disabled={!state.canRedo} onPress={() => run('window.__redo()')}/>
-                    {state.zoom > 1.01 && <ToolButton icon="magnify-minus-outline" label="resetZoom" onPress={() => run('window.__resetZoom()')}/>}
+                    {state.zoom > 1.01 && <ToolButton icon="zoom-out" label="resetZoom" onPress={() => run('window.__resetZoom()')}/>}
                 </react_native_1.View>
                 {onSave
             ? (saving ? <react_native_1.View style={{ width: 40, alignItems: 'center' }}><Spinner_1.Spinner color={'white'}/></react_native_1.View>
@@ -1289,13 +1289,13 @@ exports.ImageEditor = (0, react_1.forwardRef)((rawProps, ref) => {
                                     </react_native_1.View>))}
                             </react_native_1.ScrollView>
                             <Separator />
-                            <ToolButton icon="restore" label="resetAdjust" disabled={sameAdjust(adjust, {})} onPress={() => applyAdjust({})}/>
+                            <ToolButton icon="rotate-ccw" label="resetAdjust" disabled={sameAdjust(adjust, {})} onPress={() => applyAdjust({})}/>
                             <ToolButton icon="check" label="closeAdjust" color="#22c55e" onPress={() => setTool(prevTool.current)}/>
                         </react_native_1.View>
                     </react_native_1.View>) : cropping && state.hasSelection ? (
         // Mismo alto que las dos filas: así la imagen no salta al empezar a recortar
         <react_native_1.View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 16, height: 84 }}>
-                        <ToolButton icon="close" label={(0, translate_1.libT)('cancel')} onPress={() => run('window.__cancelCrop()')}/>
+                        <ToolButton icon="x" label={(0, translate_1.libT)('cancel')} onPress={() => run('window.__cancelCrop()')}/>
                         <ToolButton icon="check" label={(0, translate_1.libT)('apply')} color="#22c55e" onPress={() => { run('window.__applyCrop()'); setTool(defaultTool); }}/>
                     </react_native_1.View>) : (<react_native_1.View style={{ flex: 1, gap: 4 }}>
                         <react_native_1.ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ alignItems: 'center', gap: 2, flexGrow: 1, justifyContent: 'center' }}>
@@ -1310,7 +1310,7 @@ exports.ImageEditor = (0, react_1.forwardRef)((rawProps, ref) => {
                                             {colors.map(c => (<react_native_1.Pressable key={c} onPress={() => { var _a; setColor(c); run(`window.__setColor(${(0, webview_1.jsValue)(c)})`); (_a = colorMenu.current) === null || _a === void 0 ? void 0 : _a.close(); }} accessibilityRole="button" accessibilityLabel={c} style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: c, borderWidth: c === shownColor ? 3 : 1, borderColor: c === shownColor ? '#3b82f6' : 'rgba(0,0,0,0.15)' }}/>))}
                                         </Box_1.Box>
                                         {eyedropper && (<react_native_1.Pressable onPress={() => { var _a; (_a = colorMenu.current) === null || _a === void 0 ? void 0 : _a.close(); setTool('picker'); }} accessibilityRole="button" accessibilityLabel="picker" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 4, opacity: pressed ? 0.5 : 1 })}>
-                                                <Icon_1.Icon as="MaterialCommunityIcons" name="eyedropper" size={20} color={MENU_ICON}/>
+                                                <Icon_1.Icon name="eye-dropper" size={20} color={MENU_ICON}/>
                                                 <Text_1.Text fontSize={13}>{(0, translate_1.libT)('pickColor')}</Text_1.Text>
                                             </react_native_1.Pressable>)}
                                     </Box_1.Box>
@@ -1322,12 +1322,12 @@ exports.ImageEditor = (0, react_1.forwardRef)((rawProps, ref) => {
                                             <react_native_1.View style={{ width: 70, height: w, borderRadius: w / 2, backgroundColor: w === lineWidth ? '#3b82f6' : '#333' }}/>
                                         </react_native_1.Pressable>))}
                                 </Menu_1.Menu>)}
-                            {showStyle && (<Menu_1.Menu ref={styleMenu} trigger={tr => <ToolButton icon="palette-swatch-outline" label="style" onPress={tr.onPress}/>}>
+                            {showStyle && (<Menu_1.Menu ref={styleMenu} trigger={tr => <ToolButton icon="palette" label="style" onPress={tr.onPress}/>}>
                                     <Box_1.Box p={2.5} gap={10}>
                                         {tool === 'fill' && !sel ? (
                 // Bote: dentro de lo dibujado, o la zona de la foto del mismo color
                 ['drawing', 'image'].map(m => (<react_native_1.Pressable key={m} accessibilityRole="button" accessibilityLabel={`fillMode-${m}`} onPress={() => { var _a; setShapeStyle(s => (Object.assign(Object.assign({}, s), { fillMode: m }))); run(`window.__setStyle(${(0, webview_1.jsValue)({ fillMode: m })})`); (_a = styleMenu.current) === null || _a === void 0 ? void 0 : _a.close(); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 8, paddingVertical: 8, borderRadius: 8, backgroundColor: shapeStyle.fillMode === m ? MENU_ACTIVE : 'transparent' }}>
-                                                    <Icon_1.Icon as="MaterialCommunityIcons" name={(m === 'drawing' ? 'vector-square' : 'image-filter-center-focus')} size={20} color={MENU_ICON}/>
+                                                    <Icon_1.Icon name={(m === 'drawing' ? 'vector-square' : 'focus')} size={20} color={MENU_ICON}/>
                                                     <Text_1.Text fontSize={13}>{(0, translate_1.libT)(m === 'drawing' ? 'fillInside' : 'fillByColor')}</Text_1.Text>
                                                 </react_native_1.Pressable>))) : (<>
                                                 {styleClosed && (<react_native_1.View style={{ flexDirection: 'row', gap: 8 }}>
@@ -1345,12 +1345,12 @@ exports.ImageEditor = (0, react_1.forwardRef)((rawProps, ref) => {
                                 </Menu_1.Menu>)}
                             {(showColor || showWidth || showStyle) && <Separator />}
                             {sel ? (<>
-                                    {sel.type === 'text' && <ToolButton icon="pencil-box-outline" label="editText" onPress={() => run('window.__editSelected()')}/>}
-                                    <ToolButton icon="content-copy" label="duplicate" onPress={() => run('window.__duplicate()')}/>
-                                    <ToolButton icon="trash-can-outline" label="delete" color="#f87171" onPress={() => run('window.__deleteSelected()')}/>
+                                    {sel.type === 'text' && <ToolButton icon="square-pen" label="editText" onPress={() => run('window.__editSelected()')}/>}
+                                    <ToolButton icon="copy" label="duplicate" onPress={() => run('window.__duplicate()')}/>
+                                    <ToolButton icon="trash" label="delete" color="#f87171" onPress={() => run('window.__deleteSelected()')}/>
                                 </>) : (<>
                                     {(adjustKeys.length > 0 || filters.length > 0) && <ToolButton icon={ICONS.adjust} label="adjust" active={!sameAdjust(adjust, {})} onPress={() => setTool('adjust')}/>}
-                                    {rotate && <ToolButton icon="rotate-right" label="rotate" onPress={() => rotateTo('right')}/>}
+                                    {rotate && <ToolButton icon="rotate-cw" label="rotate" onPress={() => rotateTo('right')}/>}
                                     {crop && <ToolButton icon={ICONS.crop} label="crop" active={cropping} onPress={() => setTool(cropping ? defaultTool : 'crop')}/>}
                                 </>)}
                         </react_native_1.View>
@@ -1362,7 +1362,7 @@ exports.ImageEditor = (0, react_1.forwardRef)((rawProps, ref) => {
             {discardHint && (<react_native_1.View pointerEvents="none" style={{ position: 'absolute', bottom: insets.bottom + 110, left: 0, right: 0, alignItems: 'center' }}>
                     <Text_1.Text color="white" fontSize={13} style={{ backgroundColor: 'rgba(0,0,0,0.75)', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 12 }}>{(0, translate_1.libT)('discardHint')}</Text_1.Text>
                 </react_native_1.View>)}
-            {composer && (<TextComposer key={composer.mode === 'edit' ? `e${composer.index}` : 'new'} initial={composer.initial} colors={colors} fonts={fonts} top={insets.top} onDone={onComposerDone} onCancel={onComposerCancel}/>)}
+            {composer && (<TextComposer key={composer.mode === 'edit' ? `e${composer.index}` : 'new'} initial={composer.initial} colors={colors} fonts={fonts} insets={insets} onDone={onComposerDone} onCancel={onComposerCancel}/>)}
         </Box_1.Box>);
 });
 /**
@@ -1374,6 +1374,9 @@ const openImageEditor = (source, options) => {
     return (0, Modal_1.openModal)({
         buttonClose: false,
         static: true,
+        // De borde a borde: los botones ya dejan libre el área segura
+        safeAreaLeft: false,
+        safeAreaRight: false,
         _contentStyle: { h: '100%', my: 0, roundedTop: 0, roundedBottom: 0, bg: ((_a = options === null || options === void 0 ? void 0 : options.backgroundColor) !== null && _a !== void 0 ? _a : '#111') },
         children: ({ close }) => <exports.ImageEditor source={source} onSave={r => close(r)} onCancel={() => close(null)} {...options}/>,
     }).result.then(r => r !== null && r !== void 0 ? r : null);

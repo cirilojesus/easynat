@@ -1,4 +1,5 @@
 import type * as COMPONENTS from './';
+import { Breakpoints, DEFAULT_BREAKPOINTS } from './utils/breakpoints';
 
 export type COLOR_SCHEME = 'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'info' |
     'white' | 'light' | 'muted' | 'silver' | 'gray' | 'dark' | 'black' | (string & {})
@@ -114,7 +115,8 @@ export type ComponentTheme<P> = Partial<P> & { variants?: Record<string, Partial
 
 /**
  * Props por defecto y variantes de cada componente: theme.components.Button = { rounded: 2, variants: { ... } }.
- * Orden de aplicación: defaults del componente → estas props → variante → tamaño → props → _ios/_android/_web
+ * Orden de aplicación: defaults del componente → estas props → variante → tamaño → props → _ios/_android/_web.
+ * Cada una de ellas puede llevar _xs … _xxl (según el ancho de la pantalla)
  */
 export type ComponentsTheme = {
     Accordion?: ComponentTheme<COMPONENTS.AccordionProps>
@@ -133,7 +135,7 @@ export type ComponentsTheme = {
     EAForm?: ComponentTheme<Pick<COMPONENTS.InputFormParams<any>, '_box' | '_error'>>
     Filter?: ComponentTheme<COMPONENTS.FilterProps>
     FlatList?: ComponentTheme<COMPONENTS.EAFlatListProps<any>>
-    Icon?: ComponentTheme<COMPONENTS.IconProps<any>>
+    Icon?: ComponentTheme<COMPONENTS.IconProps>
     Image?: ComponentTheme<COMPONENTS.EAImageProps>
     Input?: ComponentTheme<COMPONENTS.EATextInputProps>
     KeyboardAvoidingView?: ComponentTheme<COMPONENTS.EAKeyboardAvoidingProps>
@@ -172,9 +174,12 @@ export const defaultTheme: {
     shadows?: Record<1 | 2 | 3 | 4 | 5 | 6 | string, any>,
     fontFamily?: string,
     fonts?: Record<string, string>
+    /** Ancho (px) desde el que se aplica cada tamaño (_xs, _sm, _md…) */
+    breakpoints?: Partial<Breakpoints>
     components?: ComponentsTheme
 } = {
     colors: COLORS_THEME,
+    breakpoints: DEFAULT_BREAKPOINTS,
     shadows: {
         1: { shadowColor: "#000", shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.12, shadowRadius: 2, elevation: 2 },
         2: { shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.16, shadowRadius: 4, elevation: 4 },
@@ -206,3 +211,9 @@ export const theme: {
 };
 
 export type Theme = typeof defaultTheme;
+
+/** Un tema propio además de light y dark: solo lo que cambia respecto al tema del que parte */
+export type CustomTheme = Theme & {
+    /** El tema del que parte: 'light' (por defecto), 'dark' u otro de los tuyos */
+    extends?: string
+};

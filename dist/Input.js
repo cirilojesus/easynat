@@ -137,7 +137,7 @@ const Input = (_a) => {
             (_a = props.onBlur) === null || _a === void 0 ? void 0 : _a.call(props, e);
             setFocus(false);
         }}/>
-                {isPassword && (<Button_1.Button onPress={() => setShowPassword(!showPassword)} variant={'ghost'} rounded={40} p={1} mr={2} marginVertical={4.5} accessibilityLabel={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'} icon={<Icon_1.Icon name={showPassword ? "eye-off" : 'eye'} as={'Feather'} size={16}/>} {..._iconRight}/>)}
+                {isPassword && (<Button_1.Button onPress={() => setShowPassword(!showPassword)} variant={'ghost'} rounded={40} p={1} mr={2} marginVertical={4.5} accessibilityLabel={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'} icon={<Icon_1.Icon name={showPassword ? "eye-off" : 'eye'} size={16}/>} {..._iconRight}/>)}
                 {iconRight}
             </Box_1.Box>);
     if (!label)

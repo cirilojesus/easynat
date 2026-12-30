@@ -1,6 +1,7 @@
 export * from './theme'
 export * from './theme-provider'
 export * from './utils/helpers';
+export * from './utils/breakpoints';
 export * from './utils/keyboard';
 export * from './utils/useThemeProps';
 export * from './utils/translate';

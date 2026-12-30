@@ -59,7 +59,7 @@ const RotatingIcon = (_a) => {
     var { progress, icon } = _a, iconProps = __rest(_a, ["progress", "icon"]);
     const style = (0, react_native_reanimated_1.useAnimatedStyle)(() => ({ transform: [{ rotate: `${progress.value * 180}deg` }] }));
     return (<react_native_reanimated_1.default.View style={style}>
-            {icon ? react_1.default.cloneElement(icon, Object.assign(Object.assign({}, iconProps), icon.props)) : <Icon_1.Icon as="Feather" name="chevron-down" {...iconProps}/>}
+            {icon ? react_1.default.cloneElement(icon, Object.assign(Object.assign({}, iconProps), icon.props)) : <Icon_1.Icon name="chevron-down" {...iconProps}/>}
         </react_native_reanimated_1.default.View>);
 };
 const TRIGGER_DEFAULTS = {

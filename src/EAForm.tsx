@@ -1,3 +1,4 @@
+import type { BreakpointKey } from "./utils/breakpoints";
 import React, { useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Box, EABoxProps } from "./Box";
 import { EATextInputProps, Input } from "./Input";
@@ -70,7 +71,7 @@ type ControlType<T> = {
     validation: InputValidation
 }
 
-type PlatformKeys = '_android' | '_ios' | '_web'
+type PlatformKeys = '_android' | '_ios' | '_web' | BreakpointKey
 // Props que cada control define con tipos distintos; aquí se aceptan de forma laxa
 type SharedKeys = PlatformKeys | 'value' | 'onChange' | 'size' | 'label' | 'variant' | 'children'
     | 'color' | 'icon' | '_icon' | 'placeholder' | '_containerStyle' | '_label'
@@ -98,6 +99,8 @@ type CombinedProps = Omit<Partial<EASelectProps>, SharedKeys>
         _android?: Omit<CombinedProps, PlatformKeys>;
         _ios?: Omit<CombinedProps, PlatformKeys>;
         _web?: Omit<CombinedProps, PlatformKeys>;
+        /** Props por tamaño de pantalla: se aplican desde ese ancho hacia arriba */
+        _xs?: Omit<CombinedProps, PlatformKeys>; _sm?: Omit<CombinedProps, PlatformKeys>; _md?: Omit<CombinedProps, PlatformKeys>; _lg?: Omit<CombinedProps, PlatformKeys>; _xl?: Omit<CombinedProps, PlatformKeys>; _xxl?: Omit<CombinedProps, PlatformKeys>;
     }
 
 export interface InputFormParams<T extends FormSchema> extends CombinedProps {

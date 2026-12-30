@@ -1,3 +1,4 @@
+import type { BreakpointKey } from "./utils/breakpoints";
 import React from "react";
 import { ViewProps } from "react-native";
 import { EADefaultProps } from "./utils/DEFAULT_PROPS";
@@ -35,7 +36,7 @@ export type BreadcrumbsVariant = 'text' | 'underline' | 'chips' | 'arrows';
  * Las props de estilo van a la fila.
  * @example
  * <Breadcrumbs items={[
- *     { label: 'Inicio', icon: <Icon as="Feather" name="home" size={14} />, onPress: () => nav.navigate('Home') },
+ *     { label: 'Inicio', icon: <Icon name="home" size={14} />, onPress: () => nav.navigate('Home') },
  *     { label: 'Proyectos', options: proyectos.map(p => ({ label: p.nombre, onPress: () => abrir(p) })) },
  *     { label: 'Zapatillas' },
  * ]} />
@@ -72,9 +73,16 @@ export type EABreadcrumbsProps = Omit<ViewProps, 'children'> & EADefaultProps & 
     _separator?: EATextProps;
     /** Props de los menús desplegables (del "…" y de los elementos con options) */
     _menu?: Partial<EAMenuProps>;
-    _ios?: Omit<EABreadcrumbsProps, '_ios' | '_android' | '_web'>;
-    _android?: Omit<EABreadcrumbsProps, '_ios' | '_android' | '_web'>;
-    _web?: Omit<EABreadcrumbsProps, '_ios' | '_android' | '_web'>;
+    _ios?: Omit<EABreadcrumbsProps, '_ios' | '_android' | '_web' | BreakpointKey>;
+    _android?: Omit<EABreadcrumbsProps, '_ios' | '_android' | '_web' | BreakpointKey>;
+    _web?: Omit<EABreadcrumbsProps, '_ios' | '_android' | '_web' | BreakpointKey>;
+    /** Props por tamaño de pantalla: se aplican desde ese ancho hacia arriba */
+    _xs?: Omit<EABreadcrumbsProps, '_ios' | '_android' | '_web' | BreakpointKey>;
+    _sm?: Omit<EABreadcrumbsProps, '_ios' | '_android' | '_web' | BreakpointKey>;
+    _md?: Omit<EABreadcrumbsProps, '_ios' | '_android' | '_web' | BreakpointKey>;
+    _lg?: Omit<EABreadcrumbsProps, '_ios' | '_android' | '_web' | BreakpointKey>;
+    _xl?: Omit<EABreadcrumbsProps, '_ios' | '_android' | '_web' | BreakpointKey>;
+    _xxl?: Omit<EABreadcrumbsProps, '_ios' | '_android' | '_web' | BreakpointKey>;
 };
 /** Ruta de navegación con el último elemento como página actual */
 export declare const Breadcrumbs: React.FC<EABreadcrumbsProps>;

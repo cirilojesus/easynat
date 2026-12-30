@@ -1,7 +1,7 @@
 // Carousel: diapositivas que se deslizan, con pestañas, flechas, puntos, autoplay, bucle, varias por vista (asomando las
 // de al lado) y efecto al pasar (escala / opacidad). Con hijos <Carousel.Item tab="…"> o con data + renderItem
 import React, { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
-import { FlatList as RNFlatList, ListRenderItemInfo, ScrollView as RNScrollView, StyleSheet, View } from 'react-native';
+import { FlatList as RNFlatList, ListRenderItemInfo, ScrollView as RNScrollView, StyleSheet, View, Platform, NativeSyntheticEvent, NativeScrollEvent } from "react-native";
 import Animated, { Extrapolation, interpolate, SharedValue, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { Box, EABoxProps } from './Box';
 import { Button, EAButtonProps } from './Button';
@@ -10,6 +10,9 @@ import { Icon } from './Icon';
 import { Pressable } from './Pressable';
 import { DEFAULT_PROPS } from './utils/DEFAULT_PROPS';
 import { useThemeProps } from './utils/useThemeProps';
+
+const IS_WEB = Platform.OS === 'web';
+const SNAP_ITEM = { scrollSnapAlign: 'start' } as any;
 
 export type CarouselRef = {
     /** Va a una diapositiva (desde 0) */
@@ -170,6 +173,16 @@ const CarouselBase = forwardRef<CarouselRef, CarouselType>((rawProps, ref) => {
     // La diapositiva actual al terminar de deslizar (y al soltar sin inercia)
     const settle = (x: number) => { setDragging(false); if (step) select(clampIndex(Math.round(x / step))) };
 
+    // El navegador no avisa al terminar de deslizar: cuando pasa un momento sin moverse
+    const idle = useRef<ReturnType<typeof setTimeout>>(undefined);
+    useEffect(() => () => clearTimeout(idle.current), []);
+    const onScrollWeb = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+        const x = e.nativeEvent.contentOffset.x;
+        scrollX.value = x;
+        clearTimeout(idle.current);
+        idle.current = setTimeout(() => settle(x), 120);
+    };
+
     const listStyle = StyleSheet.flatten(DEFAULT_PROPS(_contentStyle ?? {}, theme));
     const contentStyles = DEFAULT_PROPS(_contentStyle?._contentContainerStyle ?? {}, theme);
     const canPrev = loop ? count > 1 : current > 0;
@@ -213,7 +226,8 @@ const CarouselBase = forwardRef<CarouselRef, CarouselType>((rawProps, ref) => {
                         showsHorizontalScrollIndicator={false}
                         scrollEnabled={swipeEnabled}
                         // Una por vista sin márgenes: paginación nativa; si no, que encaje en cada diapositiva
-                        pagingEnabled={itemsPerView === 1 && !gap && !inset}
+                        // (en web encaja con CSS: pagingEnabled envuelve cada diapositiva y le quita el alto)
+                        pagingEnabled={!IS_WEB && itemsPerView === 1 && !gap && !inset}
                         snapToInterval={itemsPerView === 1 && !gap && !inset ? undefined : step}
                         snapToAlignment="start"
                         decelerationRate="fast"
@@ -223,7 +237,7 @@ const CarouselBase = forwardRef<CarouselRef, CarouselType>((rawProps, ref) => {
                         initialNumToRender={Math.ceil(itemsPerView) + 1}
                         maxToRenderPerBatch={3}
                         windowSize={5}
-                        onScroll={onScroll}
+                        onScroll={IS_WEB ? onScrollWeb : onScroll}
                         scrollEventThrottle={16}
                         onScrollBeginDrag={() => setDragging(true)}
                         onScrollEndDrag={e => { if (!e.nativeEvent.velocity || Math.abs(e.nativeEvent.velocity.x) < 0.05) settle(e.nativeEvent.contentOffset.x) }}
@@ -231,21 +245,21 @@ const CarouselBase = forwardRef<CarouselRef, CarouselType>((rawProps, ref) => {
                         ItemSeparatorComponent={gap ? () => <View style={{ width: gap }} /> : undefined}
                         renderItem={({ item, index }: ListRenderItemInfo<Slide>) => (
                             <AnimatedSlide index={index} step={step} perView={itemsPerView} scrollX={scrollX} effect={effect} width={itemWidth}>
-                                <Box flex={1} {..._item} {...item.props}>{item.render()}</Box>
+                                <Box flex={1} {..._item} {...item.props} {...(IS_WEB && { style: [SNAP_ITEM, _item?.style, item.props?.style] })}>{item.render()}</Box>
                             </AnimatedSlide>
                         )}
                         {...(_contentStyle as any)}
-                        style={[{ flex: 1 }, listStyle]}
+                        style={[{ flex: 1 }, IS_WEB && { scrollSnapType: 'x mandatory', scrollPaddingLeft: inset } as any, listStyle]}
                         contentContainerStyle={[{ paddingHorizontal: inset }, ...contentStyles]}
                     />
                 )}
                 {arrows && count > 1 && canPrev && (
                     <Button variant="ghost" position="absolute" top="50%" mt={-5} left={4} w={40} h={40} rounded={40} p={0} bg="white.50"
-                        accessibilityLabel="prev" onPress={() => goTo(current - 1)} icon={<Icon name="chevron-left" as="Feather" size={24} />} {..._arrow} />
+                        accessibilityLabel="prev" onPress={() => goTo(current - 1)} icon={<Icon name="chevron-left" size={24} />} {..._arrow} />
                 )}
                 {arrows && count > 1 && canNext && (
                     <Button variant="ghost" position="absolute" top="50%" mt={-5} right={4} w={40} h={40} rounded={40} p={0} bg="white.50"
-                        accessibilityLabel="next" onPress={() => goTo(current + 1)} icon={<Icon name="chevron-right" as="Feather" size={24} />} {..._arrow} />
+                        accessibilityLabel="next" onPress={() => goTo(current + 1)} icon={<Icon name="chevron-right" size={24} />} {..._arrow} />
                 )}
             </View>
             {dots && maxIndex > 0 && (

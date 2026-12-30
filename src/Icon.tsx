@@ -1,45 +1,101 @@
-import * as ICONS from "@expo/vector-icons";
-import { EADefaultProps, DEFAULT_PROPS } from "./utils/DEFAULT_PROPS";
-import { ThemeColor } from "./theme";
 import React, { forwardRef } from "react";
-import { IconButtonProps } from "@expo/vector-icons/build/createIconSet";
+import { iconNames, VARIANTS } from "youricons";
+import type { Animation, Corners, Flip, IconName, Variant, Weight } from "youricons";
+import { EADefaultProps, DEFAULT_PROPS, withoutStyleProps } from "./utils/DEFAULT_PROPS";
+import type { ThemeColor } from "./theme";
+import type { BreakpointKey } from "./utils/breakpoints";
 import { useThemeProps } from "./utils/useThemeProps";
 
-type IconLibrary = keyof typeof ICONS;
+export type { IconName } from "youricons";
 
-type IconRef = React.ComponentRef<(typeof ICONS)[keyof typeof ICONS]>;
+// Con require: youricons/native se publica en TypeScript y, con import, el compilador revisaría su código en cada app
+const { YIcon } = require("youricons/native") as { YIcon: React.ComponentType<any> };
 
-export type IconProps<L extends IconLibrary> = Omit<IconButtonProps<typeof ICONS[L]>, "color" | 'name'> & EADefaultProps & {
-    as: L;
+/** Un componente de iconos de otra librería (Feather, Lucide…): recibe name, size, color y style */
+export type IconFamily = React.ComponentType<any>;
+
+/** Los nombres de iconos que acepta una familia (los que declare en su prop name) */
+type FamilyName<F> = F extends React.ComponentType<infer P> ? (P extends { name?: infer N } ? N : string) : string;
+
+type IconOwnProps = Omit<EADefaultProps, 'color'> & {
+    /** Tamaño en px. Por defecto 18 */
+    size?: number;
+    /** Un color del tema ('primary.100', 'text.muted'…) o cualquier otro. Por defecto, el del texto */
     color?: ThemeColor;
-    name: keyof typeof ICONS[L]['glyphMap'];
-    variant?: (string & {});
+    /** El estilo del dibujo ('solid', 'duotone', 'neon'…), una variante de tu tema o las dos separadas por espacios */
+    variant?: Variant | (string & {});
+    /** Segundo color de duotone, shadow, 3d, neon y gradient */
+    secondaryColor?: ThemeColor;
+    /** Grosor del trazo: thin, light, regular, bold, heavy o un número */
+    weight?: Weight | number;
+    /** La forma de las esquinas: sharp, round, soft o rounder */
+    corners?: Corners;
+    /** Giro en grados, en el sentido del reloj */
+    rotate?: number | string;
+    /** Le da la vuelta: horizontal, vertical o both */
+    flip?: Flip;
+    /** Animación: spin, pulse, bounce, shake o draw (se dibuja una vez) */
+    animate?: Animation;
+    /** "font" usa las fuentes que genera el comando npx youricons. Por defecto "svg" */
+    mode?: 'svg' | 'font';
+    /** Lo que dicen los lectores de pantalla. Sin él, el icono es un adorno y lo ignoran */
+    title?: string;
+    accessibilityLabel?: string;
+    testID?: string;
+    style?: any;
 };
 
-/** --- 1. Tipo del componente genérico --- */
-type IconComponent = <L extends IconLibrary>(
-    props: IconProps<L> & { ref?: React.Ref<IconRef> }
-) => React.ReactElement | null;
+/**
+ * Props de Icon. Sin `as`, `name` es un icono de youricons (con autocompletado). Con `as`, el componente de otra
+ * librería, y `name` es el de esa familia
+ */
+export type IconProps<F extends IconFamily | undefined = undefined> = IconOwnProps & {
+    /** El componente de otra librería de iconos: import { Feather } from '@expo/vector-icons' → as={Feather} */
+    as?: F;
+    /** El nombre del icono */
+    name: F extends IconFamily ? FamilyName<F> : IconName;
+} & { [K in BreakpointKey]?: Partial<IconOwnProps> & { name?: string } };
 
-/** --- 2. Implementación interna --- */
-const IconBase = forwardRef(<L extends IconLibrary>(rawProps: IconProps<L>, ref: React.Ref<IconRef>) => {
+type IconComponent = {
+    (props: IconProps<undefined> & { ref?: React.Ref<any> }): React.ReactElement | null;
+    <F extends IconFamily>(props: IconProps<F> & { as: F; ref?: React.Ref<any> }): React.ReactElement | null;
+};
+
+// Lo sustituyen Metro y los demás empaquetadores (sin depender de los tipos de Node)
+declare const process: { env: { NODE_ENV?: string } };
+
+const DRAW_VARIANTS = new Set<string>(VARIANTS);
+let known: Set<string>;
+const warned = new Set<string>();
+const warnOnce = (message: string) => {
+    if (warned.has(message)) return;
+    warned.add(message);
+    console.warn(message);
+};
+
+/**
+ * Un icono de youricons (o de otra librería, con `as`) con colores del tema y props de estilo
+ * @example <Icon name="heart" variant="duotone" color="danger.100" size={24} />
+ * <Icon as={Feather} name="heart" color="danger.100" />
+ */
+export const Icon = forwardRef<any, IconProps<any>>((rawProps, ref) => {
     // Defaults → theme.components.Icon → variante → props → plataforma
-    const [{ variant: _variant, ...props }, theme] = useThemeProps<IconProps<L>>('Icon', rawProps, { defaults: { size: 18 } as Partial<IconProps<L>> });
-    const styles = DEFAULT_PROPS(props, theme);
+    const [{ variant, as: Family, name, size, color = 'text', style, secondaryColor, ...props }, theme] =
+        useThemeProps<any>('Icon', rawProps, { defaults: { size: 18 } });
+    const toColor = (value?: string) => theme.colors?.[value] || value;
+    const shared = {
+        ...withoutStyleProps(props), name, size, color: toColor(color),
+        style: [style, ...DEFAULT_PROPS(props, theme)],
+    };
 
-    const IconComponent = ICONS[props.as] as any;
+    if (Family && typeof Family !== 'string') return <Family {...shared} ref={ref} />;
 
-    return (
-        <IconComponent
-            {...props}
-            ref={ref}
-            color={theme.colors?.[props.color] || props.color}
-            style={[props.style, ...styles]}
-        />
-    );
-}
-) as unknown as IconComponent;
-
-/** --- 3. Export final con genéricos preservados --- */
-export const Icon = IconBase;
-
+    if (process.env.NODE_ENV !== 'production') {
+        if (typeof Family === 'string') warnOnce(`easynat: <Icon as="${Family}"> ya no existe. Usa <Icon name="…"> (youricons) o pasa el componente: as={${Family}}`);
+        known ??= new Set(iconNames);
+        if (!known.has(name)) warnOnce(`easynat: el icono "${name}" no está en youricons, no se verá nada`);
+    }
+    // De "variant", los nombres de youricons son el estilo del dibujo; los del tema ya los aplicó useThemeProps
+    const drawing = String(variant ?? '').split(/\s+/).filter(v => DRAW_VARIANTS.has(v)).pop() as Variant | undefined;
+    return <YIcon {...shared} variant={drawing} secondaryColor={toColor(secondaryColor)} />;
+}) as unknown as IconComponent;

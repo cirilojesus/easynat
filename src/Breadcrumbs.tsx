@@ -1,3 +1,4 @@
+import type { BreakpointKey } from "./utils/breakpoints";
 import React, { useState } from "react";
 import { ScrollView, StyleSheet, View, ViewProps, ViewStyle } from "react-native";
 import Svg, { Polygon } from "react-native-svg";
@@ -45,7 +46,7 @@ export type BreadcrumbsVariant = 'text' | 'underline' | 'chips' | 'arrows';
  * Las props de estilo van a la fila.
  * @example
  * <Breadcrumbs items={[
- *     { label: 'Inicio', icon: <Icon as="Feather" name="home" size={14} />, onPress: () => nav.navigate('Home') },
+ *     { label: 'Inicio', icon: <Icon name="home" size={14} />, onPress: () => nav.navigate('Home') },
  *     { label: 'Proyectos', options: proyectos.map(p => ({ label: p.nombre, onPress: () => abrir(p) })) },
  *     { label: 'Zapatillas' },
  * ]} />
@@ -82,9 +83,11 @@ export type EABreadcrumbsProps = Omit<ViewProps, 'children'> & EADefaultProps & 
     _separator?: EATextProps;
     /** Props de los menús desplegables (del "…" y de los elementos con options) */
     _menu?: Partial<EAMenuProps>;
-    _ios?: Omit<EABreadcrumbsProps, '_ios' | '_android' | '_web'>;
-    _android?: Omit<EABreadcrumbsProps, '_ios' | '_android' | '_web'>;
-    _web?: Omit<EABreadcrumbsProps, '_ios' | '_android' | '_web'>;
+    _ios?: Omit<EABreadcrumbsProps, '_ios' | '_android' | '_web' | BreakpointKey>;
+    _android?: Omit<EABreadcrumbsProps, '_ios' | '_android' | '_web' | BreakpointKey>;
+    _web?: Omit<EABreadcrumbsProps, '_ios' | '_android' | '_web' | BreakpointKey>;
+    /** Props por tamaño de pantalla: se aplican desde ese ancho hacia arriba */
+    _xs?: Omit<EABreadcrumbsProps, '_ios' | '_android' | '_web' | BreakpointKey>; _sm?: Omit<EABreadcrumbsProps, '_ios' | '_android' | '_web' | BreakpointKey>; _md?: Omit<EABreadcrumbsProps, '_ios' | '_android' | '_web' | BreakpointKey>; _lg?: Omit<EABreadcrumbsProps, '_ios' | '_android' | '_web' | BreakpointKey>; _xl?: Omit<EABreadcrumbsProps, '_ios' | '_android' | '_web' | BreakpointKey>; _xxl?: Omit<EABreadcrumbsProps, '_ios' | '_android' | '_web' | BreakpointKey>;
 };
 
 // Lo que se pinta: un elemento o el "…" con los que se ocultan
@@ -145,7 +148,7 @@ export const Breadcrumbs: React.FC<EABreadcrumbsProps> = (rawProps) => {
         : items.map((item, index) => ({ kind: 'item' as const, item, index }));
 
     const sep = separator === 'chevron'
-        ? <Icon name="chevron-right" as="Feather" size={14} color="text.subtle" />
+        ? <Icon name="chevron-right" size={14} color="text.subtle" />
         : separator === 'slash' || typeof separator === 'string' || typeof separator === 'number'
             ? <Text color="text.subtle" fontSize={13} {..._separator}>{separator === 'slash' ? '/' : separator}</Text>
             : separator;
@@ -173,7 +176,7 @@ export const Breadcrumbs: React.FC<EABreadcrumbsProps> = (rawProps) => {
                 {item.icon}
                 {label(item, current, pressable)}
                 {!!item.options?.length && (
-                    <Icon as="Feather" name={open ? 'chevron-up' : 'chevron-down'} size={13}
+                    <Icon name={open ? 'chevron-up' : 'chevron-down'} size={13}
                         color={variant === 'arrows' ? 'white' : variant === 'chips' ? color(item.colorScheme, '200') : 'text.subtle'} />
                 )}
             </View>
@@ -208,7 +211,7 @@ export const Breadcrumbs: React.FC<EABreadcrumbsProps> = (rawProps) => {
                         _pressed={{ opacity: 0.6 }} {..._item}>
                         {variant === 'arrows'
                             ? <ArrowSegment first={false} color={color(undefined, '100')}><Text color="white" fontWeight="700">…</Text></ArrowSegment>
-                            : <View style={{ paddingHorizontal: 4, paddingVertical: 2 }}><Icon as="Feather" name="more-horizontal" size={16} color={color(undefined, '100')} /></View>}
+                            : <View style={{ paddingHorizontal: 4, paddingVertical: 2 }}><Icon name="more-horizontal" size={16} color={color(undefined, '100')} /></View>}
                     </Pressable>
                 )}>
                     {menuItems(entry.hidden.map(({ item, index }) => ({

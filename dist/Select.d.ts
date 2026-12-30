@@ -56,8 +56,8 @@ export type EASelectProps = Omit<EAPressableProps, 'onChange' | 'children'> & {
     _group?: Partial<EATextProps>;
     _search?: Partial<EATextInputProps>;
     /** El check de las opciones elegidas (false para quitarlo) */
-    _check?: Partial<IconProps<any>> | false;
-    _icon?: Partial<IconProps<any>>;
+    _check?: Partial<IconProps> | false;
+    _icon?: Partial<IconProps>;
     icon?: boolean | React.ReactElement<any>;
     children?: React.ReactNode;
     label?: string;

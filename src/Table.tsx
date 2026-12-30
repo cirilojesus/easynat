@@ -6,7 +6,7 @@ import { FlatList, LayoutChangeEvent, Pressable, ScrollView, StyleSheet, View } 
 import type { ListStore } from "./AsyncList";
 import { Box, EABoxProps } from "./Box";
 import { CheckBox } from "./CheckBox";
-import { Icon } from "./Icon";
+import { Icon, IconName } from "./Icon";
 import { Skeleton } from "./Skeleton";
 import { Spinner } from "./Spinner";
 import { EATextProps, Text } from "./Text";
@@ -291,8 +291,8 @@ function TableBase<T>(props: TableProps<T>) {
                     ? <Text fontSize={s.fs - 1} fontWeight="700" color={active ? accent as any : 'gray.100'} textAlign={c.align} {..._headerText} {...c._headerText}>{c.title ?? c.key}</Text>
                     : c.title}
                 {c.sortable && (
-                    <Icon as="MaterialCommunityIcons" size={14} color={(active ? accent : 'silver.100') as any}
-                        name={!active ? 'unfold-more-horizontal' : sort!.direction === 'asc' ? 'arrow-up' : 'arrow-down'} />
+                    <Icon size={14} color={(active ? accent : 'silver.100') as any}
+                        name={!active ? 'chevrons-up-down' : sort!.direction === 'asc' ? 'arrow-up' : 'arrow-down'} />
                 )}
             </Box>
         );
@@ -350,7 +350,7 @@ function TableBase<T>(props: TableProps<T>) {
                             {renderExpanded && (
                                 <Pressable onPress={() => toggleExpanded(key)} hitSlop={6} accessibilityRole="button" accessibilityLabel="expand" accessibilityState={{ expanded: isExpanded }}
                                     style={[{ width: EXPAND_W, alignItems: 'center', justifyContent: 'center' }, cellBorder]}>
-                                    <Icon as="MaterialCommunityIcons" name={isExpanded ? 'chevron-down' : 'chevron-right'} size={20} color={'gray.100' as any} />
+                                    <Icon name={isExpanded ? 'chevron-down' : 'chevron-right'} size={20} color={'gray.100'} />
                                 </Pressable>
                             )}
                             {selectable && (
@@ -465,11 +465,11 @@ function TableBase<T>(props: TableProps<T>) {
             {(['first', 'prev', 'next', 'last'] as const).map(dir => {
                 const target = dir === 'first' ? 0 : dir === 'prev' ? currentPage - 1 : dir === 'next' ? currentPage + 1 : pages - 1;
                 const disabled = target < 0 || target > pages - 1 || target === currentPage;
-                const icon = { first: 'page-first', prev: 'chevron-left', next: 'chevron-right', last: 'page-last' }[dir];
+                const icon = { first: 'chevron-first', prev: 'chevron-left', next: 'chevron-right', last: 'chevron-last' }[dir];
                 return (
                     <Pressable key={dir} disabled={disabled} onPress={() => setPage(target)} accessibilityRole="button" accessibilityLabel={dir} hitSlop={6}
                         style={({ pressed }) => ({ opacity: disabled ? 0.3 : pressed ? 0.5 : 1, padding: 2 })}>
-                        <Icon as="MaterialCommunityIcons" name={icon as any} size={22} color={(disabled ? 'silver.100' : accent) as any} />
+                        <Icon name={icon} size={22} color={(disabled ? 'silver.100' : accent) as any} />
                     </Pressable>
                 );
             })}
@@ -492,17 +492,17 @@ function TableBase<T>(props: TableProps<T>) {
 const StoreFooter = ({ store, accent, auto }: { store: ListStore<any, any>; accent: string; auto?: boolean }) => {
     const { status, hasMore, data } = useSyncExternalStore(store.subscribe, store.getState);
     if (status === 'loadingMore') return <Box p={3} alignItems="center"><Spinner color={accent as any} /></Box>;
-    const button = (label: string, onPress: () => void, icon: string) => (
+    const button = (label: string, onPress: () => void, icon: IconName) => (
         <Pressable onPress={onPress} accessibilityRole="button" hitSlop={8}
             style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, padding: 12 })}>
-            <Icon as="Feather" name={icon as any} size={14} color={accent as any} />
+            <Icon name={icon} size={14} color={accent as any} />
             <Text color={accent as any} fontWeight="700" fontSize={13}>{label}</Text>
         </Pressable>
     );
     if (status === 'error') return (
         <Box alignItems="center">
             <Text color="gray" fontSize={13} pt={2}>{libT('loadError')}</Text>
-            {button(libT('retry'), () => { store.retry() }, 'refresh-cw')}
+            {button(libT('retry'), () => { store.retry() }, 'refresh')}
         </Box>
     );
     if (!auto && hasMore && data.length > 0 && status === 'success') return button(libT('loadMore'), () => { store.loadMore() }, 'chevron-down');

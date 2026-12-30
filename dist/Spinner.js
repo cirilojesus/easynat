@@ -48,6 +48,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.SpinnerOverlay = exports.withSpinner = exports.isSpinnerVisible = exports.hideSpinner = exports.showSpinner = exports.Spinner = void 0;
+const back_1 = require("./utils/back");
 const react_1 = __importStar(require("react"));
 const react_native_1 = require("react-native");
 const react_native_root_siblings_1 = __importDefault(require("react-native-root-siblings"));
@@ -181,7 +182,7 @@ const SpinnerHost = () => {
     (0, react_1.useEffect)(() => {
         if (!current.visible)
             return;
-        const sub = react_native_1.BackHandler.addEventListener('hardwareBackPress', () => { cancel(); return true; });
+        const sub = (0, back_1.onBack)(() => { cancel(); return true; });
         return () => sub.remove();
     }, [current.visible, cancelable, onCancel]);
     const pct = progress != null ? Math.round(Math.max(0, Math.min(1, progress)) * 100) : null;

@@ -18,6 +18,7 @@ exports.emitTap = exports.touchHandlers = exports.useTapOutside = exports.addTap
 __exportStar(require("./theme"), exports);
 __exportStar(require("./theme-provider"), exports);
 __exportStar(require("./utils/helpers"), exports);
+__exportStar(require("./utils/breakpoints"), exports);
 __exportStar(require("./utils/keyboard"), exports);
 __exportStar(require("./utils/useThemeProps"), exports);
 __exportStar(require("./utils/translate"), exports);

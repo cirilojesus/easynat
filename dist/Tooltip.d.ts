@@ -1,3 +1,4 @@
+import type { BreakpointKey } from "./utils/breakpoints";
 import React from "react";
 import { ViewProps } from "react-native";
 import { EADefaultProps } from "./utils/DEFAULT_PROPS";
@@ -54,9 +55,16 @@ export type EATooltipProps = Omit<ViewProps, 'children'> & EADefaultProps & {
     _text?: EATextProps;
     /** Estilo del contenedor del trigger */
     _trigger?: EADefaultProps & ViewProps;
-    _ios?: Omit<EATooltipProps, '_ios' | '_android' | '_web'>;
-    _android?: Omit<EATooltipProps, '_ios' | '_android' | '_web'>;
-    _web?: Omit<EATooltipProps, '_ios' | '_android' | '_web'>;
+    _ios?: Omit<EATooltipProps, '_ios' | '_android' | '_web' | BreakpointKey>;
+    _android?: Omit<EATooltipProps, '_ios' | '_android' | '_web' | BreakpointKey>;
+    _web?: Omit<EATooltipProps, '_ios' | '_android' | '_web' | BreakpointKey>;
+    /** Props por tamaño de pantalla: se aplican desde ese ancho hacia arriba */
+    _xs?: Omit<EATooltipProps, '_ios' | '_android' | '_web' | BreakpointKey>;
+    _sm?: Omit<EATooltipProps, '_ios' | '_android' | '_web' | BreakpointKey>;
+    _md?: Omit<EATooltipProps, '_ios' | '_android' | '_web' | BreakpointKey>;
+    _lg?: Omit<EATooltipProps, '_ios' | '_android' | '_web' | BreakpointKey>;
+    _xl?: Omit<EATooltipProps, '_ios' | '_android' | '_web' | BreakpointKey>;
+    _xxl?: Omit<EATooltipProps, '_ios' | '_android' | '_web' | BreakpointKey>;
     variant?: (string & {});
 };
 /**
@@ -142,8 +150,15 @@ export declare const Tooltip: React.ForwardRefExoticComponent<Omit<ViewProps, "c
     _text?: EATextProps;
     /** Estilo del contenedor del trigger */
     _trigger?: EADefaultProps & ViewProps;
-    _ios?: Omit<EATooltipProps, "_ios" | "_android" | "_web">;
-    _android?: Omit<EATooltipProps, "_ios" | "_android" | "_web">;
-    _web?: Omit<EATooltipProps, "_ios" | "_android" | "_web">;
+    _ios?: Omit<EATooltipProps, "_ios" | "_android" | "_web" | BreakpointKey>;
+    _android?: Omit<EATooltipProps, "_ios" | "_android" | "_web" | BreakpointKey>;
+    _web?: Omit<EATooltipProps, "_ios" | "_android" | "_web" | BreakpointKey>;
+    /** Props por tamaño de pantalla: se aplican desde ese ancho hacia arriba */
+    _xs?: Omit<EATooltipProps, "_ios" | "_android" | "_web" | BreakpointKey>;
+    _sm?: Omit<EATooltipProps, "_ios" | "_android" | "_web" | BreakpointKey>;
+    _md?: Omit<EATooltipProps, "_ios" | "_android" | "_web" | BreakpointKey>;
+    _lg?: Omit<EATooltipProps, "_ios" | "_android" | "_web" | BreakpointKey>;
+    _xl?: Omit<EATooltipProps, "_ios" | "_android" | "_web" | BreakpointKey>;
+    _xxl?: Omit<EATooltipProps, "_ios" | "_android" | "_web" | BreakpointKey>;
     variant?: (string & {});
 } & React.RefAttributes<TooltipRef>>;

@@ -90,7 +90,7 @@ const render = async (components, el) => { let t; await act(async () => { t = TR
     let t = await render({ Spinner: { color: 'danger.100', size: 'large' } }, h(Spinner));
     let s = t.root.findAll(x => x.type === 'Spinner')[0];
     assert.deepEqual([s.props.color, s.props.size], ['#c25757ff', 'large']);
-    t = await render({ Icon: { size: 30, color: 'danger.100' } }, h(Icon, { as: 'Feather', name: 'x' }));
+    t = await render({ Icon: { size: 30, color: 'danger.100' } }, h(Icon, { name: 'x' }));
     s = t.root.findAll(x => x.type === 'Icon')[0];
     assert.deepEqual([s.props.size, s.props.color], [30, '#c25757ff']);
     t = await render({ ProgressBar: { variants: { fino: { h: 4, text: false } } } }, h(ProgressBar, { progress: 50, variant: 'fino' }));

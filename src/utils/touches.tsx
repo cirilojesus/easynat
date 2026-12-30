@@ -2,6 +2,7 @@
 // del RichTextEditor, un panel, un tooltip). Solo cuenta un toque de verdad: soltar sin moverse; arrastrar (hacer
 // scroll) no cuenta. El ThemeProvider y cada Modal envuelven su contenido con touchHandlers
 import { RefObject, useEffect, useRef } from "react";
+import { Platform } from "react-native";
 import type { GestureResponderEvent, View } from "react-native";
 
 type TapListener = (e: { pageX: number; pageY: number }) => void;
@@ -29,7 +30,7 @@ const point = (e: GestureResponderEvent) => {
  * Eventos de toque que suben desde cualquier hijo (no hacen falta para el responder: no le quitan el toque a
  * nadie). Un ScrollView que empieza a desplazarse cancela el toque (onTouchCancel): no cuenta como toque
  */
-export const touchHandlers = {
+const nativeHandlers = {
     onTouchStart: (e: GestureResponderEvent) => {
         if (!listeners.size) return;
         // Varios dedos (zoom, etc.): no es un toque
@@ -48,6 +49,19 @@ export const touchHandlers = {
         if (s && !s.moved) listeners.forEach(fn => fn({ pageX: s.x, pageY: s.y }));
     },
     onTouchCancel: () => { start = null },
+};
+
+// En web, además, el ratón. Tras un toque, el navegador manda también los eventos de ratón: esos no cuentan
+let lastTouch = 0;
+const touched = <A extends any[]>(fn: (...args: A) => void) => (...args: A) => { lastTouch = Date.now(); fn(...args) };
+const mouse = <A extends any[]>(fn: (...args: A) => void) => (...args: A) => { if (Date.now() - lastTouch > 1000) fn(...args) };
+
+export const touchHandlers: typeof nativeHandlers = Platform.OS !== 'web' ? nativeHandlers : {
+    onTouchStart: touched(nativeHandlers.onTouchStart),
+    onTouchMove: touched(nativeHandlers.onTouchMove),
+    onTouchEnd: touched(nativeHandlers.onTouchEnd),
+    onTouchCancel: touched(nativeHandlers.onTouchCancel),
+    ...{ onMouseDown: mouse(nativeHandlers.onTouchStart), onMouseMove: mouse(nativeHandlers.onTouchMove), onMouseUp: mouse(nativeHandlers.onTouchEnd) },
 };
 
 /** Simula un toque en (pageX, pageY): les llega a todos los que escuchan (pruebas, toques que no pasan por la app) */

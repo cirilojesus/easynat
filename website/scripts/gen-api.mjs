@@ -31,7 +31,7 @@ for (const m of index.matchAll(/export\s+(\*|\{([^}]+)\})\s+from\s+['"](\.[^'"]+
     publicFiles.set(file, names);
 }
 
-const program = ts.createProgram(files, { jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022, allowJs: false, skipLibCheck: true, noEmit: true });
+const program = ts.createProgram(files, { jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler, allowJs: false, skipLibCheck: true, noEmit: true });
 const checker = program.getTypeChecker();
 
 const docOf = node => {

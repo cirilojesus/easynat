@@ -56,6 +56,8 @@ const Icon_1 = require("./Icon");
 const Pressable_1 = require("./Pressable");
 const DEFAULT_PROPS_1 = require("./utils/DEFAULT_PROPS");
 const useThemeProps_1 = require("./utils/useThemeProps");
+const IS_WEB = react_native_1.Platform.OS === 'web';
+const SNAP_ITEM = { scrollSnapAlign: 'start' };
 const CarouselItem = () => null;
 /** Una diapositiva con el efecto según lo lejos que esté de las que se ven enteras */
 const AnimatedSlide = ({ index, step, perView, scrollX, effect, width, children }) => {
@@ -156,6 +158,15 @@ const CarouselBase = (0, react_1.forwardRef)((rawProps, ref) => {
     // La diapositiva actual al terminar de deslizar (y al soltar sin inercia)
     const settle = (x) => { setDragging(false); if (step)
         select(clampIndex(Math.round(x / step))); };
+    // El navegador no avisa al terminar de deslizar: cuando pasa un momento sin moverse
+    const idle = (0, react_1.useRef)(undefined);
+    (0, react_1.useEffect)(() => () => clearTimeout(idle.current), []);
+    const onScrollWeb = (e) => {
+        const x = e.nativeEvent.contentOffset.x;
+        scrollX.value = x;
+        clearTimeout(idle.current);
+        idle.current = setTimeout(() => settle(x), 120);
+    };
     const listStyle = react_native_1.StyleSheet.flatten((0, DEFAULT_PROPS_1.DEFAULT_PROPS)(_contentStyle !== null && _contentStyle !== void 0 ? _contentStyle : {}, theme));
     const contentStyles = (0, DEFAULT_PROPS_1.DEFAULT_PROPS)((_a = _contentStyle === null || _contentStyle === void 0 ? void 0 : _contentStyle._contentContainerStyle) !== null && _a !== void 0 ? _a : {}, theme);
     const canPrev = loop ? count > 1 : current > 0;
@@ -175,12 +186,16 @@ const CarouselBase = (0, react_1.forwardRef)((rawProps, ref) => {
             <react_native_1.View style={{ flex: 1 }} onLayout={e => setWidth(e.nativeEvent.layout.width)}>
                 {width > 0 && (<react_native_reanimated_1.default.FlatList ref={list} data={slides} keyExtractor={s => s.key} horizontal showsHorizontalScrollIndicator={false} scrollEnabled={swipeEnabled} 
         // Una por vista sin márgenes: paginación nativa; si no, que encaje en cada diapositiva
-        pagingEnabled={itemsPerView === 1 && !gap && !inset} snapToInterval={itemsPerView === 1 && !gap && !inset ? undefined : step} snapToAlignment="start" decelerationRate="fast" disableIntervalMomentum initialScrollIndex={current || undefined} getItemLayout={(_, i) => ({ length: step, offset: inset + step * i, index: i })} initialNumToRender={Math.ceil(itemsPerView) + 1} maxToRenderPerBatch={3} windowSize={5} onScroll={onScroll} scrollEventThrottle={16} onScrollBeginDrag={() => setDragging(true)} onScrollEndDrag={e => { if (!e.nativeEvent.velocity || Math.abs(e.nativeEvent.velocity.x) < 0.05)
-            settle(e.nativeEvent.contentOffset.x); }} onMomentumScrollEnd={e => settle(e.nativeEvent.contentOffset.x)} ItemSeparatorComponent={gap ? () => <react_native_1.View style={{ width: gap }}/> : undefined} renderItem={({ item, index }) => (<AnimatedSlide index={index} step={step} perView={itemsPerView} scrollX={scrollX} effect={effect} width={itemWidth}>
-                                <Box_1.Box flex={1} {..._item} {...item.props}>{item.render()}</Box_1.Box>
-                            </AnimatedSlide>)} {..._contentStyle} style={[{ flex: 1 }, listStyle]} contentContainerStyle={[{ paddingHorizontal: inset }, ...contentStyles]}/>)}
-                {arrows && count > 1 && canPrev && (<Button_1.Button variant="ghost" position="absolute" top="50%" mt={-5} left={4} w={40} h={40} rounded={40} p={0} bg="white.50" accessibilityLabel="prev" onPress={() => goTo(current - 1)} icon={<Icon_1.Icon name="chevron-left" as="Feather" size={24}/>} {..._arrow}/>)}
-                {arrows && count > 1 && canNext && (<Button_1.Button variant="ghost" position="absolute" top="50%" mt={-5} right={4} w={40} h={40} rounded={40} p={0} bg="white.50" accessibilityLabel="next" onPress={() => goTo(current + 1)} icon={<Icon_1.Icon name="chevron-right" as="Feather" size={24}/>} {..._arrow}/>)}
+        // (en web encaja con CSS: pagingEnabled envuelve cada diapositiva y le quita el alto)
+        pagingEnabled={!IS_WEB && itemsPerView === 1 && !gap && !inset} snapToInterval={itemsPerView === 1 && !gap && !inset ? undefined : step} snapToAlignment="start" decelerationRate="fast" disableIntervalMomentum initialScrollIndex={current || undefined} getItemLayout={(_, i) => ({ length: step, offset: inset + step * i, index: i })} initialNumToRender={Math.ceil(itemsPerView) + 1} maxToRenderPerBatch={3} windowSize={5} onScroll={IS_WEB ? onScrollWeb : onScroll} scrollEventThrottle={16} onScrollBeginDrag={() => setDragging(true)} onScrollEndDrag={e => { if (!e.nativeEvent.velocity || Math.abs(e.nativeEvent.velocity.x) < 0.05)
+            settle(e.nativeEvent.contentOffset.x); }} onMomentumScrollEnd={e => settle(e.nativeEvent.contentOffset.x)} ItemSeparatorComponent={gap ? () => <react_native_1.View style={{ width: gap }}/> : undefined} renderItem={({ item, index }) => {
+                var _a;
+                return (<AnimatedSlide index={index} step={step} perView={itemsPerView} scrollX={scrollX} effect={effect} width={itemWidth}>
+                                <Box_1.Box flex={1} {..._item} {...item.props} {...(IS_WEB && { style: [SNAP_ITEM, _item === null || _item === void 0 ? void 0 : _item.style, (_a = item.props) === null || _a === void 0 ? void 0 : _a.style] })}>{item.render()}</Box_1.Box>
+                            </AnimatedSlide>);
+            }} {..._contentStyle} style={[{ flex: 1 }, IS_WEB && { scrollSnapType: 'x mandatory', scrollPaddingLeft: inset }, listStyle]} contentContainerStyle={[{ paddingHorizontal: inset }, ...contentStyles]}/>)}
+                {arrows && count > 1 && canPrev && (<Button_1.Button variant="ghost" position="absolute" top="50%" mt={-5} left={4} w={40} h={40} rounded={40} p={0} bg="white.50" accessibilityLabel="prev" onPress={() => goTo(current - 1)} icon={<Icon_1.Icon name="chevron-left" size={24}/>} {..._arrow}/>)}
+                {arrows && count > 1 && canNext && (<Button_1.Button variant="ghost" position="absolute" top="50%" mt={-5} right={4} w={40} h={40} rounded={40} p={0} bg="white.50" accessibilityLabel="next" onPress={() => goTo(current + 1)} icon={<Icon_1.Icon name="chevron-right" size={24}/>} {..._arrow}/>)}
             </react_native_1.View>
             {dots && maxIndex > 0 && (<Box_1.Box flexDir="row" justifyContent="center" alignItems="center" gap={1.5} py={2} {..._dots}>
                     {Array.from({ length: maxIndex + 1 }, (_, i) => (<Pressable_1.Pressable key={i} onPress={() => goTo(i)} hitSlop={6} accessibilityRole="button" accessibilityLabel={`${i + 1}`} accessibilityState={{ selected: i === current }}>

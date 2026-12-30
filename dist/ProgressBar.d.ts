@@ -9,5 +9,12 @@ export type EAProgressBarProps = EABoxProps & EADefaultProps & {
     _ios?: EAProgressBarProps;
     _android?: EAProgressBarProps;
     _web?: EAProgressBarProps;
+    /** Props por tamaño de pantalla: se aplican desde ese ancho hacia arriba */
+    _xs?: EAProgressBarProps;
+    _sm?: EAProgressBarProps;
+    _md?: EAProgressBarProps;
+    _lg?: EAProgressBarProps;
+    _xl?: EAProgressBarProps;
+    _xxl?: EAProgressBarProps;
 };
 export declare const ProgressBar: React.FC<EAProgressBarProps>;

@@ -5,13 +5,13 @@ import React, { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, use
 import { Keyboard, Linking, Pressable, StyleSheet, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Box, EABoxProps } from "./Box";
-import { Icon } from "./Icon";
+import { Icon, IconName } from "./Icon";
 import { openModal } from "./Modal";
 import { Spinner } from "./Spinner";
 import { Text } from "./Text";
 import { libT } from "./utils/translate";
 import { useThemeProps } from "./utils/useThemeProps";
-import { jsValue, loadWebView, MissingWebView, toDataUri, WebViewHandle, WebViewMessageEvent } from "./utils/webview";
+import { jsValue, loadWebView, MissingWebView, toDataUri, WebViewHandle, WebViewMessageEvent, viewerFlex } from "./utils/webview";
 
 /* ---------------- pdf.js ---------------- */
 
@@ -436,10 +436,10 @@ const VIEWER_SCRIPT = String.raw`(function () {
 /* ---------------- Componente ---------------- */
 
 const CHUNK = 512 * 1024;
-const RoundButton = ({ icon, onPress, label, active }: { icon: string; onPress: () => void; label: string; active?: boolean }) => (
+const RoundButton = ({ icon, onPress, label, active }: { icon: IconName; onPress: () => void; label: string; active?: boolean }) => (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={8}
         style={({ pressed }) => ({ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: active ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.55)', opacity: pressed ? 0.6 : 1 })}>
-        <Icon as="MaterialCommunityIcons" name={icon as any} size={22} color={'white' as any} />
+        <Icon name={icon} size={22} color={'white' as any} />
     </Pressable>
 );
 const sourceKey = (s: PDFSource) => (typeof s === 'string' ? s : 'uri' in s ? `${s.uri}|${JSON.stringify(s.headers ?? {})}` : `b64:${s.base64.length}:${s.base64.slice(0, 64)}`);
@@ -562,7 +562,7 @@ export const PDFViewer = forwardRef<PDFViewerRef, PDFViewerProps>((rawProps, ref
     const submitPassword = () => { Keyboard.dismiss(); setStatus('loading'); run(`window.__password(${jsValue(typedPassword)})`) };
 
     return (
-        <Box flex={1} style={{ backgroundColor, paddingTop: top }} overflow="hidden" {...boxProps}>
+        <Box flex={viewerFlex(boxProps)} style={{ backgroundColor, paddingTop: top }} overflow="hidden" {...boxProps}>
             <WebView
                 ref={web}
                 originWhitelist={['*']}
@@ -585,7 +585,7 @@ export const PDFViewer = forwardRef<PDFViewerRef, PDFViewerProps>((rawProps, ref
             )}
             {status === 'error' && (
                 <View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center', gap: 10, padding: 24 }]}>
-                    <Icon as="MaterialCommunityIcons" name={'file-alert-outline' as any} size={42} color={'white' as any} />
+                    <Icon name={'file-warning'} size={42} color={'white' as any} />
                     <Text color="white" textAlign="center">{libT('pdfError')}</Text>
                     {!!error?.message && <Text fontSize={12} textAlign="center" style={{ color: '#ddd' }} numberOfLines={3}>{error.message}</Text>}
                     {error?.code !== 'invalid' && (
@@ -613,8 +613,8 @@ export const PDFViewer = forwardRef<PDFViewerRef, PDFViewerProps>((rawProps, ref
                 </View>
             )}
             {/* Arriba: cerrar y buscar (o la barra de búsqueda) */}
-            <View pointerEvents="box-none" style={{ position: 'absolute', top: top + 8, left: 8, right: 8, zIndex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                {onClose && <RoundButton icon="close" label="close" onPress={onClose} />}
+            <View pointerEvents="box-none" style={{ position: 'absolute', top: top + 8, left: 8 + (onClose ? insets.left : 0), right: 8 + (onClose ? insets.right : 0), zIndex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                {onClose && <RoundButton icon="x" label="close" onPress={onClose} />}
                 <View style={{ flex: 1 }} pointerEvents="box-none" />
                 {showSearch && status === 'ready' && (searchOpen ? (
                     <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(0,0,0,0.7)', borderRadius: 20, paddingLeft: 12, flexShrink: 1, flexGrow: 1, maxWidth: 420 }}>
@@ -624,9 +624,9 @@ export const PDFViewer = forwardRef<PDFViewerRef, PDFViewerProps>((rawProps, ref
                         {found && <Text fontSize={12} style={{ color: '#ddd', marginHorizontal: 4 }}>{found.count ? `${found.index + 1}/${found.count}` : libT('noResults')}</Text>}
                         <RoundButton icon="chevron-up" label="searchPrev" onPress={() => run('window.__searchStep(-1)')} />
                         <RoundButton icon="chevron-down" label="searchNext" onPress={() => (found ? run('window.__searchStep(1)') : search(query))} />
-                        <RoundButton icon="close" label="closeSearch" onPress={() => { setSearchOpen(false); setQuery(''); setFound(null); run('window.__clearSearch()') }} />
+                        <RoundButton icon="x" label="closeSearch" onPress={() => { setSearchOpen(false); setQuery(''); setFound(null); run('window.__clearSearch()') }} />
                     </View>
-                ) : <RoundButton icon="magnify" label="openSearch" onPress={() => setSearchOpen(true)} />)}
+                ) : <RoundButton icon="search" label="openSearch" onPress={() => setSearchOpen(true)} />)}
             </View>
             {/* Cambiar el texto busca de nuevo (la próxima vez que se pulse buscar) */}
             <SearchReset query={query} onChange={() => setFound(null)} />
@@ -656,6 +656,9 @@ export const openPDFViewer = (source: PDFSource, options?: Omit<PDFViewerProps, 
     openModal({
         animationType: 'slideUp',
         buttonClose: false,
+        // De borde a borde: los botones ya dejan libre el área segura
+        safeAreaLeft: false,
+        safeAreaRight: false,
         _contentStyle: { h: '100%', my: 0, roundedTop: 0, roundedBottom: 0, bg: (options?.backgroundColor ?? '#525659') as any },
         children: ({ close }) => <PDFViewer source={source} onClose={() => close()} {...options} />,
     });

@@ -1,7 +1,18 @@
 # Cambios
 
-## Próxima versión
+## 1.0.0
 
+La primera versión publicada de easynat.
+
+### Últimos cambios antes de publicar
+
+- **Funciona en web** (react-native-web): los mismos componentes en el navegador. PDFViewer, RichTextEditor, ImageEditor, ImageViewer y `watermarkImage` usan un iframe aislado en vez de `react-native-webview`. Escape hace de botón atrás (modales, menús, tooltips, spinner), el ratón dibuja y arrastra, y "tocar fuera" funciona con clics.
+- **Temas propios** además de `light` y `dark`: `theme={{ ocean: { extends: 'dark', colors: {…} } }}` y `setMode('ocean')`, que se recuerda. `useTheme()` da también `themes` (los nombres) y `colorScheme` (si el que se ve es claro u oscuro).
+- **Props por tamaño de pantalla:** `_xs`, `_sm` (576), `_md` (768), `_lg` (992), `_xl` (1200) y `_xxl` (1400) en todos los componentes, también en el tema, y con `variant` y `size`. Los anchos se cambian en `theme.light.breakpoints`. Hooks `useBreakpoint` y `useBreakpointValue`.
+- **Icon usa youricons** (cambio incompatible): `<Icon name="heart" variant="duotone" />`. Ya no hace falta `@expo/vector-icons` ni se cargan sus fuentes (unos 4 MB). Los iconos de otras librerías se pasan como componente: `as={Feather}` en vez de `as="Feather"` (con el texto sale un aviso y se busca ese nombre en youricons).
+- **DatePicker girado:** con poco alto (móvil en horizontal) el calendario pasa a dos columnas y las listas se acortan, así que cabe entero. Se adapta también si se gira abierto.
+- **Área segura a los lados:** con el móvil girado, `Modal` (y `openModal`, Select, DatePicker), `Menu`, `Tooltip` y `showAlert` ya no se meten bajo la cámara ni la barra de navegación. Los modales con `h: 'auto'` tampoco pasan de la barra de estado. Se quita con `safeAreaLeft={false}` y `safeAreaRight={false}`. ImageViewer, ImageEditor y PDFViewer siguen de borde a borde, con sus botones dentro.
+- **Modal: al girar el móvil** con el modal abierto, la animación de cierre usa el tamaño nuevo de la pantalla.
 - **Modal: cierra el teclado al abrirse.** Si un campo tenía el foco, el teclado se quedaba abierto encima del modal (también con `openModal`).
 - **Pruebas:** `datepicker.js` acepta las horas coreanas con o sin 시/분: con ICU 79 (Node 26) el formato de 24 h coreano es "08:05:00".
 - **Menu en Android (edge-to-edge):** el menú ya no tapa el botón que lo abre. Se medía el trigger con `measureInWindow`, que en Android resta la barra de estado, mientras que el Portal empieza en y = 0; ahora se mide con `measure` (pageX/pageY), la misma referencia que el Portal, en iOS y Android.
@@ -21,9 +32,7 @@
 - **`getPdfJs()`:** devuelve el pdf.js registrado (`{ version, main, worker }`, o `null`) para usarlo en tus propios WebView sin descargar nada. Sigue siendo pdf.js 3.11.174 (script clásico, iOS 15+): se probó la 6.5 y, en iPhone, con planos escaneados grandes (A0, 11 MB) gastaba tanta memoria que iOS cerraba el WebView; la 3.11 los abre.
 - **Button: `loadingOnPress` ahora es `false` por defecto.** Si `onPress` devuelve una promesa ya no sale el spinner salvo con `loadingOnPress`. El `feedback` sigue esperando a que termine la promesa.
 
-## 1.0.0 — primera versión
-
-La primera versión publicada de easynat.
+### Lo que incluye
 
 - **Base:** ThemeProvider, Box (más de 30 variantes combinables: tarjetas, etiquetas, filas, rejillas `grid_sm` … `grid_xl` con `col_1` … `col_6`, avatares, separadores), Text (h1–h6 y variantes de texto), Pressable, Icon, Image, ScrollView, FlatList, EALinearGradient, KeyboardAvoidingView, StatusBar y Portal.
 - **Tema:** props de estilo cortas (escala ×4), variantes por componente desde el tema, varias variantes a la vez (`variant="card row_between"`) y `useThemeProps` para tus componentes.

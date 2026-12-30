@@ -25,11 +25,21 @@ export type EAModalProps<T = any, R = any> = Omit<EAKeyboardAvoidingProps, 'chil
     _contentStyle?: ViewProps & EADefaultProps;
     safeAreaTop?: boolean;
     safeAreaBottom?: boolean;
+    /** Deja libres los lados (móvil girado: cámara y barra de navegación). Por defecto sí; con false, de borde a borde */
+    safeAreaLeft?: boolean;
+    safeAreaRight?: boolean;
     /** Cuando el usuario pide cerrar: atrás (Android), tocar fuera o la ×. No con close() por código: para eso, afterClose */
     onClose?: () => void;
     _ios?: EAModalProps<T, R>;
     _android?: EAModalProps<T, R>;
     _web?: EAModalProps<T, R>;
+    /** Props por tamaño de pantalla: se aplican desde ese ancho hacia arriba */
+    _xs?: EAModalProps<T, R>;
+    _sm?: EAModalProps<T, R>;
+    _md?: EAModalProps<T, R>;
+    _lg?: EAModalProps<T, R>;
+    _xl?: EAModalProps<T, R>;
+    _xxl?: EAModalProps<T, R>;
     _backdrop?: PressableProps & EADefaultProps;
     static?: boolean;
     variant?: (string & {});

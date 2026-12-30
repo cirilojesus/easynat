@@ -66,8 +66,8 @@ export type EASelectProps = Omit<EAPressableProps, 'onChange' | 'children'> & {
     _group?: Partial<EATextProps>;
     _search?: Partial<EATextInputProps>;
     /** El check de las opciones elegidas (false para quitarlo) */
-    _check?: Partial<IconProps<any>> | false;
-    _icon?: Partial<IconProps<any>>;
+    _check?: Partial<IconProps> | false;
+    _icon?: Partial<IconProps>;
     icon?: boolean | React.ReactElement<any>
     children?: React.ReactNode;
     label?: string;
@@ -114,7 +114,7 @@ const sameProps = (a: Record<string, any>, b: Record<string, any>) => {
 const sameOption = (a: SelectOption, b: SelectOption) => a === b || (a.value === b.value && a.label === b.label
     && a.description === b.description && a.disabled === b.disabled && a.group === b.group && a.icon === b.icon);
 
-type Look = { _option?: Partial<EAPressableProps>; _selected?: Partial<EAPressableProps>; _check?: Partial<IconProps<any>> | false; selectedBg: string };
+type Look = { _option?: Partial<EAPressableProps>; _selected?: Partial<EAPressableProps>; _check?: Partial<IconProps> | false; selectedBg: string };
 type OptionRowProps = {
     option: SelectOption; itemProps: Record<string, any>; isSelected: boolean; disabled: boolean; multiple: boolean; look: Look;
     onPick: (o: SelectOption, itemOnPress?: (e: any) => void, e?: any) => void;
@@ -149,7 +149,7 @@ const OptionRow = React.memo(({ option: o, itemProps, isSelected, disabled, mult
                 {o.description ? <Text variant="caption" mt={0.5}>{o.description}</Text> : null}
             </Box>
             {_check !== false && (multiple || isSelected) && (
-                <Icon as="Feather" name={multiple ? (isSelected ? 'check-square' : 'square') : 'check'} size={18}
+                <Icon name={multiple ? (isSelected ? 'square-check' : 'square') : 'check'} size={18}
                     color={isSelected ? 'primary.100' : 'text.subtle'} {..._check} />
             )}
         </Pressable>
@@ -288,10 +288,10 @@ export const Select = forwardRef<SelectRef, EASelectProps>((props, ref) => {
                 </Box>
                 {clearable && hasValue && !pressableProps.disabled && (
                     <Pressable onPress={clear} hitSlop={10} accessibilityRole="button" accessibilityLabel={libT('clear')} _pressed={{ opacity: .5 }}>
-                        <Icon as="Feather" name="x" size={18} color="text.subtle" />
+                        <Icon name="x" size={18} color="text.subtle" />
                     </Pressable>
                 )}
-                {icon === true ? <Icon as="Feather" name={open ? 'chevron-up' : 'chevron-down'} size={20} {..._icon} /> : icon && icon}
+                {icon === true ? <Icon name={open ? 'chevron-up' : 'chevron-down'} size={20} {..._icon} /> : icon && icon}
             </Pressable>
             <Modal
                 ref={modal}
@@ -307,7 +307,7 @@ export const Select = forwardRef<SelectRef, EASelectProps>((props, ref) => {
                                     placeholder={searchPlaceholder ?? libT('search')}
                                     variant="filled"
                                     autoCorrect={false}
-                                    iconLeft={<Icon as="Feather" name="search" size={16} ml={3} color="text.subtle" />}
+                                    iconLeft={<Icon name="search" size={16} ml={3} color="text.subtle" />}
                                     {..._search}
                                 />
                             )}

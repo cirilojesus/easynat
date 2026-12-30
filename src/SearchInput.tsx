@@ -309,7 +309,7 @@ export const SearchInput = <T,>(rawProps: SearchInputModel<T>) => {
                             p={1}
                             mr={2}
                             accessibilityLabel="Borrar"
-                            icon={<Icon name="close" as="AntDesign" size={14} color="silver" />}
+                            icon={<Icon name="x" size={14} color="silver" />}
                             {..._clearable}
                             onPress={(e) => {
                                 changeText('')
@@ -390,7 +390,7 @@ export const SearchInput = <T,>(rawProps: SearchInputModel<T>) => {
                                     colorScheme={'danger'}
                                     p={1}
                                     accessibilityLabel={`Quitar ${label}`}
-                                    icon={<Icon name="close" as={'AntDesign'} size={12} />}
+                                    icon={<Icon name="x" size={12} />}
                                     {..._tagRemove}
                                     onPress={(e) => {
                                         props.onChange?.((value as T[]).filter((_, j) => j !== i))

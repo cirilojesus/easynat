@@ -93,7 +93,7 @@ const Breadcrumbs = (rawProps) => {
         ]
         : items.map((item, index) => ({ kind: 'item', item, index }));
     const sep = separator === 'chevron'
-        ? <Icon_1.Icon name="chevron-right" as="Feather" size={14} color="text.subtle"/>
+        ? <Icon_1.Icon name="chevron-right" size={14} color="text.subtle"/>
         : separator === 'slash' || typeof separator === 'string' || typeof separator === 'number'
             ? <Text_1.Text color="text.subtle" fontSize={13} {..._separator}>{separator === 'slash' ? '/' : separator}</Text_1.Text>
             : separator;
@@ -119,7 +119,7 @@ const Breadcrumbs = (rawProps) => {
         const inner = (<react_native_1.View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 1 }}>
                 {item.icon}
                 {label(item, current, pressable)}
-                {!!((_a = item.options) === null || _a === void 0 ? void 0 : _a.length) && (<Icon_1.Icon as="Feather" name={open ? 'chevron-up' : 'chevron-down'} size={13} color={variant === 'arrows' ? 'white' : variant === 'chips' ? color(item.colorScheme, '200') : 'text.subtle'}/>)}
+                {!!((_a = item.options) === null || _a === void 0 ? void 0 : _a.length) && (<Icon_1.Icon name={open ? 'chevron-up' : 'chevron-down'} size={13} color={variant === 'arrows' ? 'white' : variant === 'chips' ? color(item.colorScheme, '200') : 'text.subtle'}/>)}
             </react_native_1.View>);
         if (variant === 'arrows') {
             return <ArrowSegment first={index === 0} color={color(item.colorScheme, current ? '200' : '100')}>{inner}</ArrowSegment>;
@@ -144,7 +144,7 @@ const Breadcrumbs = (rawProps) => {
             return (<Menu_1.Menu key="ellipsis" {..._menu} _trigger={Object.assign(Object.assign({}, shrink), _menu === null || _menu === void 0 ? void 0 : _menu._trigger)} trigger={t => (<Pressable_1.Pressable onPress={t.onPress} accessibilityRole="button" accessibilityLabel="…" rounded={1} style={shrink} _pressed={{ opacity: 0.6 }} {..._item}>
                         {variant === 'arrows'
                         ? <ArrowSegment first={false} color={color(undefined, '100')}><Text_1.Text color="white" fontWeight="700">…</Text_1.Text></ArrowSegment>
-                        : <react_native_1.View style={{ paddingHorizontal: 4, paddingVertical: 2 }}><Icon_1.Icon as="Feather" name="more-horizontal" size={16} color={color(undefined, '100')}/></react_native_1.View>}
+                        : <react_native_1.View style={{ paddingHorizontal: 4, paddingVertical: 2 }}><Icon_1.Icon name="more-horizontal" size={16} color={color(undefined, '100')}/></react_native_1.View>}
                     </Pressable_1.Pressable>)}>
                     {menuItems(entry.hidden.map(({ item, index }) => {
                     var _a;

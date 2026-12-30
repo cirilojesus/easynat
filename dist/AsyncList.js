@@ -311,7 +311,7 @@ function AsyncListBase(props) {
                 <Spinner_1.Spinner color={accent}/>
                 <Text_1.Text color="gray">{(0, translate_1.libT)('loading')}</Text_1.Text>
             </Box_1.Box>))) : state.status === 'error' ? (typeof errorComponent === 'function' ? errorComponent(store.retry, state.error) : errorComponent !== null && errorComponent !== void 0 ? errorComponent : <ErrorBox accent={accent} onRetry={store.retry} _error={_error}/>) : state.status === 'success' ? (emptyComponent !== null && emptyComponent !== void 0 ? emptyComponent : (<Box_1.Box alignItems="center" p={6} gap={8} {..._empty}>
-                <Icon_1.Icon as="Feather" name="inbox" size={40} color="silver.100"/>
+                <Icon_1.Icon name="inbox" size={40} color="silver.100"/>
                 <Text_1.Text color="gray" {..._emptyText}>{emptyText !== null && emptyText !== void 0 ? emptyText : (0, translate_1.libT)('noResults')}</Text_1.Text>
             </Box_1.Box>)) : null;
     const footer = data.length === 0 ? null
@@ -331,10 +331,10 @@ function AsyncListBase(props) {
         </react_native_1.View>);
 }
 const ErrorBox = ({ accent, onRetry, compact, _error }) => (<Box_1.Box alignItems="center" gap={compact ? 4 : 8} p={compact ? 3 : 6} {..._error}>
-        {!compact && <Icon_1.Icon as="Feather" name="wifi-off" size={36} color="silver.100"/>}
+        {!compact && <Icon_1.Icon name="wifi-off" size={36} color="silver.100"/>}
         <Text_1.Text color="gray" fontSize={compact ? 13 : 14}>{(0, translate_1.libT)('loadError')}</Text_1.Text>
         <react_native_1.Pressable onPress={onRetry} accessibilityRole="button" hitSlop={8} style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1, flexDirection: 'row', alignItems: 'center', gap: 6 })}>
-            <Icon_1.Icon as="Feather" name="refresh-cw" size={14} color={accent}/>
+            <Icon_1.Icon name="refresh" size={14} color={accent}/>
             <Text_1.Text color={accent} fontWeight="700">{(0, translate_1.libT)('retry')}</Text_1.Text>
         </react_native_1.Pressable>
     </Box_1.Box>);

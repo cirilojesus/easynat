@@ -334,8 +334,8 @@ exports.SlideButton = (0, react_1.forwardRef)((rawProps, ref) => {
                     {state === 'loading'
             ? <Spinner_1.Spinner color="white" size="small"/>
             : doneState
-                ? (completedIcon !== null && completedIcon !== void 0 ? completedIcon : <Icon_1.Icon as="Feather" name="check" size={22} color="white"/>)
-                : (icon !== null && icon !== void 0 ? icon : <Icon_1.Icon as="Feather" name="arrow-right" size={22} color="white"/>)}
+                ? (completedIcon !== null && completedIcon !== void 0 ? completedIcon : <Icon_1.Icon name="check" size={22} color="white"/>)
+                : (icon !== null && icon !== void 0 ? icon : <Icon_1.Icon name="arrow-right" size={22} color="white"/>)}
                 </Box_1.Box>
             </react_native_1.Animated.View>
         </Box_1.Box>);

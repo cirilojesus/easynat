@@ -1,8 +1,10 @@
 // Lo común de los componentes que usan react-native-webview (opcional): cargarlo solo si está instalado, el aviso
 // si falta, y convertir imágenes locales en data URI (un WebView en iOS no puede leer file://)
 import React from "react";
+import { Platform } from "react-native";
 import { Box, EABoxProps } from "../Box";
 import { Text } from "../Text";
+import { WebFrame } from "./webframe";
 
 /** Lo poco que se usa del WebView (así los tipos de la librería no dependen de que esté instalado) */
 export type WebViewHandle = { injectJavaScript: (js: string) => void; requestFocus?: () => void };
@@ -11,9 +13,10 @@ export type WebViewMessageEvent = { nativeEvent: { data: string } };
 let WebViewComponent: React.ComponentType<any> | null = null;
 /**
  * El WebView si está instalado (si no, null: se vuelve a intentar la próxima vez). require en try/catch: Metro lo
- * trata como dependencia opcional, así que quien no la instala puede compilar igual
+ * trata como dependencia opcional, así que quien no la instala puede compilar igual. En web es un iframe
  */
 export const loadWebView = () => {
+    if (Platform.OS === 'web') return WebFrame as unknown as React.ComponentType<any>;
     if (!WebViewComponent) {
         try { WebViewComponent = require('react-native-webview').WebView ?? null } catch { WebViewComponent = null }
     }
@@ -59,3 +62,8 @@ export const toDataUri = async (uri: string, headers?: Record<string, string>): 
 
 /** ¿La puede cargar el WebView tal cual? (http, https, data). Las demás (file://, content://...) se convierten */
 export const webViewCanLoad = (uri: string) => /^(https?:|data:)/i.test(uri);
+
+/**
+ * flex del contenedor de un visor: llena su sitio, salvo en web si se le da un alto (ahí flex: 1 anula height)
+ */
+export const viewerFlex = ({ h, height }: { h?: unknown; height?: unknown }) => (Platform.OS === 'web' && (h ?? height) != null ? undefined : 1);
