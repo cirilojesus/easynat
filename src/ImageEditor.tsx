@@ -15,9 +15,9 @@ import { openModal } from "./Modal";
 import { Spinner } from "./Spinner";
 import { Text } from "./Text";
 import { libT } from "./utils/translate";
-import { readableColor } from "./utils/color";
+import { readableColor } from "./utils/helpers";
 import { useThemeProps } from "./utils/useThemeProps";
-import { jsValue, loadWebView, MissingWebView, toDataUri, WebViewHandle, WebViewMessageEvent, viewerFlex } from "./utils/webview";
+import { jsValue, loadWebView, MissingWebView, toDataUri, useWebBridge, viewerFlex } from "./utils/webview";
 
 /* ---------------- Tipos ---------------- */
 
@@ -1087,10 +1087,7 @@ export const ImageEditor = forwardRef<ImageEditorRef, ImageEditorProps>((rawProp
     const adjustKeys = adjustProp === true ? IMAGE_EDITOR_ADJUSTMENTS : adjustProp || [];
     const WebView = loadWebView();
     const insets = useSafeAreaInsets();
-    const web = useRef<WebViewHandle>(null);
-    const ready = useRef(false);
-    const queue = useRef<string[]>([]);
-    const run = (js: string) => { const code = `${js};true;`; if (ready.current) web.current?.injectJavaScript(code); else queue.current.push(code) };
+    const { web, run, onMessage } = useWebBridge(msg => handle(msg));
 
     const [tool, setToolState] = useState<EditorTool>(defaultTool);
     const prevTool = useRef<EditorTool>(defaultTool);
@@ -1165,14 +1162,8 @@ export const ImageEditor = forwardRef<ImageEditorRef, ImageEditorProps>((rawProp
         deleteSelected: () => run('window.__deleteSelected()'), resetZoom: () => run('window.__resetZoom()'),
     }));
 
-    const onMessage = (e: WebViewMessageEvent) => {
-        let msg: any;
-        try { msg = JSON.parse(e.nativeEvent.data) } catch { return }
+    const handle = (msg: any) => {
         switch (msg.type) {
-            case 'ready':
-                ready.current = true;
-                queue.current.splice(0).forEach(code => web.current?.injectJavaScript(code));
-                break;
             case 'loaded': setStatus('ready'); break;
             case 'error': setStatus('error'); break;
             case 'state':

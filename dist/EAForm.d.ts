@@ -1,4 +1,4 @@
-import type { BreakpointKey } from "./utils/breakpoints";
+import type { BreakpointKey, PlatformProps } from "./utils/breakpoints";
 import React from "react";
 import { EABoxProps } from "./Box";
 import { EATextInputProps } from "./Input";
@@ -72,7 +72,7 @@ type ControlType<T> = {
 };
 type PlatformKeys = '_android' | '_ios' | '_web' | BreakpointKey;
 type SharedKeys = PlatformKeys | 'value' | 'onChange' | 'size' | 'label' | 'variant' | 'children' | 'color' | 'icon' | '_icon' | 'placeholder' | '_containerStyle' | '_label';
-type CombinedProps = Omit<Partial<EASelectProps>, SharedKeys> & Omit<Partial<EATextInputProps>, SharedKeys> & Omit<Partial<EASwitchProps>, SharedKeys> & Omit<Partial<EACheckBoxProps>, SharedKeys> & Omit<DatePickerType, SharedKeys> & Omit<Partial<SearchInputModel>, SharedKeys> & Omit<Partial<SliderProps>, SharedKeys | 'defaultValue' | 'onChangeEnd' | 'onChangeStart'> & {
+type ControlProps = Omit<Partial<EASelectProps>, SharedKeys> & Omit<Partial<EATextInputProps>, SharedKeys> & Omit<Partial<EASwitchProps>, SharedKeys> & Omit<Partial<EACheckBoxProps>, SharedKeys> & Omit<DatePickerType, SharedKeys> & Omit<Partial<SearchInputModel>, SharedKeys> & Omit<Partial<SliderProps>, SharedKeys | 'defaultValue' | 'onChangeEnd' | 'onChangeStart'> & {
     value?: any;
     onChange?: (e: any) => void;
     size?: any;
@@ -85,17 +85,8 @@ type CombinedProps = Omit<Partial<EASelectProps>, SharedKeys> & Omit<Partial<EAT
     placeholder?: string;
     _containerStyle?: EABoxProps | EAButtonProps;
     _label?: EATextProps;
-    _android?: Omit<CombinedProps, PlatformKeys>;
-    _ios?: Omit<CombinedProps, PlatformKeys>;
-    _web?: Omit<CombinedProps, PlatformKeys>;
-    /** Props por tamaño de pantalla: se aplican desde ese ancho hacia arriba */
-    _xs?: Omit<CombinedProps, PlatformKeys>;
-    _sm?: Omit<CombinedProps, PlatformKeys>;
-    _md?: Omit<CombinedProps, PlatformKeys>;
-    _lg?: Omit<CombinedProps, PlatformKeys>;
-    _xl?: Omit<CombinedProps, PlatformKeys>;
-    _xxl?: Omit<CombinedProps, PlatformKeys>;
 };
+type CombinedProps = ControlProps & PlatformProps<ControlProps>;
 export interface InputFormParams<T extends FormSchema> extends CombinedProps {
     formControl: keyof T;
     formGroup: FormGroupRef<T>;

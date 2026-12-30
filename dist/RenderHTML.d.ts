@@ -1,3 +1,4 @@
+import type { PlatformProps } from "./utils/breakpoints";
 import React from "react";
 import { EADefaultProps } from "./utils/DEFAULT_PROPS";
 import { EAScrollViewProps } from "./ScrollView";
@@ -62,7 +63,9 @@ export type RenderHTMLOptions = {
     /** Estilo de las viñetas y números de las listas */
     _bullet?: EATextProps;
 };
-export type EARenderHTMLProps = EAScrollViewProps & EADefaultProps & RenderHTMLOptions & {
+export type EARenderHTMLProps = PlatformProps<EAScrollViewProps & {
+    html?: string;
+}> & EAScrollViewProps & EADefaultProps & RenderHTMLOptions & {
     html: string;
     /** false: se pinta sin ScrollView (dentro de una pantalla que ya tiene scroll, una tarjeta...). Por defecto true */
     scroll?: boolean;
@@ -76,34 +79,6 @@ export type EARenderHTMLProps = EAScrollViewProps & EADefaultProps & RenderHTMLO
     readLessText?: string;
     /** Estilo del texto de "Leer más" / "Leer menos" */
     _readMore?: EATextProps;
-    _ios?: EAScrollViewProps & {
-        html?: string;
-    };
-    _android?: EAScrollViewProps & {
-        html?: string;
-    };
-    _web?: EAScrollViewProps & {
-        html?: string;
-    };
-    /** Props por tamaño de pantalla: se aplican desde ese ancho hacia arriba */
-    _xs?: EAScrollViewProps & {
-        html?: string;
-    };
-    _sm?: EAScrollViewProps & {
-        html?: string;
-    };
-    _md?: EAScrollViewProps & {
-        html?: string;
-    };
-    _lg?: EAScrollViewProps & {
-        html?: string;
-    };
-    _xl?: EAScrollViewProps & {
-        html?: string;
-    };
-    _xxl?: EAScrollViewProps & {
-        html?: string;
-    };
 };
 /**
  * Decodifica las entidades HTML en una sola pasada (&amp;lt; da "&lt;", no "<"): con nombre (&eacute;,

@@ -1,8 +1,8 @@
-import type { BreakpointKey } from "./utils/breakpoints";
+import type { BreakpointKey, PlatformProps } from "./utils/breakpoints";
 import React, { useEffect, useRef, useState } from "react";
-import { View, ViewStyle } from "react-native";
+import { View } from "react-native";
 import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
-import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
+import { FadeOut } from "./utils/shared";
 import { useThemeProps } from "./utils/useThemeProps";
 import { libT } from "./utils/translate";
 import { Text, EATextProps } from "./Text";
@@ -20,7 +20,7 @@ import { ThemeColor } from "./theme";
  * <ReadMore numberOfLines={4} triggerPlacement="inline">{comentario}</ReadMore>
  * <ReadMore maxHeight={160} fade triggerPlacement="overlay" triggerAlign="center"><Articulo /></ReadMore>
  */
-export type EAReadMoreProps = Omit<EATextProps, 'numberOfLines' | 'children' | '_ios' | '_android' | '_web' | BreakpointKey> & {
+export type EAReadMoreProps = PlatformProps<EAReadMoreProps> & Omit<EATextProps, 'numberOfLines' | 'children' | '_ios' | '_android' | '_web' | BreakpointKey> & {
     children?: React.ReactNode;
     /** Líneas visibles recortado (si children es un texto). Por defecto 3 */
     numberOfLines?: number;
@@ -64,11 +64,6 @@ export type EAReadMoreProps = Omit<EATextProps, 'numberOfLines' | 'children' | '
     _trigger?: EAPressableProps;
     /** Estilo del contenedor de todo */
     _container?: EABoxProps;
-    _ios?: Omit<EAReadMoreProps, '_ios' | '_android' | '_web' | BreakpointKey>;
-    _android?: Omit<EAReadMoreProps, '_ios' | '_android' | '_web' | BreakpointKey>;
-    _web?: Omit<EAReadMoreProps, '_ios' | '_android' | '_web' | BreakpointKey>;
-    /** Props por tamaño de pantalla: se aplican desde ese ancho hacia arriba */
-    _xs?: Omit<EAReadMoreProps, '_ios' | '_android' | '_web' | BreakpointKey>; _sm?: Omit<EAReadMoreProps, '_ios' | '_android' | '_web' | BreakpointKey>; _md?: Omit<EAReadMoreProps, '_ios' | '_android' | '_web' | BreakpointKey>; _lg?: Omit<EAReadMoreProps, '_ios' | '_android' | '_web' | BreakpointKey>; _xl?: Omit<EAReadMoreProps, '_ios' | '_android' | '_web' | BreakpointKey>; _xxl?: Omit<EAReadMoreProps, '_ios' | '_android' | '_web' | BreakpointKey>;
 };
 
 type Line = { text?: string; y: number; height: number };
@@ -237,17 +232,7 @@ export const ReadMore: React.FC<EAReadMoreProps> = (rawProps) => {
                 : (
                     <Animated.View style={clip as any}>
                         {content}
-                        {showFade && (
-                            <Svg pointerEvents="none" width="100%" height={fadeH} style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
-                                <Defs>
-                                    <LinearGradient id={fadeGradient} x1="0" y1="0" x2="0" y2="1">
-                                        <Stop offset="0" stopColor={fadeHex} stopOpacity={0} />
-                                        <Stop offset="1" stopColor={fadeHex} stopOpacity={1} />
-                                    </LinearGradient>
-                                </Defs>
-                                <Rect x="0" y="0" width="100%" height={fadeH} fill={`url(#${fadeGradient})`} />
-                            </Svg>
-                        )}
+                        {showFade && <FadeOut id={fadeGradient} color={fadeHex} height={fadeH} />}
                         {floating && (
                             <View style={{ position: 'absolute', left: 0, right: 0, bottom: 6, paddingHorizontal: 4 }} pointerEvents="box-none">
                                 {trigger(true)}

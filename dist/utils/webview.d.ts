@@ -5,11 +5,6 @@ export type WebViewHandle = {
     injectJavaScript: (js: string) => void;
     requestFocus?: () => void;
 };
-export type WebViewMessageEvent = {
-    nativeEvent: {
-        data: string;
-    };
-};
 /**
  * El WebView si está instalado (si no, null: se vuelve a intentar la próxima vez). require en try/catch: Metro lo
  * trata como dependencia opcional, así que quien no la instala puede compilar igual. En web es un iframe
@@ -21,6 +16,19 @@ export declare const isWebViewAvailable: () => boolean;
 export declare const MissingWebView: ({ name, ...props }: EABoxProps & {
     name: string;
 }) => React.JSX.Element;
+/**
+ * Habla con el documento del WebView: `run` ejecuta JS (o lo guarda hasta que el documento avise de que está listo) y
+ * `onMessage` lee sus mensajes y los pasa a `handle`
+ */
+export declare const useWebBridge: (handle: (msg: any) => void) => {
+    web: React.RefObject<WebViewHandle>;
+    run: (js: string) => void;
+    onMessage: (e: {
+        nativeEvent: {
+            data: string;
+        };
+    }) => void;
+};
 /** JSON para meter en JS del WebView sin que un "</script>" del contenido lo rompa */
 export declare const jsValue: (v: unknown) => string;
 /**

@@ -236,7 +236,7 @@ function TableBase<T>(props: TableProps<T>) {
         const out = columns.map(c => c.width ?? 0);
         let free = Math.max(0, width - columns.reduce((a, c) => a + (c.width ?? 0), extra));
         // Las que no llegarían a su mínimo se quedan con el mínimo; el resto se reparte entre las demás (por flex)
-        let pending = columns.map((c, i) => i).filter(i => columns[i].width == null);
+        let pending = columns.map((_, i) => i).filter(i => columns[i].width == null);
         while (pending.length) {
             const totalFlex = pending.reduce((a, i) => a + (columns[i].flex ?? 1), 0) || 1;
             const min = (i: number) => columns[i].minWidth ?? columnMinWidth;

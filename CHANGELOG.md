@@ -6,6 +6,7 @@ La primera versión publicada de easynat.
 
 ### Últimos cambios antes de publicar
 
+- **Más ligera:** el código de la librería en una app baja de 143 a 115 KB (minificado y con gzip). El código que se ejecuta dentro de los WebView va minificado, `dist` son módulos ES sin comentarios (los tipos sí los llevan) y en web solo entra lo que se usa: `Box` y `Button` son 11 KB sin contar dependencias.
 - **Funciona en web** (react-native-web): los mismos componentes en el navegador. PDFViewer, RichTextEditor, ImageEditor, ImageViewer y `watermarkImage` usan un iframe aislado en vez de `react-native-webview`. Escape hace de botón atrás (modales, menús, tooltips, spinner), el ratón dibuja y arrastra, y "tocar fuera" funciona con clics.
 - **Temas propios** además de `light` y `dark`: `theme={{ ocean: { extends: 'dark', colors: {…} } }}` y `setMode('ocean')`, que se recuerda. `useTheme()` da también `themes` (los nombres) y `colorScheme` (si el que se ve es claro u oscuro).
 - **Props por tamaño de pantalla:** `_xs`, `_sm` (576), `_md` (768), `_lg` (992), `_xl` (1200) y `_xxl` (1400) en todos los componentes, también en el tema, y con `variant` y `size`. Los anchos se cambian en `theme.light.breakpoints`. Hooks `useBreakpoint` y `useBreakpointValue`.

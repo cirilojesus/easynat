@@ -1,4 +1,4 @@
-import type { BreakpointKey } from "./utils/breakpoints";
+import type { BreakpointKey, PlatformProps } from "./utils/breakpoints";
 import { COLOR_SCHEME, Theme, VARIANT_BUTTON } from './theme';
 import { EAPressableProps, Pressable } from "./Pressable";
 import React, { cloneElement, forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
@@ -10,19 +10,14 @@ import { Box, EABoxProps } from "./Box";
 import { EATextProps, Text } from "./Text";
 import { calcSize, renderChild } from "./utils/helpers";
 import { libT } from "./utils/translate";
-import { withAlpha } from "./utils/color";
+import { withAlpha } from "./utils/helpers";
 import { mergeProps, useThemeProps } from "./utils/useThemeProps";
 
 export type ButtonChangeAnimation = 'zoom' | 'fade' | 'slide' | 'none';
 
-export type EAButtonProps = Omit<EAPressableProps, 'variant' | '_ios' | '_android' | '_web' | BreakpointKey | '_pressed'> & {
+export type EAButtonProps = PlatformProps<EAButtonProps> & Omit<EAPressableProps, 'variant' | '_ios' | '_android' | '_web' | BreakpointKey | '_pressed'> & {
     variant?: VARIANT_BUTTON | (string & {});
     colorScheme?: COLOR_SCHEME;
-    _ios?: Omit<EAButtonProps, '_ios' | '_android' | '_web' | BreakpointKey>;
-    _android?: Omit<EAButtonProps, '_ios' | '_android' | '_web' | BreakpointKey>;
-    _web?: Omit<EAButtonProps, '_ios' | '_android' | '_web' | BreakpointKey>;
-    /** Props por tamaño de pantalla: se aplican desde ese ancho hacia arriba */
-    _xs?: Omit<EAButtonProps, '_ios' | '_android' | '_web' | BreakpointKey>; _sm?: Omit<EAButtonProps, '_ios' | '_android' | '_web' | BreakpointKey>; _md?: Omit<EAButtonProps, '_ios' | '_android' | '_web' | BreakpointKey>; _lg?: Omit<EAButtonProps, '_ios' | '_android' | '_web' | BreakpointKey>; _xl?: Omit<EAButtonProps, '_ios' | '_android' | '_web' | BreakpointKey>; _xxl?: Omit<EAButtonProps, '_ios' | '_android' | '_web' | BreakpointKey>;
     _icon?: Partial<IconProps>;
     _iconRight?: Partial<IconProps>;
     icon?: React.ReactElement<IconProps>

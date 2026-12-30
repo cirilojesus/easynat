@@ -829,5 +829,6 @@
  "Separación entre columnas (y entre filas) de cada rejilla, en px: las columnas llevan la mitad a cada lado": "Gap between columns (and between rows) of each grid, in px: columns take half on each side",
  "Un componente de iconos de otra librería (Feather, Lucide…): recibe name, size, color y style": "An icon component from another library (Feather, Lucide…): receives name, size, color and style",
  "Pone la mención en lugar del texto con arroba que se está escribiendo": "Replaces the @text being typed with the mention",
- "Deja libres los lados (móvil girado: cámara y barra de navegación). Por defecto sí; con false, de borde a borde": "Keeps the sides clear (landscape phones: camera and navigation bar). Default: yes; with false, edge to edge"
+ "Deja libres los lados (móvil girado: cámara y barra de navegación). Por defecto sí; con false, de borde a borde": "Keeps the sides clear (landscape phones: camera and navigation bar). Default: yes; with false, edge to edge",
+ "Props por plataforma y por tamaño de pantalla: las tienen casi todos los componentes": "Props per platform and per screen size: almost every component has them"
 }

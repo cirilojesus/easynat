@@ -1,5 +1,5 @@
 import { onBack } from "./utils/back";
-import type { BreakpointKey } from "./utils/breakpoints";
+import type { PlatformProps } from "./utils/breakpoints";
 import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { Animated, StyleSheet, View, ViewProps, ViewStyle, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -37,7 +37,7 @@ export type TooltipTriggerProps = {
  * <Tooltip label="Se guarda solo cada 5 minutos"><Icon name="info" /></Tooltip>
  * <Tooltip label="Copiar" openOn="longPress">{t => <Button {...t} onPress={copiar}>Copiar</Button>}</Tooltip>
  */
-export type EATooltipProps = Omit<ViewProps, 'children'> & EADefaultProps & {
+export type EATooltipProps = PlatformProps<EATooltipProps> & Omit<ViewProps, 'children'> & EADefaultProps & {
     /** Texto (o contenido) de la burbuja */
     label: React.ReactNode;
     /** Lo que abre el tooltip. Un elemento se envuelve en un Pressable; con una función, la conectas tú (TooltipTriggerProps) */
@@ -67,11 +67,6 @@ export type EATooltipProps = Omit<ViewProps, 'children'> & EADefaultProps & {
     _text?: EATextProps;
     /** Estilo del contenedor del trigger */
     _trigger?: EADefaultProps & ViewProps;
-    _ios?: Omit<EATooltipProps, '_ios' | '_android' | '_web' | BreakpointKey>;
-    _android?: Omit<EATooltipProps, '_ios' | '_android' | '_web' | BreakpointKey>;
-    _web?: Omit<EATooltipProps, '_ios' | '_android' | '_web' | BreakpointKey>;
-    /** Props por tamaño de pantalla: se aplican desde ese ancho hacia arriba */
-    _xs?: Omit<EATooltipProps, '_ios' | '_android' | '_web' | BreakpointKey>; _sm?: Omit<EATooltipProps, '_ios' | '_android' | '_web' | BreakpointKey>; _md?: Omit<EATooltipProps, '_ios' | '_android' | '_web' | BreakpointKey>; _lg?: Omit<EATooltipProps, '_ios' | '_android' | '_web' | BreakpointKey>; _xl?: Omit<EATooltipProps, '_ios' | '_android' | '_web' | BreakpointKey>; _xxl?: Omit<EATooltipProps, '_ios' | '_android' | '_web' | BreakpointKey>;
     variant?: (string & {});
 };
 

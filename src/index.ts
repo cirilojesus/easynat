@@ -5,8 +5,6 @@ export * from './utils/breakpoints';
 export * from './utils/keyboard';
 export * from './utils/useThemeProps';
 export * from './utils/translate';
-export * from './utils/color';
-export * from './utils/date';
 export { toDataUri, isWebViewAvailable } from './utils/webview';
 export * from './utils/watermark';
 export * from './Box'

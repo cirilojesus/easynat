@@ -9,7 +9,7 @@ import { Icon } from "./Icon";
 import { openModal } from "./Modal";
 import { EATextProps, Text } from "./Text";
 import { useThemeProps } from "./utils/useThemeProps";
-import { jsValue, loadWebView, MissingWebView, toDataUri, webViewCanLoad, WebViewHandle, WebViewMessageEvent, viewerFlex } from "./utils/webview";
+import { jsValue, loadWebView, MissingWebView, toDataUri, webViewCanLoad, useWebBridge, viewerFlex } from "./utils/webview";
 
 /* ---------------- Tipos ---------------- */
 
@@ -222,10 +222,7 @@ export const ImageViewer = forwardRef<ImageViewerRef, ImageViewerProps>((rawProp
     } = p;
     const WebView = loadWebView();
     const insets = useSafeAreaInsets();
-    const web = useRef<WebViewHandle>(null);
-    const ready = useRef(false);
-    const queue = useRef<string[]>([]);
-    const run = (js: string) => { const code = `${js};true;`; if (ready.current) web.current?.injectJavaScript(code); else queue.current.push(code) };
+    const { web, run, onMessage } = useWebBridge(msg => handle(msg));
 
     const [index, setIndex] = useState(Math.min(Math.max(0, initialIndex), Math.max(0, images.length - 1)));
     const [zoomed, setZoomed] = useState(false);
@@ -262,14 +259,8 @@ export const ImageViewer = forwardRef<ImageViewerRef, ImageViewerProps>((rawProp
     const goTo = (i: number) => run(`window.__goTo(${Math.max(0, Math.min(uris.length - 1, i))},true)`);
     useImperativeHandle(ref, () => ({ goTo, next: () => goTo(index + 1), prev: () => goTo(index - 1), resetZoom: () => run('window.__resetZoom()') }));
 
-    const onMessage = (e: WebViewMessageEvent) => {
-        let msg: any;
-        try { msg = JSON.parse(e.nativeEvent.data) } catch { return }
+    const handle = (msg: any) => {
         switch (msg.type) {
-            case 'ready':
-                ready.current = true;
-                queue.current.splice(0).forEach(code => web.current?.injectJavaScript(code));
-                break;
             case 'index': setIndex(msg.index); onIndexChange?.(msg.index); break;
             case 'zoom': setZoomed(msg.scale > 1.01); break;
             case 'tap': onTap ? onTap(index) : setChrome(c => !c); break;

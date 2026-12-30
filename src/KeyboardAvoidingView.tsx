@@ -1,14 +1,10 @@
+import type { PlatformProps } from "./utils/breakpoints";
 import React from "react";
 import { KeyboardAvoidingView as NRKeyboardAvoidingView, StyleSheet, KeyboardAvoidingViewProps } from "react-native";
 import { EADefaultProps, DEFAULT_PROPS, withoutStyleProps } from "./utils/DEFAULT_PROPS";
 import { useThemeProps } from "./utils/useThemeProps";
 
-export type EAKeyboardAvoidingProps = KeyboardAvoidingViewProps & EADefaultProps & {
-    _ios?: EAKeyboardAvoidingProps;
-    _android?: EAKeyboardAvoidingProps;
-    _web?: EAKeyboardAvoidingProps;
-    /** Props por tamaño de pantalla: se aplican desde ese ancho hacia arriba */
-    _xs?: EAKeyboardAvoidingProps; _sm?: EAKeyboardAvoidingProps; _md?: EAKeyboardAvoidingProps; _lg?: EAKeyboardAvoidingProps; _xl?: EAKeyboardAvoidingProps; _xxl?: EAKeyboardAvoidingProps;
+export type EAKeyboardAvoidingProps = PlatformProps<EAKeyboardAvoidingProps> & KeyboardAvoidingViewProps & EADefaultProps & {
     variant?: (string & {});
 };
 

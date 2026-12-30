@@ -4,6 +4,8 @@
         "rootDir": "../src",
         "outDir": ".build",
         "declaration": false,
+        "module": "commonjs",
+        "noUnusedLocals": false,
         "jsx": "react-jsx"
     },
     "include": ["../src"]

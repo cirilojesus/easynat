@@ -15,7 +15,7 @@ const AlertContent = ({ message, ...props }: EAAlertProps & { message: string })
 let currentAlert: RootSiblings | null = null;
 let timer = null
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
-let animate = (value: 1 | 0, callBack?: () => any) => null
+let animate: (value: 1 | 0, callBack?: () => void) => void = () => { }
 
 /**
  * Muestra un aviso arriba de la pantalla desde cualquier parte (también fuera de los componentes). Baja animado y se
@@ -27,7 +27,7 @@ export const showAlert = (message: string, colorScheme: COLOR_SCHEME, props?: EA
     if (currentAlert) animate(0)
     let opacity = new Animated.Value(0);
 
-    animate = (value: 1 | 0, callBack?: () => any) => {
+    animate = (value, callBack) => {
         Animated.timing(opacity, {
             toValue: value,
             duration: 200,

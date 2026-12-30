@@ -1,3 +1,4 @@
+import type { PlatformProps } from "./utils/breakpoints";
 import { onBack } from "./utils/back";
 import React, { useEffect, useRef, useSyncExternalStore } from "react";
 import { ActivityIndicator, ActivityIndicatorProps, Animated, Keyboard, Pressable, StyleSheet } from "react-native";
@@ -8,13 +9,8 @@ import { EADefaultProps } from "./utils/DEFAULT_PROPS";
 import { ThemeColor } from "./theme";
 import { useThemeProps } from "./utils/useThemeProps";
 
-export type EASpinnerProps = ActivityIndicatorProps & EADefaultProps & {
+export type EASpinnerProps = PlatformProps<EASpinnerProps> & ActivityIndicatorProps & EADefaultProps & {
     color?: ThemeColor;
-    _ios?: EASpinnerProps;
-    _android?: EASpinnerProps;
-    _web?: EASpinnerProps;
-    /** Props por tamaño de pantalla: se aplican desde ese ancho hacia arriba */
-    _xs?: EASpinnerProps; _sm?: EASpinnerProps; _md?: EASpinnerProps; _lg?: EASpinnerProps; _xl?: EASpinnerProps; _xxl?: EASpinnerProps;
     variant?: (string & {});
 };
 

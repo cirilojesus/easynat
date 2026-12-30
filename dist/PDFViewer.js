@@ -1,82 +1,18 @@
-"use strict";
-var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
-    var desc = Object.getOwnPropertyDescriptor(m, k);
-    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
-      desc = { enumerable: true, get: function() { return m[k]; } };
-    }
-    Object.defineProperty(o, k2, desc);
-}) : (function(o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
-    o[k2] = m[k];
-}));
-var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
-    Object.defineProperty(o, "default", { enumerable: true, value: v });
-}) : function(o, v) {
-    o["default"] = v;
-});
-var __importStar = (this && this.__importStar) || (function () {
-    var ownKeys = function(o) {
-        ownKeys = Object.getOwnPropertyNames || function (o) {
-            var ar = [];
-            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
-            return ar;
-        };
-        return ownKeys(o);
-    };
-    return function (mod) {
-        if (mod && mod.__esModule) return mod;
-        var result = {};
-        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
-        __setModuleDefault(result, mod);
-        return result;
-    };
-})();
-var __rest = (this && this.__rest) || function (s, e) {
-    var t = {};
-    for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
-        t[p] = s[p];
-    if (s != null && typeof Object.getOwnPropertySymbols === "function")
-        for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
-            if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
-                t[p[i]] = s[p[i]];
-        }
-    return t;
-};
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.openPDFViewer = exports.PDFViewer = exports.getPdfJs = exports.registerPdfJs = exports.PDFJS_VERSION = void 0;
-// PDFViewer: visor de PDF sobre react-native-webview (opcional) con pdf.js. Páginas en scroll vertical (solo se
-// dibujan las cercanas a la vista), zoom con dos dedos y doble toque, enlaces (internos y externos), buscar texto,
-// seleccionar y copiar texto, contraseña e indicador de página. pdf.js se carga del CDN; para usarlo sin internet: import 'easynat/pdfjs'
-const react_1 = __importStar(require("react"));
-const react_native_1 = require("react-native");
-const react_native_safe_area_context_1 = require("react-native-safe-area-context");
-const Box_1 = require("./Box");
-const Icon_1 = require("./Icon");
-const Modal_1 = require("./Modal");
-const Spinner_1 = require("./Spinner");
-const Text_1 = require("./Text");
-const translate_1 = require("./utils/translate");
-const useThemeProps_1 = require("./utils/useThemeProps");
-const webview_1 = require("./utils/webview");
-/* ---------------- pdf.js ---------------- */
-/** Versión de pdf.js del CDN (la última que se carga como script normal: funciona en WebViews antiguos) */
-exports.PDFJS_VERSION = '3.11.174';
+import React, { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
+import { Keyboard, Linking, Pressable, StyleSheet, TextInput, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Box } from "./Box";
+import { Icon } from "./Icon";
+import { openModal } from "./Modal";
+import { Spinner } from "./Spinner";
+import { Text } from "./Text";
+import { libT } from "./utils/translate";
+import { useThemeProps } from "./utils/useThemeProps";
+import { jsValue, loadWebView, MissingWebView, toDataUri, useWebBridge, viewerFlex } from "./utils/webview";
+export const PDFJS_VERSION = '3.11.174';
 let bundled = null;
-/** Registra pdf.js dentro de la app (lo hace `import 'easynat/pdfjs'`): así no hace falta internet */
-const registerPdfJs = (lib) => { bundled = lib; };
-exports.registerPdfJs = registerPdfJs;
-/**
- * El pdf.js registrado (null si no se importó 'easynat/pdfjs'), para usarlo en tu propio WebView sin descargar nada.
- * Es un script clásico: mételo en un `<script>` (deja `window.pdfjsLib`) y pon el worker en `GlobalWorkerOptions.workerSrc`
- * @example
- * const pdf = getPdfJs();
- * // en el WebView:
- * // script.textContent = main; document.head.appendChild(script);
- * // pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([worker], { type: 'text/javascript' }));
- */
-const getPdfJs = () => bundled;
-exports.getPdfJs = getPdfJs;
+export const registerPdfJs = (lib) => { bundled = lib; };
+export const getPdfJs = () => bundled;
 const cdnBase = (version) => `https://cdn.jsdelivr.net/npm/pdfjs-dist@${version}`;
 const viewerDocument = (cfg, lib) => `<!DOCTYPE html>
 <html><head><meta charset="utf-8">
@@ -99,376 +35,47 @@ html,body{margin:0;height:100%;background:${cfg.bg};overflow:hidden;-webkit-tap-
 .hl.cur{background:rgba(255,120,0,.6)}
 </style></head>
 <body><div id="scroll"><div id="pages"></div></div>
-<script>window.__CFG=${(0, webview_1.jsValue)(cfg)};${lib ? `window.__PDFJS_MAIN=${(0, webview_1.jsValue)(lib.main)};window.__PDFJS_WORKER=${(0, webview_1.jsValue)(lib.worker)};` : ''}</script>
+<script>window.__CFG=${jsValue(cfg)};${lib ? `window.__PDFJS_MAIN=${jsValue(lib.main)};window.__PDFJS_WORKER=${jsValue(lib.worker)};` : ''}</script>
 <script>${VIEWER_SCRIPT}</script></body></html>`;
-// Nuestro código va en ES5; pdf.js (build legacy) trae lo suyo
-const VIEWER_SCRIPT = String.raw `(function () {
-  var cfg = window.__CFG, RN = window.ReactNativeWebView;
-  function post(o) { if (RN) RN.postMessage(JSON.stringify(o)); }
-  var scroller = document.getElementById('scroll'), pagesEl = document.getElementById('pages');
-  var dpr = window.devicePixelRatio || 1, lib = null, doc = null, pages = [], zoom = 1, baseScale = 1, chunks = [], current = 0;
-  var pendingPassword = null, frame = false, gen = 0, MAX_PX = 16e6;
-
-  /* ----- Cargar pdf.js (de dentro de la app o del CDN) y su worker (desde un blob: así funciona sin servidor) ----- */
-  function fail(code, e) { post({ type: 'error', code: code, message: String(e && e.message || e || code) }); }
-  function blobUrl(code) { return URL.createObjectURL(new Blob([code], { type: 'text/javascript' })); }
-  function loadLib() {
-    var s = document.createElement('script');
-    s.src = cfg.inline ? blobUrl(window.__PDFJS_MAIN) : cfg.lib + 'pdf.min.js';
-    s.onload = function () {
-      lib = window.pdfjsLib;
-      if (!lib) return fail('lib', 'pdf.js no se pudo cargar');
-      if (cfg.inline) { lib.GlobalWorkerOptions.workerSrc = blobUrl(window.__PDFJS_WORKER); window.__PDFJS_MAIN = window.__PDFJS_WORKER = null; post({ type: 'ready' }); return; }
-      fetch(cfg.lib + 'pdf.worker.min.js').then(function (r) { return r.text(); })
-        .then(function (code) { lib.GlobalWorkerOptions.workerSrc = blobUrl(code); post({ type: 'ready' }); })
-        .catch(function (e) { fail('lib', e); });
-    };
-    s.onerror = function () { fail('lib', 'No se pudo descargar pdf.js (sin internet). Para usarlo sin conexión: import "easynat/pdfjs"'); };
-    document.head.appendChild(s);
-  }
-
-  /* ----- Abrir ----- */
-  function b64ToBytes(b) { var bin = atob(b), n = bin.length, u = new Uint8Array(n); for (var i = 0; i < n; i++) u[i] = bin.charCodeAt(i); return u; }
-  function closeDoc() {
-    gen++; pages.forEach(function (p) { if (p.task) p.task.cancel(); release(p); });
-    pages = []; pagesEl.innerHTML = ''; textCache = {}; matches = []; cur = -1;
-    if (doc) { doc.destroy(); doc = null; }
-  }
-  window.__chunk = function (s) { chunks.push(s); };
-  window.__open = function (o) {
-    var data = b64ToBytes(chunks.join('')); chunks = [];
-    closeDoc();
-    var my = gen, task = lib.getDocument({ data: data, password: o && o.password || undefined, isEvalSupported: false, enableXfa: false,
-      cMapUrl: cfg.cmaps, cMapPacked: true, standardFontDataUrl: cfg.fonts });
-    task.onPassword = function (update, reason) { pendingPassword = update; post({ type: 'password', incorrect: reason === 2 }); };
-    task.onProgress = function (p) { if (p.total) post({ type: 'progress', value: p.loaded / p.total }); };
-    task.promise.then(function (d) {
-      if (my !== gen) return d.destroy();
-      doc = d;
-      // Los tamaños de todas las páginas (para saber cuánto ocupa cada una antes de dibujarla)
-      var all = []; for (var i = 1; i <= d.numPages; i++) all.push(d.getPage(i));
-      return Promise.all(all).then(function (list) {
-        if (my !== gen) return;
-        pages = list.map(function (pg, i) {
-          var vp = pg.getViewport({ scale: 1 }), el = document.createElement('div');
-          el.className = 'page'; pagesEl.appendChild(el);
-          return { num: i + 1, page: pg, w: vp.width, h: vp.height, el: el, canvas: null, scale: 0, task: null, links: false };
-        });
-        layout();
-        goTo(cfg.initialPage || 1);
-        update();
-        d.getMetadata().then(function (m) { post({ type: 'loaded', numPages: d.numPages, title: m && m.info && m.info.Title || undefined }); })
-          .catch(function () { post({ type: 'loaded', numPages: d.numPages }); });
-      });
-    }).catch(function (e) {
-      if (my !== gen) return;
-      var n = e && e.name;
-      fail(n === 'PasswordException' ? 'password' : n === 'InvalidPDFException' || n === 'MissingPDFException' ? 'invalid' : 'unknown', e);
-    });
-  };
-  window.__password = function (p) { var u = pendingPassword; pendingPassword = null; if (u) u(p); };
-
-  /* ----- Tamaños y dibujo (solo las páginas cerca de la vista; las lejanas se sueltan para no gastar memoria) ----- */
-  function layout() {
-    if (!pages.length) return;
-    var cw = scroller.clientWidth, ch = scroller.clientHeight, sp = cfg.spacing, maxW = 0;
-    pages.forEach(function (p) { maxW = Math.max(maxW, p.w); });
-    baseScale = cfg.fit === 'page' ? Math.min((cw - sp * 2) / maxW, (ch - sp * 2) / pages[0].h) : (cw - sp * 2) / maxW;
-    var s = baseScale * zoom;
-    pagesEl.style.padding = sp + 'px 0';
-    pagesEl.style.width = Math.max(cw, maxW * s + sp * 2) + 'px';
-    pages.forEach(function (p, i) {
-      p.el.style.width = Math.floor(p.w * s) + 'px'; p.el.style.height = Math.floor(p.h * s) + 'px';
-      p.el.style.marginBottom = i < pages.length - 1 ? sp + 'px' : '0';
-    });
-  }
-  function release(p) {
-    if (p.canvas) { p.canvas.width = 0; p.canvas.height = 0; if (p.canvas.parentNode) p.canvas.parentNode.removeChild(p.canvas); p.canvas = null; }
-    p.scale = 0; dropText(p);
-  }
-  /* ----- Capa de texto: el texto de la página, invisible y encima del dibujo, para seleccionarlo y copiarlo ----- */
-  function dropText(p) {
-    if (p.textTask) { try { p.textTask.cancel(); } catch (e) { } p.textTask = null; }
-    if (p.textLayer && p.textLayer.parentNode) p.textLayer.parentNode.removeChild(p.textLayer);
-    p.textLayer = null; p.textScale = 0;
-  }
-  function addText(p) {
-    var s = baseScale * zoom;
-    if (!cfg.text || !lib.renderTextLayer || (p.textLayer && Math.abs(p.textScale - s) / s < 0.01)) return;
-    dropText(p);
-    var layer = document.createElement('div'), my = p.textScale = s;
-    layer.className = 'textLayer';
-    // pdf.js pone las letras con --scale-factor (el mismo que la escala de la página en pantalla)
-    layer.style.setProperty('--scale-factor', String(s));
-    p.textLayer = layer; p.el.appendChild(layer);
-    pageText(p).then(function (t) {
-      if (p.textLayer !== layer || p.textScale !== my) return;
-      p.textTask = lib.renderTextLayer({ textContentSource: t.tc, container: layer, viewport: p.page.getViewport({ scale: s }), textDivs: [], isOffscreenCanvasSupported: false });
-      return p.textTask.promise.then(function () {
-        // Lo que va al final de la capa: al arrastrar la selección más allá del texto no se salta a otra página
-        var end = document.createElement('div'); end.className = 'endOfContent'; layer.appendChild(end);
-      });
-    }).catch(function () { });
-  }
-  function renderPage(p) {
-    // A la resolución de la pantalla (con zoom), con un tope de píxeles: más allá se estira (si no, iOS se queda sin memoria)
-    var s = Math.min(baseScale * zoom * dpr, Math.sqrt(MAX_PX / (p.w * p.h)));
-    if (p.scale && Math.abs(p.scale - s) / s < 0.05) return addText(p);
-    if (p.task) { if (Math.abs(p.taskScale - s) / s < 0.05) return; p.task.cancel(); }
-    var vp = p.page.getViewport({ scale: s }), c = document.createElement('canvas');
-    c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
-    var task = p.page.render({ canvasContext: c.getContext('2d'), viewport: vp });
-    p.task = task; p.taskScale = s;
-    task.promise.then(function () {
-      p.task = null;
-      // Se cambia cuando la nueva ya está (sin parpadeo en blanco al hacer zoom)
-      if (p.canvas && p.canvas.parentNode) { p.canvas.width = 0; p.canvas.parentNode.removeChild(p.canvas); }
-      p.el.insertBefore(c, p.el.firstChild); p.canvas = c; p.scale = s;
-    }).catch(function () { if (p.task === task) p.task = null; });
-    if (!p.links) addLinks(p);
-    addText(p);
-  }
-  function update() {
-    frame = false;
-    if (!pages.length) return;
-    var top = scroller.scrollTop, h = scroller.clientHeight, mid = top + h / 2, best = 0, bestD = Infinity;
-    pages.forEach(function (p, i) {
-      var y = p.el.offsetTop, ph = p.el.offsetHeight;
-      if (y + ph >= top - h && y <= top + h * 2) renderPage(p);
-      else if (y + ph < top - h * 3 || y > top + h * 4) { if (p.task) { p.task.cancel(); p.task = null; } release(p); }
-      var d = mid < y ? y - mid : mid > y + ph ? mid - y - ph : 0;
-      if (d < bestD) { bestD = d; best = i; }
-    });
-    if (best + 1 !== current) { current = best + 1; post({ type: 'page', page: current, numPages: pages.length }); }
-  }
-  function schedule() { if (!frame) { frame = true; requestAnimationFrame(update); } }
-  scroller.addEventListener('scroll', schedule, { passive: true });
-  window.addEventListener('resize', function () { var p = current; layout(); goTo(p || 1); schedule(); });
-  function goTo(n, y) {
-    var p = pages[Math.max(0, Math.min(pages.length - 1, n - 1))];
-    if (!p) return;
-    scroller.scrollTop = p.el.offsetTop - cfg.spacing / 2 + (y || 0) * p.el.offsetHeight;
-    schedule();
-  }
-  window.__goTo = function (n) { goTo(n); };
-
-  /* ----- Enlaces: los de la web se mandan a la app; los internos van a su página ----- */
-  function pct(p, r) {
-    var vp = p.page.getViewport({ scale: 1 }), q = vp.convertToViewportRectangle(r), x = Math.min(q[0], q[2]), y = Math.min(q[1], q[3]);
-    return { l: x / vp.width * 100, t: y / vp.height * 100, w: Math.abs(q[2] - q[0]) / vp.width * 100, h: Math.abs(q[3] - q[1]) / vp.height * 100 };
-  }
-  function place(el, r) { el.style.left = r.l + '%'; el.style.top = r.t + '%'; el.style.width = r.w + '%'; el.style.height = r.h + '%'; }
-  function goDest(dest) {
-    (typeof dest === 'string' ? doc.getDestination(dest) : Promise.resolve(dest)).then(function (exp) {
-      if (!exp || !exp.length) return;
-      var ref = exp[0];
-      return (typeof ref === 'object' ? doc.getPageIndex(ref) : Promise.resolve(ref)).then(function (i) {
-        var p = pages[i], y = 0;
-        // /XYZ izquierda arriba zoom: ir a esa altura de la página
-        if (p && exp[1] && exp[1].name === 'XYZ' && exp[3] != null) y = Math.max(0, Math.min(1, 1 - exp[3] / p.h));
-        goTo(i + 1, y);
-      });
-    }).catch(function () { });
-  }
-  function addLinks(p) {
-    p.links = true;
-    p.page.getAnnotations({ intent: 'display' }).then(function (list) {
-      list.forEach(function (a) {
-        if (a.subtype !== 'Link' || !(a.url || a.unsafeUrl || a.dest)) return;
-        var el = document.createElement('a'); el.className = 'link'; place(el, pct(p, a.rect));
-        el.addEventListener('click', function (e) {
-          e.preventDefault();
-          if (a.url || a.unsafeUrl) post({ type: 'link', url: a.url || a.unsafeUrl }); else goDest(a.dest);
-        });
-        p.el.appendChild(el);
-      });
-    }).catch(function () { });
-  }
-
-  /* ----- Zoom: dos dedos (se estira con CSS mientras se pellizca y se vuelve a dibujar al soltar) y doble toque ----- */
-  function setZoom(z, fx, fy, sx, sy) {
-    z = Math.max(1, Math.min(cfg.maxZoom, z));
-    if (fx == null) { sx = scroller.clientWidth / 2; sy = scroller.clientHeight / 2; fx = scroller.scrollLeft + sx; fy = scroller.scrollTop + sy; }
-    var k = z / zoom; zoom = z; layout();
-    // El punto que había bajo los dedos se queda bajo los dedos
-    scroller.scrollLeft = fx * k - sx; scroller.scrollTop = fy * k - sy;
-    schedule(); post({ type: 'zoom', zoom: zoom });
-  }
-  window.__setZoom = function (z) { setZoom(z); };
-  var pinch = null, tap = null, lastTap = null;
-  function dist(a, b) { return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); }
-  scroller.addEventListener('touchstart', function (e) {
-    if (e.touches.length === 2) {
-      var a = e.touches[0], b = e.touches[1], sx = (a.clientX + b.clientX) / 2, sy = (a.clientY + b.clientY) / 2;
-      pinch = { d0: dist(a, b), z0: zoom, s: 1, sx: sx, sy: sy, fx: scroller.scrollLeft + sx, fy: scroller.scrollTop + sy };
-      pagesEl.style.transformOrigin = pinch.fx + 'px ' + pinch.fy + 'px';
-      tap = null; e.preventDefault();
-    } else if (e.touches.length === 1) tap = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
-  }, { passive: false });
-  scroller.addEventListener('touchmove', function (e) {
-    if (pinch && e.touches.length === 2) {
-      e.preventDefault();
-      pinch.s = Math.max(1 / pinch.z0, Math.min(cfg.maxZoom / pinch.z0, dist(e.touches[0], e.touches[1]) / pinch.d0));
-      pagesEl.style.transform = 'scale(' + pinch.s + ')';
-    } else if (tap && Math.abs(e.touches[0].clientX - tap.x) + Math.abs(e.touches[0].clientY - tap.y) > 12) tap = null;
-  }, { passive: false });
-  function endPinch() {
-    var p = pinch; pinch = null; pagesEl.style.transform = '';
-    if (p && Math.abs(p.s - 1) > 0.01) setZoom(p.z0 * p.s, p.fx, p.fy, p.sx, p.sy);
-  }
-  scroller.addEventListener('touchend', function (e) {
-    if (pinch) { if (e.touches.length < 2) endPinch(); return; }
-    if (!tap || e.touches.length) return;
-    var t = tap; tap = null;
-    if (Date.now() - t.t > 300) return;
-    if (lastTap && Date.now() - lastTap.t < 320 && Math.abs(lastTap.x - t.x) + Math.abs(lastTap.y - t.y) < 30) {
-      // Doble toque: acercar ahí, o volver a ajustado
-      lastTap = null;
-      setZoom(zoom > 1.01 ? 1 : cfg.doubleTap, scroller.scrollLeft + t.x, scroller.scrollTop + t.y, t.x, t.y);
-    } else lastTap = t;
-  });
-  scroller.addEventListener('touchcancel', function () { if (pinch) endPinch(); tap = null; });
-
-  /* ----- Buscar (sin distinguir mayúsculas ni acentos) ----- */
-  var textCache = {}, matches = [], cur = -1;
-  // Una letra sin acento y en minúscula (mismo largo que el original: las posiciones siguen valiendo)
-  function fold(s) { var o = ''; for (var i = 0; i < s.length; i++) { var c = s.charAt(i); o += (c.normalize ? c.normalize('NFD').charAt(0) : c).toLowerCase(); } return o; }
-  function pageText(p) {
-    if (textCache[p.num]) return Promise.resolve(textCache[p.num]);
-    return p.page.getTextContent().then(function (tc) {
-      var items = [], str = '';
-      tc.items.forEach(function (it) {
-        if (it.str == null) return;
-        items.push({ start: str.length, it: it });
-        str += it.str + (it.hasEOL ? ' ' : '');
-      });
-      return (textCache[p.num] = { str: fold(str), items: items, styles: tc.styles, tc: tc });
-    });
-  }
-  // Rectángulos (en % de la página) de un trozo del texto. Dentro de un trozo de línea, cada parte ocupa lo que
-  // mediría en una fuente parecida (serif o no) en proporción al ancho real del trozo
-  var ruler = document.createElement('canvas').getContext('2d');
-  function measure(s, serif) { if (!ruler) return s.length; ruler.font = '100px ' + (serif ? 'serif' : 'sans-serif'); return ruler.measureText(s).width; }
-  function rectsOf(p, t, start, end) {
-    var vp = p.page.getViewport({ scale: 1 }), out = [], styles = t.styles || {};
-    t.items.forEach(function (x) {
-      var it = x.it, len = it.str.length, a = Math.max(start, x.start), b = Math.min(end, x.start + len);
-      if (b <= a || !len) return;
-      var m = lib.Util.transform(vp.transform, it.transform), fh = Math.hypot(m[2], m[3]), W = it.width * vp.scale;
-      var st = styles[it.fontName], serif = st && /serif/i.test(st.fontFamily) && !/sans/i.test(st.fontFamily), full = measure(it.str, serif) || 1;
-      var x0 = measure(it.str.slice(0, a - x.start), serif) / full * W, x1 = measure(it.str.slice(0, b - x.start), serif) / full * W;
-      out.push({ l: (m[4] + x0) / vp.width * 100, t: (m[5] - fh) / vp.height * 100, w: (x1 - x0) / vp.width * 100, h: fh * 1.2 / vp.height * 100 });
-    });
-    return out;
-  }
-  function clearHighlights() { var hs = pagesEl.querySelectorAll('.hl'); for (var i = 0; i < hs.length; i++) hs[i].parentNode.removeChild(hs[i]); }
-  function showMatch() {
-    var old = pagesEl.querySelectorAll('.hl.cur'); for (var i = 0; i < old.length; i++) old[i].className = 'hl';
-    var m = matches[cur];
-    if (!m) return;
-    m.els.forEach(function (el) { el.className = 'hl cur'; });
-    var p = pages[m.page - 1], r = m.rects[0];
-    scroller.scrollTop = p.el.offsetTop + r.t / 100 * p.el.offsetHeight - scroller.clientHeight / 3;
-    scroller.scrollLeft = Math.max(0, p.el.offsetLeft + r.l / 100 * p.el.offsetWidth - scroller.clientWidth / 3);
-    post({ type: 'search', count: matches.length, index: cur });
-  }
-  window.__search = function (q, id) {
-    clearHighlights(); matches = []; cur = -1;
-    var needle = fold(String(q || '').trim()), my = gen;
-    if (!needle || !doc) return post({ type: 'search', id: id, count: 0, index: -1 });
-    var chain = Promise.resolve();
-    pages.forEach(function (p) {
-      chain = chain.then(function () {
-        return pageText(p).then(function (t) {
-          for (var at = t.str.indexOf(needle); at >= 0; at = t.str.indexOf(needle, at + needle.length)) {
-            var rects = rectsOf(p, t, at, at + needle.length);
-            if (!rects.length) continue;
-            var els = rects.map(function (r) { var el = document.createElement('div'); el.className = 'hl'; place(el, r); p.el.appendChild(el); return el; });
-            matches.push({ page: p.num, rects: rects, els: els });
-          }
-        });
-      });
-    });
-    chain.then(function () {
-      if (my !== gen) return;
-      cur = matches.length ? 0 : -1;
-      if (cur >= 0) showMatch();
-      post({ type: 'search', id: id, count: matches.length, index: cur });
-    });
-  };
-  window.__searchStep = function (d) { if (!matches.length) return; cur = (cur + d + matches.length) % matches.length; showMatch(); };
-  window.__clearSearch = function () { clearHighlights(); matches = []; cur = -1; };
-  // Lo seleccionado (para onTextSelect); copiar lo hace el menú del sistema
-  var selTimer = null, lastSel = '';
-  document.addEventListener('selectionchange', function () {
-    clearTimeout(selTimer);
-    selTimer = setTimeout(function () {
-      var t = String(window.getSelection ? window.getSelection() : '');
-      if (t !== lastSel) { lastSel = t; post({ type: 'selection', text: t }); }
-    }, 250);
-  });
-  window.__clearSelection = function () { if (window.getSelection) window.getSelection().removeAllRanges(); };
-  // Para depurar y para las pruebas
-  window.__pure = { fold: fold };
-  window.__state = function () { return { zoom: zoom, page: current, numPages: pages.length, rendered: pages.filter(function (p) { return p.canvas; }).map(function (p) { return p.num; }), text: pages.filter(function (p) { return p.textLayer; }).map(function (p) { return p.num; }), matches: matches.length, cur: cur }; };
-
-  loadLib();
-})();`;
-/* ---------------- Componente ---------------- */
+const VIEWER_SCRIPT = "(function(){var u=window.__CFG,V=window.ReactNativeWebView;function f(e){V&&V.postMessage(JSON.stringify(e))}var o=document.getElementById(\"scroll\"),y=document.getElementById(\"pages\"),le=window.devicePixelRatio||1,M=null,k=null,c=[],p=1,T=1,O=[],b=0,A=null,F=!1,_=0,se=16e6;function P(e,t){f({type:\"error\",code:e,message:String(t&&t.message||t||e)})}function R(e){return URL.createObjectURL(new Blob([e],{type:\"text/javascript\"}))}function ce(){var e=document.createElement(\"script\");e.src=u.inline?R(window.__PDFJS_MAIN):u.lib+\"pdf.min.js\",e.onload=function(){if(M=window.pdfjsLib,!M)return P(\"lib\",\"pdf.js no se pudo cargar\");if(u.inline){M.GlobalWorkerOptions.workerSrc=R(window.__PDFJS_WORKER),window.__PDFJS_MAIN=window.__PDFJS_WORKER=null,f({type:\"ready\"});return}fetch(u.lib+\"pdf.worker.min.js\").then(function(t){return t.text()}).then(function(t){M.GlobalWorkerOptions.workerSrc=R(t),f({type:\"ready\"})}).catch(function(t){P(\"lib\",t)})},e.onerror=function(){P(\"lib\",'No se pudo descargar pdf.js (sin internet). Para usarlo sin conexi\\xF3n: import \"easynat/pdfjs\"')},document.head.appendChild(e)}function ue(e){for(var t=atob(e),n=t.length,r=new Uint8Array(n),a=0;a<n;a++)r[a]=t.charCodeAt(a);return r}function fe(){_++,c.forEach(function(e){e.task&&e.task.cancel(),Y(e)}),c=[],y.innerHTML=\"\",N={},m=[],g=-1,k&&(k.destroy(),k=null)}window.__chunk=function(e){O.push(e)},window.__open=function(e){var t=ue(O.join(\"\"));O=[],fe();var n=_,r=M.getDocument({data:t,password:e&&e.password||void 0,isEvalSupported:!1,enableXfa:!1,cMapUrl:u.cmaps,cMapPacked:!0,standardFontDataUrl:u.fonts});r.onPassword=function(a,i){A=a,f({type:\"password\",incorrect:i===2})},r.onProgress=function(a){a.total&&f({type:\"progress\",value:a.loaded/a.total})},r.promise.then(function(a){if(n!==_)return a.destroy();k=a;for(var i=[],d=1;d<=a.numPages;d++)i.push(a.getPage(d));return Promise.all(i).then(function(s){n===_&&(c=s.map(function(l,x){var E=l.getViewport({scale:1}),v=document.createElement(\"div\");return v.className=\"page\",y.appendChild(v),{num:x+1,page:l,w:E.width,h:E.height,el:v,canvas:null,scale:0,task:null,links:!1}}),W(),C(u.initialPage||1),J(),a.getMetadata().then(function(l){f({type:\"loaded\",numPages:a.numPages,title:l&&l.info&&l.info.Title||void 0})}).catch(function(){f({type:\"loaded\",numPages:a.numPages})}))})}).catch(function(a){if(n===_){var i=a&&a.name;P(i===\"PasswordException\"?\"password\":i===\"InvalidPDFException\"||i===\"MissingPDFException\"?\"invalid\":\"unknown\",a)}})},window.__password=function(e){var t=A;A=null,t&&t(e)};function W(){if(c.length){var e=o.clientWidth,t=o.clientHeight,n=u.spacing,r=0;c.forEach(function(i){r=Math.max(r,i.w)}),T=u.fit===\"page\"?Math.min((e-n*2)/r,(t-n*2)/c[0].h):(e-n*2)/r;var a=T*p;y.style.padding=n+\"px 0\",y.style.width=Math.max(e,r*a+n*2)+\"px\",c.forEach(function(i,d){i.el.style.width=Math.floor(i.w*a)+\"px\",i.el.style.height=Math.floor(i.h*a)+\"px\",i.el.style.marginBottom=d<c.length-1?n+\"px\":\"0\"})}}function Y(e){e.canvas&&(e.canvas.width=0,e.canvas.height=0,e.canvas.parentNode&&e.canvas.parentNode.removeChild(e.canvas),e.canvas=null),e.scale=0,B(e)}function B(e){if(e.textTask){try{e.textTask.cancel()}catch(t){}e.textTask=null}e.textLayer&&e.textLayer.parentNode&&e.textLayer.parentNode.removeChild(e.textLayer),e.textLayer=null,e.textScale=0}function q(e){var t=T*p;if(!(!u.text||!M.renderTextLayer||e.textLayer&&Math.abs(e.textScale-t)/t<.01)){B(e);var n=document.createElement(\"div\"),r=e.textScale=t;n.className=\"textLayer\",n.style.setProperty(\"--scale-factor\",String(t)),e.textLayer=n,e.el.appendChild(n),Q(e).then(function(a){if(!(e.textLayer!==n||e.textScale!==r))return e.textTask=M.renderTextLayer({textContentSource:a.tc,container:n,viewport:e.page.getViewport({scale:t}),textDivs:[],isOffscreenCanvasSupported:!1}),e.textTask.promise.then(function(){var i=document.createElement(\"div\");i.className=\"endOfContent\",n.appendChild(i)})}).catch(function(){})}}function he(e){var t=Math.min(T*p*le,Math.sqrt(se/(e.w*e.h)));if(e.scale&&Math.abs(e.scale-t)/t<.05)return q(e);if(e.task){if(Math.abs(e.taskScale-t)/t<.05)return;e.task.cancel()}var n=e.page.getViewport({scale:t}),r=document.createElement(\"canvas\");r.width=Math.floor(n.width),r.height=Math.floor(n.height);var a=e.page.render({canvasContext:r.getContext(\"2d\"),viewport:n});e.task=a,e.taskScale=t,a.promise.then(function(){e.task=null,e.canvas&&e.canvas.parentNode&&(e.canvas.width=0,e.canvas.parentNode.removeChild(e.canvas)),e.el.insertBefore(r,e.el.firstChild),e.canvas=r,e.scale=t}).catch(function(){e.task===a&&(e.task=null)}),e.links||ge(e),q(e)}function J(){if(F=!1,!!c.length){var e=o.scrollTop,t=o.clientHeight,n=e+t/2,r=0,a=1/0;c.forEach(function(i,d){var s=i.el.offsetTop,l=i.el.offsetHeight;s+l>=e-t&&s<=e+t*2?he(i):(s+l<e-t*3||s>e+t*4)&&(i.task&&(i.task.cancel(),i.task=null),Y(i));var x=n<s?s-n:n>s+l?n-s-l:0;x<a&&(a=x,r=d)}),r+1!==b&&(b=r+1,f({type:\"page\",page:b,numPages:c.length}))}}function S(){F||(F=!0,requestAnimationFrame(J))}o.addEventListener(\"scroll\",S,{passive:!0}),window.addEventListener(\"resize\",function(){var e=b;W(),C(e||1),S()});function C(e,t){var n=c[Math.max(0,Math.min(c.length-1,e-1))];n&&(o.scrollTop=n.el.offsetTop-u.spacing/2+(t||0)*n.el.offsetHeight,S())}window.__goTo=function(e){C(e)};function de(e,t){var n=e.page.getViewport({scale:1}),r=n.convertToViewportRectangle(t),a=Math.min(r[0],r[2]),i=Math.min(r[1],r[3]);return{l:a/n.width*100,t:i/n.height*100,w:Math.abs(r[2]-r[0])/n.width*100,h:Math.abs(r[3]-r[1])/n.height*100}}function Z(e,t){e.style.left=t.l+\"%\",e.style.top=t.t+\"%\",e.style.width=t.w+\"%\",e.style.height=t.h+\"%\"}function me(e){(typeof e==\"string\"?k.getDestination(e):Promise.resolve(e)).then(function(t){if(!(!t||!t.length)){var n=t[0];return(typeof n==\"object\"?k.getPageIndex(n):Promise.resolve(n)).then(function(r){var a=c[r],i=0;a&&t[1]&&t[1].name===\"XYZ\"&&t[3]!=null&&(i=Math.max(0,Math.min(1,1-t[3]/a.h))),C(r+1,i)})}}).catch(function(){})}function ge(e){e.links=!0,e.page.getAnnotations({intent:\"display\"}).then(function(t){t.forEach(function(n){if(!(n.subtype!==\"Link\"||!(n.url||n.unsafeUrl||n.dest))){var r=document.createElement(\"a\");r.className=\"link\",Z(r,de(e,n.rect)),r.addEventListener(\"click\",function(a){a.preventDefault(),n.url||n.unsafeUrl?f({type:\"link\",url:n.url||n.unsafeUrl}):me(n.dest)}),e.el.appendChild(r)}})}).catch(function(){})}function j(e,t,n,r,a){e=Math.max(1,Math.min(u.maxZoom,e)),t==null&&(r=o.clientWidth/2,a=o.clientHeight/2,t=o.scrollLeft+r,n=o.scrollTop+a);var i=e/p;p=e,W(),o.scrollLeft=t*i-r,o.scrollTop=n*i-a,S(),f({type:\"zoom\",zoom:p})}window.__setZoom=function(e){j(e)};var h=null,w=null,L=null;function G(e,t){return Math.hypot(e.clientX-t.clientX,e.clientY-t.clientY)}o.addEventListener(\"touchstart\",function(e){if(e.touches.length===2){var t=e.touches[0],n=e.touches[1],r=(t.clientX+n.clientX)/2,a=(t.clientY+n.clientY)/2;h={d0:G(t,n),z0:p,s:1,sx:r,sy:a,fx:o.scrollLeft+r,fy:o.scrollTop+a},y.style.transformOrigin=h.fx+\"px \"+h.fy+\"px\",w=null,e.preventDefault()}else e.touches.length===1&&(w={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()})},{passive:!1}),o.addEventListener(\"touchmove\",function(e){h&&e.touches.length===2?(e.preventDefault(),h.s=Math.max(1/h.z0,Math.min(u.maxZoom/h.z0,G(e.touches[0],e.touches[1])/h.d0)),y.style.transform=\"scale(\"+h.s+\")\"):w&&Math.abs(e.touches[0].clientX-w.x)+Math.abs(e.touches[0].clientY-w.y)>12&&(w=null)},{passive:!1});function K(){var e=h;h=null,y.style.transform=\"\",e&&Math.abs(e.s-1)>.01&&j(e.z0*e.s,e.fx,e.fy,e.sx,e.sy)}o.addEventListener(\"touchend\",function(e){if(h){e.touches.length<2&&K();return}if(!(!w||e.touches.length)){var t=w;w=null,!(Date.now()-t.t>300)&&(L&&Date.now()-L.t<320&&Math.abs(L.x-t.x)+Math.abs(L.y-t.y)<30?(L=null,j(p>1.01?1:u.doubleTap,o.scrollLeft+t.x,o.scrollTop+t.y,t.x,t.y)):L=t)}}),o.addEventListener(\"touchcancel\",function(){h&&K(),w=null});var N={},m=[],g=-1;function U(e){for(var t=\"\",n=0;n<e.length;n++){var r=e.charAt(n);t+=(r.normalize?r.normalize(\"NFD\").charAt(0):r).toLowerCase()}return t}function Q(e){return N[e.num]?Promise.resolve(N[e.num]):e.page.getTextContent().then(function(t){var n=[],r=\"\";return t.items.forEach(function(a){a.str!=null&&(n.push({start:r.length,it:a}),r+=a.str+(a.hasEOL?\" \":\"\"))}),N[e.num]={str:U(r),items:n,styles:t.styles,tc:t}})}var X=document.createElement(\"canvas\").getContext(\"2d\");function H(e,t){return X?(X.font=\"100px \"+(t?\"serif\":\"sans-serif\"),X.measureText(e).width):e.length}function ve(e,t,n,r){var a=e.page.getViewport({scale:1}),i=[],d=t.styles||{};return t.items.forEach(function(s){var l=s.it,x=l.str.length,E=Math.max(n,s.start),v=Math.min(r,s.start+x);if(!(v<=E||!x)){var D=M.Util.transform(a.transform,l.transform),ae=Math.hypot(D[2],D[3]),re=l.width*a.scale,z=d[l.fontName],I=z&&/serif/i.test(z.fontFamily)&&!/sans/i.test(z.fontFamily),ie=H(l.str,I)||1,oe=H(l.str.slice(0,E-s.start),I)/ie*re,we=H(l.str.slice(0,v-s.start),I)/ie*re;i.push({l:(D[4]+oe)/a.width*100,t:(D[5]-ae)/a.height*100,w:(we-oe)/a.width*100,h:ae*1.2/a.height*100})}}),i}function $(){for(var e=y.querySelectorAll(\".hl\"),t=0;t<e.length;t++)e[t].parentNode.removeChild(e[t])}function ee(){for(var e=y.querySelectorAll(\".hl.cur\"),t=0;t<e.length;t++)e[t].className=\"hl\";var n=m[g];if(n){n.els.forEach(function(i){i.className=\"hl cur\"});var r=c[n.page-1],a=n.rects[0];o.scrollTop=r.el.offsetTop+a.t/100*r.el.offsetHeight-o.clientHeight/3,o.scrollLeft=Math.max(0,r.el.offsetLeft+a.l/100*r.el.offsetWidth-o.clientWidth/3),f({type:\"search\",count:m.length,index:g})}}window.__search=function(e,t){$(),m=[],g=-1;var n=U(String(e||\"\").trim()),r=_;if(!n||!k)return f({type:\"search\",id:t,count:0,index:-1});var a=Promise.resolve();c.forEach(function(i){a=a.then(function(){return Q(i).then(function(d){for(var s=d.str.indexOf(n);s>=0;s=d.str.indexOf(n,s+n.length)){var l=ve(i,d,s,s+n.length);if(l.length){var x=l.map(function(E){var v=document.createElement(\"div\");return v.className=\"hl\",Z(v,E),i.el.appendChild(v),v});m.push({page:i.num,rects:l,els:x})}}})})}),a.then(function(){r===_&&(g=m.length?0:-1,g>=0&&ee(),f({type:\"search\",id:t,count:m.length,index:g}))})},window.__searchStep=function(e){m.length&&(g=(g+e+m.length)%m.length,ee())},window.__clearSearch=function(){$(),m=[],g=-1};var te=null,ne=\"\";document.addEventListener(\"selectionchange\",function(){clearTimeout(te),te=setTimeout(function(){var e=String(window.getSelection?window.getSelection():\"\");e!==ne&&(ne=e,f({type:\"selection\",text:e}))},250)}),window.__clearSelection=function(){window.getSelection&&window.getSelection().removeAllRanges()},window.__pure={fold:U},window.__state=function(){return{zoom:p,page:b,numPages:c.length,rendered:c.filter(function(e){return e.canvas}).map(function(e){return e.num}),text:c.filter(function(e){return e.textLayer}).map(function(e){return e.num}),matches:m.length,cur:g}},ce()})();";
 const CHUNK = 512 * 1024;
-const RoundButton = ({ icon, onPress, label, active }) => (<react_native_1.Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={8} style={({ pressed }) => ({ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: active ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.55)', opacity: pressed ? 0.6 : 1 })}>
-        <Icon_1.Icon name={icon} size={22} color={'white'}/>
-    </react_native_1.Pressable>);
-const sourceKey = (s) => { var _a; return (typeof s === 'string' ? s : 'uri' in s ? `${s.uri}|${JSON.stringify((_a = s.headers) !== null && _a !== void 0 ? _a : {})}` : `b64:${s.base64.length}:${s.base64.slice(0, 64)}`); };
-/** El PDF en base64 (las uri se leen desde React Native: sin CORS, con cabeceras, y file:// / content:// también) */
+const RoundButton = ({ icon, onPress, label, active }) => (<Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={8} style={({ pressed }) => ({ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: active ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.55)', opacity: pressed ? 0.6 : 1 })}>
+        <Icon name={icon} size={22} color={'white'}/>
+    </Pressable>);
+const sourceKey = (s) => (typeof s === 'string' ? s : 'uri' in s ? `${s.uri}|${JSON.stringify(s.headers ?? {})}` : `b64:${s.base64.length}:${s.base64.slice(0, 64)}`);
 const readSource = async (s) => {
     if (typeof s === 'object' && 'base64' in s)
         return s.base64.replace(/^data:[^,]*,/, '');
-    const uri = typeof s === 'string' ? s : s.uri, data = await (0, webview_1.toDataUri)(uri, typeof s === 'string' ? undefined : s.headers);
+    const uri = typeof s === 'string' ? s : s.uri, data = await toDataUri(uri, typeof s === 'string' ? undefined : s.headers);
     return data.slice(data.indexOf(',') + 1);
 };
-/**
- * Visor de PDF. Necesita react-native-webview (dependencia opcional). pdf.js sale del CDN; para usarlo sin
- * internet, importa una vez 'easynat/pdfjs'
- * @example <PDFViewer source={{ uri: 'https://…/factura.pdf' }} onPageChange={p => …} />
- * @example openPDFViewer(archivo.uri, { initialPage: 3 })
- */
-exports.PDFViewer = (0, react_1.forwardRef)((rawProps, ref) => {
-    // Defaults → theme.components.PDFViewer → variante → props → plataforma
-    const [p] = (0, useThemeProps_1.useThemeProps)('PDFViewer', rawProps);
-    const { source, password, initialPage = 1, fit = 'width', spacing = 8, maxZoom = 5, doubleTapZoom = 2.5, showPageIndicator = true, showSearch = true, backgroundColor = '#525659', pdfjsUrl, textSelection = true, onTextSelect, onLoad, onPageChange, onError, onLinkPress, onClose, variant: _v } = p, boxProps = __rest(p, ["source", "password", "initialPage", "fit", "spacing", "maxZoom", "doubleTapZoom", "showPageIndicator", "showSearch", "backgroundColor", "pdfjsUrl", "textSelection", "onTextSelect", "onLoad", "onPageChange", "onError", "onLinkPress", "onClose", "variant"]);
-    const WebView = (0, webview_1.loadWebView)();
-    const insets = (0, react_native_safe_area_context_1.useSafeAreaInsets)();
-    const web = (0, react_1.useRef)(null);
-    const ready = (0, react_1.useRef)(false);
-    const queue = (0, react_1.useRef)([]);
-    const run = (js) => { var _a; const code = `${js};true;`; if (ready.current)
-        (_a = web.current) === null || _a === void 0 ? void 0 : _a.injectJavaScript(code);
-    else
-        queue.current.push(code); };
-    const [status, setStatus] = (0, react_1.useState)('loading');
-    const [error, setError] = (0, react_1.useState)(null);
-    const [progress, setProgress] = (0, react_1.useState)(0);
-    const [page, setPage] = (0, react_1.useState)({ page: 0, numPages: 0 });
-    const [wrongPassword, setWrongPassword] = (0, react_1.useState)(false);
-    const [typedPassword, setTypedPassword] = (0, react_1.useState)('');
-    const passwordInput = (0, react_1.useRef)(null);
-    const [searchOpen, setSearchOpen] = (0, react_1.useState)(false);
-    const [query, setQuery] = (0, react_1.useState)('');
-    const [found, setFound] = (0, react_1.useState)(null);
-    const searches = (0, react_1.useRef)(new Map());
-    const searchId = (0, react_1.useRef)(0);
-    const [attempt, setAttempt] = (0, react_1.useState)(0);
-    const latest = (0, react_1.useRef)({ onLoad, onPageChange, onError, onLinkPress, onTextSelect });
+export const PDFViewer = forwardRef((rawProps, ref) => {
+    const [p] = useThemeProps('PDFViewer', rawProps);
+    const { source, password, initialPage = 1, fit = 'width', spacing = 8, maxZoom = 5, doubleTapZoom = 2.5, showPageIndicator = true, showSearch = true, backgroundColor = '#525659', pdfjsUrl, textSelection = true, onTextSelect, onLoad, onPageChange, onError, onLinkPress, onClose, variant: _v, ...boxProps } = p;
+    const WebView = loadWebView();
+    const insets = useSafeAreaInsets();
+    const { web, run, onMessage } = useWebBridge(msg => handle(msg));
+    const [status, setStatus] = useState('loading');
+    const [error, setError] = useState(null);
+    const [progress, setProgress] = useState(0);
+    const [page, setPage] = useState({ page: 0, numPages: 0 });
+    const [wrongPassword, setWrongPassword] = useState(false);
+    const [typedPassword, setTypedPassword] = useState('');
+    const passwordInput = useRef(null);
+    const [searchOpen, setSearchOpen] = useState(false);
+    const [query, setQuery] = useState('');
+    const [found, setFound] = useState(null);
+    const searches = useRef(new Map());
+    const searchId = useRef(0);
+    const [attempt, setAttempt] = useState(0);
+    const latest = useRef({ onLoad, onPageChange, onError, onLinkPress, onTextSelect });
     latest.current = { onLoad, onPageChange, onError, onLinkPress, onTextSelect };
-    const html = (0, react_1.useMemo)(() => {
-        var _a, _b;
-        const lib = bundled, base = (_a = pdfjsUrl === null || pdfjsUrl === void 0 ? void 0 : pdfjsUrl.replace(/\/$/, '')) !== null && _a !== void 0 ? _a : cdnBase((_b = lib === null || lib === void 0 ? void 0 : lib.version) !== null && _b !== void 0 ? _b : exports.PDFJS_VERSION);
+    const html = useMemo(() => {
+        const lib = bundled, base = pdfjsUrl?.replace(/\/$/, '') ?? cdnBase(lib?.version ?? PDFJS_VERSION);
         return { html: viewerDocument({ inline: !!lib, lib: `${base}/legacy/build/`, cmaps: `${base}/cmaps/`, fonts: `${base}/standard_fonts/`, spacing, fit, maxZoom, doubleTap: doubleTapZoom, bg: backgroundColor, initialPage, text: textSelection }, lib) };
     }, []);
-    const fail = (e) => { var _a, _b; setError(e); setStatus('error'); (_b = (_a = latest.current).onError) === null || _b === void 0 ? void 0 : _b.call(_a, e); };
-    // El PDF se lee en React Native y se manda al WebView en trozos (un solo mensaje enorme va lento)
-    (0, react_1.useEffect)(() => {
+    const fail = (e) => { setError(e); setStatus('error'); latest.current.onError?.(e); };
+    useEffect(() => {
         let alive = true;
         setStatus('loading');
         setError(null);
@@ -479,18 +86,18 @@ exports.PDFViewer = (0, react_1.forwardRef)((rawProps, ref) => {
             if (!alive)
                 return;
             for (let i = 0; i < b64.length; i += CHUNK)
-                run(`window.__chunk(${(0, webview_1.jsValue)(b64.slice(i, i + CHUNK))})`);
-            run(`window.__open(${(0, webview_1.jsValue)({ password })})`);
-        }).catch(e => { var _a; if (alive)
-            fail({ code: 'network', message: String((_a = e === null || e === void 0 ? void 0 : e.message) !== null && _a !== void 0 ? _a : e) }); });
+                run(`window.__chunk(${jsValue(b64.slice(i, i + CHUNK))})`);
+            run(`window.__open(${jsValue({ password })})`);
+        }).catch(e => { if (alive)
+            fail({ code: 'network', message: String(e?.message ?? e) }); });
         return () => { alive = false; };
     }, [sourceKey(source), attempt]);
     const search = (q) => new Promise(resolve => {
         const id = ++searchId.current;
         searches.current.set(id, resolve);
-        run(`window.__search(${(0, webview_1.jsValue)(q)},${id})`);
+        run(`window.__search(${jsValue(q)},${id})`);
     });
-    (0, react_1.useImperativeHandle)(ref, () => ({
+    useImperativeHandle(ref, () => ({
         goToPage: n => run(`window.__goTo(${Number(n) || 1})`),
         search,
         searchNext: () => run('window.__searchStep(1)'),
@@ -499,52 +106,39 @@ exports.PDFViewer = (0, react_1.forwardRef)((rawProps, ref) => {
         setZoom: z => run(`window.__setZoom(${Number(z) || 1})`),
         clearSelection: () => run('window.__clearSelection()'),
     }));
-    const onMessage = (e) => {
-        var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k;
-        let msg;
-        try {
-            msg = JSON.parse(e.nativeEvent.data);
-        }
-        catch (_l) {
-            return;
-        }
+    const handle = (msg) => {
         switch (msg.type) {
-            case 'ready':
-                ready.current = true;
-                queue.current.splice(0).forEach(code => { var _a; return (_a = web.current) === null || _a === void 0 ? void 0 : _a.injectJavaScript(code); });
-                break;
             case 'progress':
                 setProgress(msg.value);
                 break;
             case 'password':
-                // Incorrecta: se vacía el campo y vuelve el foco (autoFocus no siempre funciona al volver a montarse)
                 setStatus('password');
                 setWrongPassword(!!msg.incorrect);
                 setTypedPassword('');
-                setTimeout(() => { var _a; return (_a = passwordInput.current) === null || _a === void 0 ? void 0 : _a.focus(); }, 150);
+                setTimeout(() => passwordInput.current?.focus(), 150);
                 break;
             case 'loaded':
                 setStatus('ready');
                 setPage(prev => ({ page: prev.page || initialPage, numPages: msg.numPages }));
-                (_b = (_a = latest.current).onLoad) === null || _b === void 0 ? void 0 : _b.call(_a, { numPages: msg.numPages, title: msg.title });
+                latest.current.onLoad?.({ numPages: msg.numPages, title: msg.title });
                 break;
             case 'page':
                 setPage({ page: msg.page, numPages: msg.numPages });
-                (_d = (_c = latest.current).onPageChange) === null || _d === void 0 ? void 0 : _d.call(_c, msg.page, msg.numPages);
+                latest.current.onPageChange?.(msg.page, msg.numPages);
                 break;
             case 'link':
-                if (((_f = (_e = latest.current).onLinkPress) === null || _f === void 0 ? void 0 : _f.call(_e, msg.url)) !== false && /^(https?:|mailto:|tel:)/i.test(msg.url))
-                    react_native_1.Linking.openURL(msg.url).catch(() => { });
+                if (latest.current.onLinkPress?.(msg.url) !== false && /^(https?:|mailto:|tel:)/i.test(msg.url))
+                    Linking.openURL(msg.url).catch(() => { });
                 break;
             case 'search':
                 setFound({ count: msg.count, index: msg.index });
                 if (msg.id) {
-                    (_g = searches.current.get(msg.id)) === null || _g === void 0 ? void 0 : _g(msg.count);
+                    searches.current.get(msg.id)?.(msg.count);
                     searches.current.delete(msg.id);
                 }
                 break;
             case 'selection':
-                (_j = (_h = latest.current).onTextSelect) === null || _j === void 0 ? void 0 : _j.call(_h, (_k = msg.text) !== null && _k !== void 0 ? _k : '');
+                latest.current.onTextSelect?.(msg.text ?? '');
                 break;
             case 'error':
                 fail({ code: msg.code, message: msg.message });
@@ -552,87 +146,71 @@ exports.PDFViewer = (0, react_1.forwardRef)((rawProps, ref) => {
         }
     };
     if (!WebView)
-        return <webview_1.MissingWebView name="PDFViewer" {...boxProps}/>;
-    // A pantalla completa (con botón de cerrar) el PDF empieza debajo de la barra de estado
+        return <MissingWebView name="PDFViewer" {...boxProps}/>;
     const top = onClose ? insets.top : 0;
-    // Al quitar el cuadro con el campo enfocado, Android deja el teclado abierto: se cierra antes
-    const submitPassword = () => { react_native_1.Keyboard.dismiss(); setStatus('loading'); run(`window.__password(${(0, webview_1.jsValue)(typedPassword)})`); };
-    return (<Box_1.Box flex={(0, webview_1.viewerFlex)(boxProps)} style={{ backgroundColor, paddingTop: top }} overflow="hidden" {...boxProps}>
-            <WebView ref={web} originWhitelist={['*']} source={html} onMessage={onMessage} style={{ flex: 1, backgroundColor }} containerStyle={{ backgroundColor }} bounces={false} overScrollMode="never" 
-    // Dentro de un ScrollView (Android): el scroll del PDF no se lo queda la página
-    nestedScrollEnabled setSupportMultipleWindows={false} javaScriptEnabled/>
-            {status === 'loading' && (<react_native_1.View pointerEvents="none" style={[react_native_1.StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center', gap: 8 }]}>
-                    <Spinner_1.Spinner color={'white'}/>
-                    {progress > 0 && progress < 1 && <Text_1.Text color="white" fontSize={13}>{`${Math.round(progress * 100)} %`}</Text_1.Text>}
-                </react_native_1.View>)}
-            {status === 'error' && (<react_native_1.View style={[react_native_1.StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center', gap: 10, padding: 24 }]}>
-                    <Icon_1.Icon name={'file-warning'} size={42} color={'white'}/>
-                    <Text_1.Text color="white" textAlign="center">{(0, translate_1.libT)('pdfError')}</Text_1.Text>
-                    {!!(error === null || error === void 0 ? void 0 : error.message) && <Text_1.Text fontSize={12} textAlign="center" style={{ color: '#ddd' }} numberOfLines={3}>{error.message}</Text_1.Text>}
-                    {(error === null || error === void 0 ? void 0 : error.code) !== 'invalid' && (<react_native_1.Pressable onPress={() => setAttempt(a => a + 1)} accessibilityRole="button" accessibilityLabel="retry" style={{ paddingHorizontal: 16, paddingVertical: 8, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.18)' }}>
-                            <Text_1.Text color="white">{(0, translate_1.libT)('retry')}</Text_1.Text>
-                        </react_native_1.Pressable>)}
-                </react_native_1.View>)}
-            {status === 'password' && (
-        // Contraseña: si no vino en las props, se pregunta
-        <react_native_1.View style={[react_native_1.StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center', padding: 24, backgroundColor: 'rgba(0,0,0,0.35)' }]}>
-                    <react_native_1.View style={{ width: '100%', maxWidth: 340, backgroundColor: '#fff', borderRadius: 14, padding: 18, gap: 12 }}>
-                        <Text_1.Text fontWeight="600">{(0, translate_1.libT)('pdfPassword')}</Text_1.Text>
-                        <react_native_1.TextInput ref={passwordInput} value={typedPassword} onChangeText={setTypedPassword} secureTextEntry autoFocus placeholder={(0, translate_1.libT)('password')} accessibilityLabel="password" onSubmitEditing={submitPassword} style={{ borderWidth: 1, borderColor: wrongPassword ? '#ef4444' : '#d1d5db', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, color: '#111' }}/>
-                        {wrongPassword && <Text_1.Text fontSize={12} style={{ color: '#ef4444' }}>{(0, translate_1.libT)('wrongPassword')}</Text_1.Text>}
-                        <react_native_1.View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 10 }}>
-                            {onClose && <react_native_1.Pressable onPress={() => { react_native_1.Keyboard.dismiss(); onClose(); }} accessibilityRole="button" accessibilityLabel="cancelPassword" style={{ padding: 8 }}><Text_1.Text>{(0, translate_1.libT)('cancel')}</Text_1.Text></react_native_1.Pressable>}
-                            <react_native_1.Pressable onPress={submitPassword} accessibilityRole="button" accessibilityLabel="submitPassword" style={{ padding: 8 }}><Text_1.Text fontWeight="600" color="primary.100">{(0, translate_1.libT)('open')}</Text_1.Text></react_native_1.Pressable>
-                        </react_native_1.View>
-                    </react_native_1.View>
-                </react_native_1.View>)}
-            {/* Arriba: cerrar y buscar (o la barra de búsqueda) */}
-            <react_native_1.View pointerEvents="box-none" style={{ position: 'absolute', top: top + 8, left: 8 + (onClose ? insets.left : 0), right: 8 + (onClose ? insets.right : 0), zIndex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+    const submitPassword = () => { Keyboard.dismiss(); setStatus('loading'); run(`window.__password(${jsValue(typedPassword)})`); };
+    return (<Box flex={viewerFlex(boxProps)} style={{ backgroundColor, paddingTop: top }} overflow="hidden" {...boxProps}>
+            <WebView ref={web} originWhitelist={['*']} source={html} onMessage={onMessage} style={{ flex: 1, backgroundColor }} containerStyle={{ backgroundColor }} bounces={false} overScrollMode="never" nestedScrollEnabled setSupportMultipleWindows={false} javaScriptEnabled/>
+            {status === 'loading' && (<View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center', gap: 8 }]}>
+                    <Spinner color={'white'}/>
+                    {progress > 0 && progress < 1 && <Text color="white" fontSize={13}>{`${Math.round(progress * 100)} %`}</Text>}
+                </View>)}
+            {status === 'error' && (<View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center', gap: 10, padding: 24 }]}>
+                    <Icon name={'file-warning'} size={42} color={'white'}/>
+                    <Text color="white" textAlign="center">{libT('pdfError')}</Text>
+                    {!!error?.message && <Text fontSize={12} textAlign="center" style={{ color: '#ddd' }} numberOfLines={3}>{error.message}</Text>}
+                    {error?.code !== 'invalid' && (<Pressable onPress={() => setAttempt(a => a + 1)} accessibilityRole="button" accessibilityLabel="retry" style={{ paddingHorizontal: 16, paddingVertical: 8, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.18)' }}>
+                            <Text color="white">{libT('retry')}</Text>
+                        </Pressable>)}
+                </View>)}
+            {status === 'password' && (<View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center', padding: 24, backgroundColor: 'rgba(0,0,0,0.35)' }]}>
+                    <View style={{ width: '100%', maxWidth: 340, backgroundColor: '#fff', borderRadius: 14, padding: 18, gap: 12 }}>
+                        <Text fontWeight="600">{libT('pdfPassword')}</Text>
+                        <TextInput ref={passwordInput} value={typedPassword} onChangeText={setTypedPassword} secureTextEntry autoFocus placeholder={libT('password')} accessibilityLabel="password" onSubmitEditing={submitPassword} style={{ borderWidth: 1, borderColor: wrongPassword ? '#ef4444' : '#d1d5db', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, color: '#111' }}/>
+                        {wrongPassword && <Text fontSize={12} style={{ color: '#ef4444' }}>{libT('wrongPassword')}</Text>}
+                        <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 10 }}>
+                            {onClose && <Pressable onPress={() => { Keyboard.dismiss(); onClose(); }} accessibilityRole="button" accessibilityLabel="cancelPassword" style={{ padding: 8 }}><Text>{libT('cancel')}</Text></Pressable>}
+                            <Pressable onPress={submitPassword} accessibilityRole="button" accessibilityLabel="submitPassword" style={{ padding: 8 }}><Text fontWeight="600" color="primary.100">{libT('open')}</Text></Pressable>
+                        </View>
+                    </View>
+                </View>)}
+            
+            <View pointerEvents="box-none" style={{ position: 'absolute', top: top + 8, left: 8 + (onClose ? insets.left : 0), right: 8 + (onClose ? insets.right : 0), zIndex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 {onClose && <RoundButton icon="x" label="close" onPress={onClose}/>}
-                <react_native_1.View style={{ flex: 1 }} pointerEvents="box-none"/>
-                {showSearch && status === 'ready' && (searchOpen ? (<react_native_1.View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(0,0,0,0.7)', borderRadius: 20, paddingLeft: 12, flexShrink: 1, flexGrow: 1, maxWidth: 420 }}>
-                        <react_native_1.TextInput value={query} onChangeText={q => setQuery(q.replace(/\s*\n\s*/g, ' '))} numberOfLines={1} autoFocus returnKeyType="search" placeholder={(0, translate_1.libT)('search')} placeholderTextColor="rgba(255,255,255,0.6)" accessibilityLabel="searchInput" onSubmitEditing={() => { if (found && found.count && query.trim())
+                <View style={{ flex: 1 }} pointerEvents="box-none"/>
+                {showSearch && status === 'ready' && (searchOpen ? (<View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(0,0,0,0.7)', borderRadius: 20, paddingLeft: 12, flexShrink: 1, flexGrow: 1, maxWidth: 420 }}>
+                        <TextInput value={query} onChangeText={q => setQuery(q.replace(/\s*\n\s*/g, ' '))} numberOfLines={1} autoFocus returnKeyType="search" placeholder={libT('search')} placeholderTextColor="rgba(255,255,255,0.6)" accessibilityLabel="searchInput" onSubmitEditing={() => { if (found && found.count && query.trim())
             run('window.__searchStep(1)');
         else
             search(query); }} style={{ flex: 1, color: '#fff', paddingVertical: 8 }}/>
-                        {found && <Text_1.Text fontSize={12} style={{ color: '#ddd', marginHorizontal: 4 }}>{found.count ? `${found.index + 1}/${found.count}` : (0, translate_1.libT)('noResults')}</Text_1.Text>}
+                        {found && <Text fontSize={12} style={{ color: '#ddd', marginHorizontal: 4 }}>{found.count ? `${found.index + 1}/${found.count}` : libT('noResults')}</Text>}
                         <RoundButton icon="chevron-up" label="searchPrev" onPress={() => run('window.__searchStep(-1)')}/>
                         <RoundButton icon="chevron-down" label="searchNext" onPress={() => (found ? run('window.__searchStep(1)') : search(query))}/>
                         <RoundButton icon="x" label="closeSearch" onPress={() => { setSearchOpen(false); setQuery(''); setFound(null); run('window.__clearSearch()'); }}/>
-                    </react_native_1.View>) : <RoundButton icon="search" label="openSearch" onPress={() => setSearchOpen(true)}/>)}
-            </react_native_1.View>
-            {/* Cambiar el texto busca de nuevo (la próxima vez que se pulse buscar) */}
+                    </View>) : <RoundButton icon="search" label="openSearch" onPress={() => setSearchOpen(true)}/>)}
+            </View>
+            
             <SearchReset query={query} onChange={() => setFound(null)}/>
-            {showPageIndicator && status === 'ready' && page.numPages > 0 && (<react_native_1.View pointerEvents="none" style={{ position: 'absolute', bottom: (onClose ? insets.bottom : 0) + 14, left: 0, right: 0, alignItems: 'center' }}>
-                    <Text_1.Text color="white" fontSize={13} style={{ backgroundColor: 'rgba(0,0,0,0.6)', paddingHorizontal: 12, paddingVertical: 4, borderRadius: 12, overflow: 'hidden' }}>
+            {showPageIndicator && status === 'ready' && page.numPages > 0 && (<View pointerEvents="none" style={{ position: 'absolute', bottom: (onClose ? insets.bottom : 0) + 14, left: 0, right: 0, alignItems: 'center' }}>
+                    <Text color="white" fontSize={13} style={{ backgroundColor: 'rgba(0,0,0,0.6)', paddingHorizontal: 12, paddingVertical: 4, borderRadius: 12, overflow: 'hidden' }}>
                         {`${page.page || 1} / ${page.numPages}`}
-                    </Text_1.Text>
-                </react_native_1.View>)}
-        </Box_1.Box>);
+                    </Text>
+                </View>)}
+        </Box>);
 });
-/** Al cambiar el texto de búsqueda, el resultado anterior deja de valer */
 const SearchReset = ({ query, onChange }) => {
-    const first = (0, react_1.useRef)(true);
-    (0, react_1.useEffect)(() => { if (first.current) {
+    const first = useRef(true);
+    useEffect(() => { if (first.current) {
         first.current = false;
         return;
     } onChange(); }, [query]);
     return null;
 };
-/**
- * Abre el visor de PDF a pantalla completa (con botón de cerrar). Devuelve el control del modal
- * @example openPDFViewer('https://…/manual.pdf', { initialPage: 3 })
- */
-const openPDFViewer = (source, options) => {
-    var _a;
-    return (0, Modal_1.openModal)({
-        animationType: 'slideUp',
-        buttonClose: false,
-        // De borde a borde: los botones ya dejan libre el área segura
-        safeAreaLeft: false,
-        safeAreaRight: false,
-        _contentStyle: { h: '100%', my: 0, roundedTop: 0, roundedBottom: 0, bg: ((_a = options === null || options === void 0 ? void 0 : options.backgroundColor) !== null && _a !== void 0 ? _a : '#525659') },
-        children: ({ close }) => <exports.PDFViewer source={source} onClose={() => close()} {...options}/>,
-    });
-};
-exports.openPDFViewer = openPDFViewer;
+export const openPDFViewer = (source, options) => openModal({
+    animationType: 'slideUp',
+    buttonClose: false,
+    safeAreaLeft: false,
+    safeAreaRight: false,
+    _contentStyle: { h: '100%', my: 0, roundedTop: 0, roundedBottom: 0, bg: (options?.backgroundColor ?? '#525659') },
+    children: ({ close }) => <PDFViewer source={source} onClose={() => close()} {...options}/>,
+});

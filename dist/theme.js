@@ -1,12 +1,5 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.theme = exports.defaultTheme = exports.DARK_COLORS = exports.COLORS_THEME = void 0;
-const breakpoints_1 = require("./utils/breakpoints");
-/**
- * Los colores por defecto. Cada uno tiene .50 (suave, translúcido), .100 (normal) y .200 (oscuro). Se usan por nombre
- * en las props de color (bg="primary.100") y se cambian en el tema del ThemeProvider
- */
-exports.COLORS_THEME = {
+import { DEFAULT_BREAKPOINTS } from './utils/breakpoints';
+export const COLORS_THEME = {
     'primary.50': "#4e46e56f",
     'primary.100': "#4F46E5",
     'primary.200': "#3e36ceff",
@@ -53,7 +46,6 @@ exports.COLORS_THEME = {
     'info.50': "#4ac4e370",
     'info.100': "#4ac4e3ff",
     'info.200': "#35adcbff",
-    // Semánticos: lo que usan los componentes para el fondo, las superficies, los bordes y el texto. Cambian con el modo
     'background': "#ffffff",
     'surface': "#ffffff",
     'surface.50': "#f4f4f5",
@@ -61,15 +53,9 @@ exports.COLORS_THEME = {
     'text': "#0F0F0F",
     'text.muted': "#4f4f4f",
     'text.subtle': "#a0a0a0",
-    /** Texto e iconos encima de un color (botones solid, etiquetas): blanco en los dos modos */
     'contrast': "#ffffff",
 };
-/**
- * Los colores del modo oscuro que cambian respecto al claro: los semánticos y la escala de grises (invertida: "light"
- * sigue siendo el gris suave de fondos y bordes, "dark" el texto fuerte). Los de marca (primary, success…) son los mismos.
- * Se cambian en theme.dark.colors del ThemeProvider
- */
-exports.DARK_COLORS = {
+export const DARK_COLORS = {
     'background': "#0b0b0f",
     'surface': "#17171c",
     'surface.50': "#202027",
@@ -99,9 +85,9 @@ exports.DARK_COLORS = {
     'dark.100': '#e4e4e9',
     'dark.200': '#f4f4f7',
 };
-exports.defaultTheme = {
-    colors: exports.COLORS_THEME,
-    breakpoints: breakpoints_1.DEFAULT_BREAKPOINTS,
+export const defaultTheme = {
+    colors: COLORS_THEME,
+    breakpoints: DEFAULT_BREAKPOINTS,
     shadows: {
         1: { shadowColor: "#000", shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.12, shadowRadius: 2, elevation: 2 },
         2: { shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.16, shadowRadius: 4, elevation: 4 },
@@ -111,9 +97,13 @@ exports.defaultTheme = {
         6: { shadowColor: "#000", shadowOffset: { width: 0, height: 12 }, shadowOpacity: 0.32, shadowRadius: 18, elevation: 24 },
     }
 };
-exports.theme = {
-    light: Object.assign({}, exports.defaultTheme),
-    dark: Object.assign(Object.assign({}, exports.defaultTheme), { colors: Object.assign(Object.assign({}, exports.COLORS_THEME), exports.DARK_COLORS), 
-        // En oscuro las sombras apenas se ven: un poco más marcadas
-        shadows: Object.fromEntries(Object.entries(exports.defaultTheme.shadows).map(([k, v]) => [k, Object.assign(Object.assign({}, v), { shadowOpacity: Math.min(0.6, v.shadowOpacity * 2) })])) })
+export const theme = {
+    light: {
+        ...defaultTheme
+    },
+    dark: {
+        ...defaultTheme,
+        colors: { ...COLORS_THEME, ...DARK_COLORS },
+        shadows: Object.fromEntries(Object.entries(defaultTheme.shadows).map(([k, v]) => [k, { ...v, shadowOpacity: Math.min(0.6, v.shadowOpacity * 2) }])),
+    }
 };

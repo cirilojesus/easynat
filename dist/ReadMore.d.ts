@@ -1,4 +1,4 @@
-import type { BreakpointKey } from "./utils/breakpoints";
+import type { BreakpointKey, PlatformProps } from "./utils/breakpoints";
 import React from "react";
 import { EATextProps } from "./Text";
 import { EAPressableProps } from "./Pressable";
@@ -13,7 +13,7 @@ import { ThemeColor } from "./theme";
  * <ReadMore numberOfLines={4} triggerPlacement="inline">{comentario}</ReadMore>
  * <ReadMore maxHeight={160} fade triggerPlacement="overlay" triggerAlign="center"><Articulo /></ReadMore>
  */
-export type EAReadMoreProps = Omit<EATextProps, 'numberOfLines' | 'children' | '_ios' | '_android' | '_web' | BreakpointKey> & {
+export type EAReadMoreProps = PlatformProps<EAReadMoreProps> & Omit<EATextProps, 'numberOfLines' | 'children' | '_ios' | '_android' | '_web' | BreakpointKey> & {
     children?: React.ReactNode;
     /** Líneas visibles recortado (si children es un texto). Por defecto 3 */
     numberOfLines?: number;
@@ -60,15 +60,5 @@ export type EAReadMoreProps = Omit<EATextProps, 'numberOfLines' | 'children' | '
     _trigger?: EAPressableProps;
     /** Estilo del contenedor de todo */
     _container?: EABoxProps;
-    _ios?: Omit<EAReadMoreProps, '_ios' | '_android' | '_web' | BreakpointKey>;
-    _android?: Omit<EAReadMoreProps, '_ios' | '_android' | '_web' | BreakpointKey>;
-    _web?: Omit<EAReadMoreProps, '_ios' | '_android' | '_web' | BreakpointKey>;
-    /** Props por tamaño de pantalla: se aplican desde ese ancho hacia arriba */
-    _xs?: Omit<EAReadMoreProps, '_ios' | '_android' | '_web' | BreakpointKey>;
-    _sm?: Omit<EAReadMoreProps, '_ios' | '_android' | '_web' | BreakpointKey>;
-    _md?: Omit<EAReadMoreProps, '_ios' | '_android' | '_web' | BreakpointKey>;
-    _lg?: Omit<EAReadMoreProps, '_ios' | '_android' | '_web' | BreakpointKey>;
-    _xl?: Omit<EAReadMoreProps, '_ios' | '_android' | '_web' | BreakpointKey>;
-    _xxl?: Omit<EAReadMoreProps, '_ios' | '_android' | '_web' | BreakpointKey>;
 };
 export declare const ReadMore: React.FC<EAReadMoreProps>;

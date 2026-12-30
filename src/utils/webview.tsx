@@ -1,6 +1,6 @@
 // Lo común de los componentes que usan react-native-webview (opcional): cargarlo solo si está instalado, el aviso
 // si falta, y convertir imágenes locales en data URI (un WebView en iOS no puede leer file://)
-import React from "react";
+import React, { useRef } from "react";
 import { Platform } from "react-native";
 import { Box, EABoxProps } from "../Box";
 import { Text } from "../Text";
@@ -8,7 +8,6 @@ import { WebFrame } from "./webframe";
 
 /** Lo poco que se usa del WebView (así los tipos de la librería no dependen de que esté instalado) */
 export type WebViewHandle = { injectJavaScript: (js: string) => void; requestFocus?: () => void };
-export type WebViewMessageEvent = { nativeEvent: { data: string } };
 
 let WebViewComponent: React.ComponentType<any> | null = null;
 /**
@@ -36,6 +35,29 @@ export const MissingWebView = ({ name, ...props }: EABoxProps & { name: string }
             <Text fontSize={13} fontWeight="700">npx expo install react-native-webview</Text>
         </Box>
     );
+};
+
+/**
+ * Habla con el documento del WebView: `run` ejecuta JS (o lo guarda hasta que el documento avise de que está listo) y
+ * `onMessage` lee sus mensajes y los pasa a `handle`
+ */
+export const useWebBridge = (handle: (msg: any) => void) => {
+    const web = useRef<WebViewHandle>(null);
+    const ready = useRef(false);
+    const queue = useRef<string[]>([]);
+    const run = (js: string) => {
+        const code = `${js};true;`;
+        if (ready.current) web.current?.injectJavaScript(code);
+        else queue.current.push(code);
+    };
+    const onMessage = (e: { nativeEvent: { data: string } }) => {
+        let msg: any;
+        try { msg = JSON.parse(e.nativeEvent.data) } catch { return }
+        if (msg.type !== 'ready') return handle(msg);
+        ready.current = true;
+        queue.current.splice(0).forEach(code => web.current?.injectJavaScript(code));
+    };
+    return { web, run, onMessage };
 };
 
 /** JSON para meter en JS del WebView sin que un "</script>" del contenido lo rompa */

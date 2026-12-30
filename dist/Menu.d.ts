@@ -1,3 +1,4 @@
+import type { PlatformProps } from "./utils/breakpoints";
 import React from "react";
 import { ViewProps, ListRenderItemInfo } from "react-native";
 import { EADefaultProps } from "./utils/DEFAULT_PROPS";
@@ -50,23 +51,13 @@ export type EAMenuRenderItemInfo<T> = ListRenderItemInfo<T> & {
  * los negativos la mueven al revés). Se suma antes de ajustarla a la pantalla, así que nunca se sale de ella.
  * Como en el resto de la librería, 0.5–6 se multiplican por 4 y los demás números son px (los % se ignoran).
  */
-export type EAMenuProps<T = unknown> = ViewProps & EADefaultProps & {
+export type EAMenuProps<T = unknown> = PlatformProps<EAMenuProps<T>> & ViewProps & EADefaultProps & {
     trigger?: (props: EAMenuTriggerProps) => React.ReactNode;
     /** El menú monta ya abierto (sin animación de entrada) */
     defaultOpen?: boolean;
     /** Lado preferido; si no cabe y hay más espacio en el otro, se coloca en el otro (salvo fixedPlacement) */
     placement?: Placement;
     menuDir?: MenuDir;
-    _ios?: EAMenuProps<T>;
-    _android?: EAMenuProps<T>;
-    _web?: EAMenuProps<T>;
-    /** Props por tamaño de pantalla: se aplican desde ese ancho hacia arriba */
-    _xs?: EAMenuProps<T>;
-    _sm?: EAMenuProps<T>;
-    _md?: EAMenuProps<T>;
-    _lg?: EAMenuProps<T>;
-    _xl?: EAMenuProps<T>;
-    _xxl?: EAMenuProps<T>;
     /** Menu.Item u otros elementos (los falsy, p. ej. {cond && <Menu.Item/>}, se ignoran) */
     children?: React.ReactNode;
     _contentStyle?: Partial<EAFlatListProps<T>>;

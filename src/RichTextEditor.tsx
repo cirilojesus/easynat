@@ -17,7 +17,7 @@ import { libT } from "./utils/translate";
 import { useTapOutside } from "./utils/touches";
 import { useThemeProps } from "./utils/useThemeProps";
 
-import { loadWebView, MissingWebView, WebViewHandle, WebViewMessageEvent } from "./utils/webview";
+import { loadWebView, MissingWebView, useWebBridge } from "./utils/webview";
 
 /* ---------------- El documento del WebView ---------------- */
 
@@ -650,9 +650,7 @@ const RichTextEditorBase = forwardRef<RichTextEditorRef, BaseProps>(({ theme, ..
     const accent = color(`${colorScheme}.100`);
 
     const WebView = loadWebView();
-    const web = useRef<WebViewHandle>(null);
-    const ready = useRef(false);
-    const queue = useRef<string[]>([]);
+    const { web, run, onMessage } = useWebBridge(msg => handle(msg));
     const html = useRef(value ?? defaultValue ?? '');
     const text = useRef('');
     const [contentHeight, setContentHeight] = useState(minHeight);
@@ -665,12 +663,6 @@ const RichTextEditorBase = forwardRef<RichTextEditorRef, BaseProps>(({ theme, ..
     // Cargado el documento, el WebView ya no navega (un enlace pulsado dentro abriría la web en el editor)
     const loaded = useRef(false);
 
-    /** Ejecuta JS en el editor (o lo encola hasta que esté listo) */
-    const run = (js: string) => {
-        const code = `${js};true;`;
-        if (ready.current) web.current?.injectJavaScript(code);
-        else queue.current.push(code);
-    };
     const js = (v: unknown) => JSON.stringify(v ?? null);
     const command = ((name: string, v?: unknown) => {
         // Android: si el foco nativo lo tiene otra vista (p. ej. un Input del modal del enlace), devolvérselo
@@ -737,14 +729,8 @@ const RichTextEditorBase = forwardRef<RichTextEditorRef, BaseProps>(({ theme, ..
         clear: () => { html.current = ''; text.current = ''; setFilled(false); run(`window.__setHTML('')`); onChange?.('', '') },
     }));
 
-    const onMessage = (e: WebViewMessageEvent) => {
-        let msg: any;
-        try { msg = JSON.parse(e.nativeEvent.data) } catch { return }
+    const handle = (msg: any) => {
         switch (msg.type) {
-            case 'ready':
-                ready.current = true;
-                queue.current.splice(0).forEach(code => web.current?.injectJavaScript(code));
-                break;
             case 'change':
                 html.current = msg.html;
                 text.current = msg.text;

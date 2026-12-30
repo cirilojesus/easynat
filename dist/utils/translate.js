@@ -1,20 +1,11 @@
-"use strict";
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.subscribe = exports.libT = exports.t = exports.getLang = exports.setLang = exports.setLanguages = exports.initTranslate = void 0;
-exports.useI18n = useI18n;
-const react_1 = require("react");
-const helpers_1 = require("./helpers");
-const async_storage_1 = __importDefault(require("@react-native-async-storage/async-storage"));
+import { useSyncExternalStore } from 'react';
+import { getDeviceLanguage } from './helpers';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 const languages = { en: {}, es: {} };
-let currentLang = (0, helpers_1.getDeviceLanguage)();
+let currentLang = getDeviceLanguage();
 let translations = languages[currentLang] || {};
 let listeners = [];
 const LANGUAGE_KEY = '@app_language';
-// Textos internos de la librería. Se pueden sobrescribir con la clave `easynat` en cada idioma:
-// initTranslate({ es: { easynat: { done: 'Listo' } } })
 const LIB_TEXTS = {
     en: {
         required: 'Required field',
@@ -219,97 +210,70 @@ const interpolate = (text, params) => {
     }
     return text;
 };
-/**
- * Carga las traducciones de la app (una vez, al arrancar). Cada idioma es un objeto con tus textos; las claves pueden
- * ir anidadas y se leen con puntos (t('perfil.titulo')). Dentro de `easynat` se cambian los textos de la librería
- * (validaciones, botones de los selectores…). Recupera el idioma guardado la última vez; si no hay, usa el del dispositivo
- * @example initTranslate({
- *     es: { hola: 'Hola, {{nombre}}', perfil: { titulo: 'Mi perfil' }, easynat: { required: 'Obligatorio' } },
- *     en: { hola: 'Hello, {{nombre}}', perfil: { titulo: 'My profile' } },
- * });
- */
-const initTranslate = (languagesJSON) => {
+export const initTranslate = (languagesJSON) => {
     (async () => {
-        const saved = await async_storage_1.default.getItem(LANGUAGE_KEY);
+        const saved = await AsyncStorage.getItem(LANGUAGE_KEY);
         if (saved) {
-            (0, exports.setLang)(saved);
+            setLang(saved);
         }
         else {
-            await async_storage_1.default.setItem(LANGUAGE_KEY, currentLang);
+            await AsyncStorage.setItem(LANGUAGE_KEY, currentLang);
         }
     })();
-    (0, exports.setLanguages)(languagesJSON);
+    setLanguages(languagesJSON);
 };
-exports.initTranslate = initTranslate;
-/**
- * Añade o cambia traducciones sin tocar el idioma elegido (p. ej. textos que llegan del servidor). Se mezclan con las
- * que ya hay por idioma
- * @example setLanguages({ es: { promo: 'Envío gratis hoy' } });
- */
-const setLanguages = (languagesJSON) => {
+export const setLanguages = (languagesJSON) => {
     Object.assign(languages, languagesJSON);
     translations = languages[currentLang] || {};
 };
-exports.setLanguages = setLanguages;
-/**
- * Cambia el idioma de la app y lo recuerda para la próxima vez. Los componentes que usan useI18n() (y los textos de la
- * librería) se actualizan solos. Si el idioma no está cargado, no hace nada
- * @example setLang('en');
- */
-const setLang = async (lang) => {
+export const setLang = async (lang) => {
     if (!languages[lang])
         return;
     currentLang = lang;
     translations = languages[lang];
     listeners.forEach(fn => fn());
-    await async_storage_1.default.setItem(LANGUAGE_KEY, lang);
+    await AsyncStorage.setItem(LANGUAGE_KEY, lang);
 };
-exports.setLang = setLang;
-/**
- * El idioma actual ('es', 'en'…)
- * @example if (getLang() === 'es') …
- */
-const getLang = () => currentLang;
-exports.getLang = getLang;
-/**
- * El texto de una clave en el idioma actual (si no existe, devuelve la clave). `params` rellena los {{huecos}}.
- * Un texto puede tener variantes separadas por " | " ("texto normal | nombre: otro texto"): `option` elige la que
- * venga a true; sin ninguna, se usa la primera
- * @example t('hola', { nombre: 'Ana' });                 // 'Hola, {{nombre}}' → "Hola, Ana"
- * t('mensajes', { n }, { uno: n === 1 });                // 'Tienes {{n}} mensajes | uno: Tienes un mensaje'
- */
-const t = (key, params, option) => {
-    const value = key.split('.').reduce((prev, curr) => prev === null || prev === void 0 ? void 0 : prev[curr], translations);
+export const getLang = () => currentLang;
+export const t = (key, params, option) => {
+    const value = key.split('.').reduce((prev, curr) => prev?.[curr], translations);
     let text = typeof value === 'string' ? value : key;
-    text = text.split(' | ').reverse().reduce((prev, curr, i, arr) => {
-        var _a;
-        const opt = (_a = curr.split(':')) === null || _a === void 0 ? void 0 : _a[0];
-        return (option === null || option === void 0 ? void 0 : option[opt]) ? curr.replace(opt + ': ', '') : (prev || arr.at(-1));
+    text = text.split(' | ').reverse().reduce((prev, curr, _i, arr) => {
+        const opt = curr.split(':')?.[0];
+        return option?.[opt] ? curr.replace(opt + ': ', '') : (prev || arr.at(-1));
     }, '');
     return interpolate(text, params);
 };
-exports.t = t;
-/** Textos internos de la librería (los que cambias con la clave `easynat` en initTranslate). Para tu app, usa t() */
-const libT = (key, params) => {
-    var _a;
-    const custom = (_a = translations === null || translations === void 0 ? void 0 : translations.easynat) === null || _a === void 0 ? void 0 : _a[key];
+export const libT = (key, params) => {
+    const custom = translations?.easynat?.[key];
     const text = typeof custom === 'string' ? custom : (LIB_TEXTS[currentLang] || LIB_TEXTS.en)[key];
     return interpolate(text, params);
 };
-exports.libT = libT;
-const subscribe = (listener) => {
+export const subscribe = (listener) => {
     listeners.push(listener);
     return () => {
         listeners = listeners.filter(fn => fn !== listener);
     };
 };
-exports.subscribe = subscribe;
-/**
- * Hook: t, el idioma actual y cómo cambiarlo. El componente se vuelve a pintar cuando cambia el idioma
- * @example const { t, lang, setLang } = useI18n();
- * <Button onPress={() => setLang(lang === 'es' ? 'en' : 'es')}>{t('cambiarIdioma')}</Button>
- */
-function useI18n() {
-    const lang = (0, react_1.useSyncExternalStore)(exports.subscribe, exports.getLang);
-    return { t: exports.t, lang, setLang: exports.setLang, setLanguages: exports.setLanguages };
+export function useI18n() {
+    const lang = useSyncExternalStore(subscribe, getLang);
+    return { t, lang, setLang, setLanguages };
+}
+const MINUTE = 60000;
+const HOUR = 3600000;
+const DAY = 86400000;
+export function ago(ts, now = Date.now()) {
+    const time = ts instanceof Date ? ts.getTime() : typeof ts === 'string' ? new Date(ts).getTime() : ts;
+    const diff = +now - time;
+    if (!Number.isFinite(diff))
+        return '';
+    if (diff < MINUTE)
+        return libT('agoNow');
+    if (diff < HOUR)
+        return libT('agoMinutes', { n: Math.floor(diff / MINUTE) });
+    if (diff < DAY)
+        return libT('agoHours', { n: Math.floor(diff / HOUR) });
+    if (diff < 30 * DAY)
+        return libT('agoDays', { n: Math.floor(diff / DAY) });
+    return new Date(time).toLocaleDateString(getLang());
 }

@@ -1,4 +1,4 @@
-import type { BreakpointKey } from "./utils/breakpoints";
+import type { PlatformProps } from "./utils/breakpoints";
 import React, { useState } from "react";
 import { ScrollView, StyleSheet, View, ViewProps, ViewStyle } from "react-native";
 import Svg, { Polygon } from "react-native-svg";
@@ -51,7 +51,7 @@ export type BreadcrumbsVariant = 'text' | 'underline' | 'chips' | 'arrows';
  *     { label: 'Zapatillas' },
  * ]} />
  */
-export type EABreadcrumbsProps = Omit<ViewProps, 'children'> & EADefaultProps & {
+export type EABreadcrumbsProps = PlatformProps<EABreadcrumbsProps> & Omit<ViewProps, 'children'> & EADefaultProps & {
     items: BreadcrumbItem[];
     /**
      * Estilo: 'text' (por defecto, enlaces de color), 'underline' (enlaces subrayados), 'chips' (cada elemento en una
@@ -83,11 +83,6 @@ export type EABreadcrumbsProps = Omit<ViewProps, 'children'> & EADefaultProps & 
     _separator?: EATextProps;
     /** Props de los menús desplegables (del "…" y de los elementos con options) */
     _menu?: Partial<EAMenuProps>;
-    _ios?: Omit<EABreadcrumbsProps, '_ios' | '_android' | '_web' | BreakpointKey>;
-    _android?: Omit<EABreadcrumbsProps, '_ios' | '_android' | '_web' | BreakpointKey>;
-    _web?: Omit<EABreadcrumbsProps, '_ios' | '_android' | '_web' | BreakpointKey>;
-    /** Props por tamaño de pantalla: se aplican desde ese ancho hacia arriba */
-    _xs?: Omit<EABreadcrumbsProps, '_ios' | '_android' | '_web' | BreakpointKey>; _sm?: Omit<EABreadcrumbsProps, '_ios' | '_android' | '_web' | BreakpointKey>; _md?: Omit<EABreadcrumbsProps, '_ios' | '_android' | '_web' | BreakpointKey>; _lg?: Omit<EABreadcrumbsProps, '_ios' | '_android' | '_web' | BreakpointKey>; _xl?: Omit<EABreadcrumbsProps, '_ios' | '_android' | '_web' | BreakpointKey>; _xxl?: Omit<EABreadcrumbsProps, '_ios' | '_android' | '_web' | BreakpointKey>;
 };
 
 // Lo que se pinta: un elemento o el "…" con los que se ocultan

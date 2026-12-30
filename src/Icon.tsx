@@ -1,5 +1,4 @@
 import React, { forwardRef } from "react";
-import { iconNames, VARIANTS } from "youricons";
 import type { Animation, Corners, Flip, IconName, Variant, Weight } from "youricons";
 import { EADefaultProps, DEFAULT_PROPS, withoutStyleProps } from "./utils/DEFAULT_PROPS";
 import type { ThemeColor } from "./theme";
@@ -8,7 +7,8 @@ import { useThemeProps } from "./utils/useThemeProps";
 
 export type { IconName } from "youricons";
 
-// Con require: youricons/native se publica en TypeScript y, con import, el compilador revisaría su código en cada app
+// Con require: youricons/native se publica en TypeScript y, con import, el compilador revisaría su código. Al compilar
+// (scripts/build.js) pasa a ser un import, para que en web no entre lo que no se usa
 const { YIcon } = require("youricons/native") as { YIcon: React.ComponentType<any> };
 
 /** Un componente de iconos de otra librería (Feather, Lucide…): recibe name, size, color y style */
@@ -64,7 +64,10 @@ type IconComponent = {
 // Lo sustituyen Metro y los demás empaquetadores (sin depender de los tipos de Node)
 declare const process: { env: { NODE_ENV?: string } };
 
-const DRAW_VARIANTS = new Set<string>(VARIANTS);
+// Los de youricons, escritos aquí: importar su lista metía también los nombres de los 2.500 iconos en la app
+const DRAWINGS: Record<Variant, true> = {
+    outline: true, solid: true, duotone: true, pixel: true, sketch: true, ink: true, bubble: true, shadow: true, '3d': true, neon: true, gradient: true,
+};
 let known: Set<string>;
 const warned = new Set<string>();
 const warnOnce = (message: string) => {
@@ -92,10 +95,10 @@ export const Icon = forwardRef<any, IconProps<any>>((rawProps, ref) => {
 
     if (process.env.NODE_ENV !== 'production') {
         if (typeof Family === 'string') warnOnce(`easynat: <Icon as="${Family}"> ya no existe. Usa <Icon name="…"> (youricons) o pasa el componente: as={${Family}}`);
-        known ??= new Set(iconNames);
+        known ??= new Set(require("youricons").iconNames);
         if (!known.has(name)) warnOnce(`easynat: el icono "${name}" no está en youricons, no se verá nada`);
     }
     // De "variant", los nombres de youricons son el estilo del dibujo; los del tema ya los aplicó useThemeProps
-    const drawing = String(variant ?? '').split(/\s+/).filter(v => DRAW_VARIANTS.has(v)).pop() as Variant | undefined;
+    const drawing = String(variant ?? '').split(/\s+/).filter(v => DRAWINGS[v as Variant]).pop() as Variant | undefined;
     return <YIcon {...shared} variant={drawing} secondaryColor={toColor(secondaryColor)} />;
 }) as unknown as IconComponent;

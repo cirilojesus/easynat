@@ -1,6 +1,7 @@
+import type { PlatformProps } from "./utils/breakpoints";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Image as RNImage, Linking, Platform, Pressable, ScrollView as RNScrollView, StyleSheet, View } from "react-native";
-import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
+import { FadeOut } from "./utils/shared";
 import { Button } from "./Button";
 import { Collapse } from "./Collapse";
 import { libT } from "./utils/translate";
@@ -64,7 +65,7 @@ export type RenderHTMLOptions = {
     _bullet?: EATextProps;
 };
 
-export type EARenderHTMLProps = EAScrollViewProps & EADefaultProps & RenderHTMLOptions & {
+export type EARenderHTMLProps = PlatformProps<EAScrollViewProps & { html?: string }> & EAScrollViewProps & EADefaultProps & RenderHTMLOptions & {
     html: string;
     /** false: se pinta sin ScrollView (dentro de una pantalla que ya tiene scroll, una tarjeta...). Por defecto true */
     scroll?: boolean;
@@ -78,11 +79,6 @@ export type EARenderHTMLProps = EAScrollViewProps & EADefaultProps & RenderHTMLO
     readLessText?: string;
     /** Estilo del texto de "Leer más" / "Leer menos" */
     _readMore?: EATextProps;
-    _ios?: EAScrollViewProps & { html?: string };
-    _android?: EAScrollViewProps & { html?: string };
-    _web?: EAScrollViewProps & { html?: string };
-    /** Props por tamaño de pantalla: se aplican desde ese ancho hacia arriba */
-    _xs?: EAScrollViewProps & { html?: string }; _sm?: EAScrollViewProps & { html?: string }; _md?: EAScrollViewProps & { html?: string }; _lg?: EAScrollViewProps & { html?: string }; _xl?: EAScrollViewProps & { html?: string }; _xxl?: EAScrollViewProps & { html?: string };
 };
 
 /* ---------------- Entidades ---------------- */
@@ -630,17 +626,7 @@ const Collapsible = ({ height, fadeColor, readMore, readLess, _readMore, childre
         <>
             <View style={{ maxHeight: long && !expanded ? height : undefined, overflow: 'hidden' }}>
                 <View onLayout={e => { const h = Math.round(e.nativeEvent.layout.height); setFull(f => (f === h ? f : h)) }}>{children}</View>
-                {long && !expanded && fadeColor ? (
-                    <Svg pointerEvents="none" width="100%" height={48} style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
-                        <Defs>
-                            <LinearGradient id="readMoreFade" x1="0" y1="0" x2="0" y2="1">
-                                <Stop offset="0" stopColor={fadeColor} stopOpacity={0} />
-                                <Stop offset="1" stopColor={fadeColor} stopOpacity={1} />
-                            </LinearGradient>
-                        </Defs>
-                        <Rect x="0" y="0" width="100%" height="48" fill="url(#readMoreFade)" />
-                    </Svg>
-                ) : null}
+                {long && !expanded && fadeColor ? <FadeOut id="readMoreFade" color={fadeColor} /> : null}
             </View>
             {long && (
                 <Pressable onPress={() => setExpanded(v => !v)} accessibilityRole="button" hitSlop={8} style={{ paddingVertical: 6 }}>

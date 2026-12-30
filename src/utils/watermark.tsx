@@ -3,7 +3,7 @@
 import React from "react";
 import { View } from "react-native";
 import RootSiblings from "react-native-root-siblings";
-import { jsValue, loadWebView, toDataUri, WebViewHandle, WebViewMessageEvent } from "./webview";
+import { jsValue, loadWebView, toDataUri, WebViewHandle } from "./webview";
 
 export type WatermarkPosition = 'bottom-right' | 'bottom-left' | 'top-right' | 'top-left' | 'center' | 'tile';
 
@@ -147,7 +147,7 @@ export const watermarkImage = async (source: string, options: WatermarkOptions):
             setTimeout(() => sibling?.destroy());
         };
         const timer = setTimeout(() => finish(() => reject(new Error('watermarkImage: tiempo agotado'))), timeout);
-        const onMessage = (e: WebViewMessageEvent) => {
+        const onMessage = (e: { nativeEvent: { data: string } }) => {
             let msg: any;
             try { msg = JSON.parse(e.nativeEvent.data) } catch { return }
             if (msg.type === 'ready') ref?.injectJavaScript(`window.__wm(${jsValue(cfg)});true;`);

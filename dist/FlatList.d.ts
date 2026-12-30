@@ -1,19 +1,10 @@
+import type { PlatformProps } from "./utils/breakpoints";
 import React from "react";
 import { FlatList as RNFlatList, FlatListProps } from "react-native";
 import { EADefaultProps } from "./utils/DEFAULT_PROPS";
 import { EABoxProps } from "./Box";
 /** Props extra de tu proyecto */
-export type EAFlatListProps<T> = FlatListProps<T> & EADefaultProps & {
-    _ios?: EAFlatListProps<T>;
-    _android?: EAFlatListProps<T>;
-    _web?: EAFlatListProps<T>;
-    /** Props por tamaño de pantalla: se aplican desde ese ancho hacia arriba */
-    _xs?: EAFlatListProps<T>;
-    _sm?: EAFlatListProps<T>;
-    _md?: EAFlatListProps<T>;
-    _lg?: EAFlatListProps<T>;
-    _xl?: EAFlatListProps<T>;
-    _xxl?: EAFlatListProps<T>;
+export type EAFlatListProps<T> = PlatformProps<EAFlatListProps<T>> & FlatListProps<T> & EADefaultProps & {
     _contentContainerStyle?: EABoxProps;
     variant?: (string & {});
 };

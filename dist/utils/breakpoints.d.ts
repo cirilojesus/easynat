@@ -5,6 +5,19 @@ export type Breakpoint = typeof BREAKPOINT_NAMES[number];
 export type BreakpointKey = `_${Breakpoint}`;
 /** Ancho (px) desde el que empieza cada tamaño */
 export type Breakpoints = Record<Breakpoint, number>;
+/** Props por plataforma y por tamaño de pantalla: las tienen casi todos los componentes */
+export interface PlatformProps<T> {
+    _ios?: T;
+    _android?: T;
+    _web?: T;
+    /** Props por tamaño de pantalla: se aplican desde ese ancho hacia arriba */
+    _xs?: T;
+    _sm?: T;
+    _md?: T;
+    _lg?: T;
+    _xl?: T;
+    _xxl?: T;
+}
 export declare const BREAKPOINT_KEYS: BreakpointKey[];
 /**
  * Anchos por defecto (px): cada tamaño vale desde su ancho hacia arriba. Un móvil en vertical es xs; una tableta, md o lg.

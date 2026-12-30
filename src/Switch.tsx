@@ -1,4 +1,4 @@
-import type { BreakpointKey } from "./utils/breakpoints";
+import type { PlatformProps } from "./utils/breakpoints";
 import React from "react";
 import { Platform,
     Switch as RNSwitch,
@@ -9,12 +9,7 @@ import { COLOR_SCHEME } from "./theme";
 import { EAButtonProps, Button } from "./Button";
 import { useThemeProps } from "./utils/useThemeProps";
 
-export type EASwitchProps = RNSwitchProps & EADefaultProps & {
-    _ios?: Omit<EASwitchProps, '_ios' | '_android' | '_web' | BreakpointKey>;
-    _android?: Omit<EASwitchProps, '_ios' | '_android' | '_web' | BreakpointKey>;
-    _web?: Omit<EASwitchProps, '_ios' | '_android' | '_web' | BreakpointKey>;
-    /** Props por tamaño de pantalla: se aplican desde ese ancho hacia arriba */
-    _xs?: Omit<EASwitchProps, '_ios' | '_android' | '_web' | BreakpointKey>; _sm?: Omit<EASwitchProps, '_ios' | '_android' | '_web' | BreakpointKey>; _md?: Omit<EASwitchProps, '_ios' | '_android' | '_web' | BreakpointKey>; _lg?: Omit<EASwitchProps, '_ios' | '_android' | '_web' | BreakpointKey>; _xl?: Omit<EASwitchProps, '_ios' | '_android' | '_web' | BreakpointKey>; _xxl?: Omit<EASwitchProps, '_ios' | '_android' | '_web' | BreakpointKey>;
+export type EASwitchProps = PlatformProps<EASwitchProps> & RNSwitchProps & EADefaultProps & {
     scale?: number;
     colorScheme?: COLOR_SCHEME;
     _containerStyle?: EAButtonProps;

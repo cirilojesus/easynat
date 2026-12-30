@@ -1,3 +1,4 @@
+import type { PlatformProps } from "./utils/breakpoints";
 import React from "react";
 import { ViewProps, PressableProps } from "react-native";
 import { EABoxProps } from "./Box";
@@ -16,7 +17,7 @@ export type EAModalRef<T = any, R = any> = {
     close: (result?: R) => void;
     isOpen: () => boolean;
 };
-export type EAModalProps<T = any, R = any> = Omit<EAKeyboardAvoidingProps, 'children'> & {
+export type EAModalProps<T = any, R = any> = PlatformProps<EAModalProps<T, R>> & Omit<EAKeyboardAvoidingProps, 'children'> & {
     /** JSX normal, o una función que recibe { data, close } */
     children?: React.ReactNode | ((context: EAModalContext<T, R>) => React.ReactNode);
     header?: EABoxProps;
@@ -30,16 +31,6 @@ export type EAModalProps<T = any, R = any> = Omit<EAKeyboardAvoidingProps, 'chil
     safeAreaRight?: boolean;
     /** Cuando el usuario pide cerrar: atrás (Android), tocar fuera o la ×. No con close() por código: para eso, afterClose */
     onClose?: () => void;
-    _ios?: EAModalProps<T, R>;
-    _android?: EAModalProps<T, R>;
-    _web?: EAModalProps<T, R>;
-    /** Props por tamaño de pantalla: se aplican desde ese ancho hacia arriba */
-    _xs?: EAModalProps<T, R>;
-    _sm?: EAModalProps<T, R>;
-    _md?: EAModalProps<T, R>;
-    _lg?: EAModalProps<T, R>;
-    _xl?: EAModalProps<T, R>;
-    _xxl?: EAModalProps<T, R>;
     _backdrop?: PressableProps & EADefaultProps;
     static?: boolean;
     variant?: (string & {});

@@ -1,25 +1,15 @@
-import type { BreakpointKey } from "./utils/breakpoints";
+import type { PlatformProps } from "./utils/breakpoints";
 import React from "react";
 import { ViewProps } from "react-native";
 import { EATextProps } from "./Text";
 import { EADefaultProps } from "./utils/DEFAULT_PROPS";
-export type EABoxProps = ViewProps & EADefaultProps & {
+export type EABoxProps = PlatformProps<EABoxProps> & ViewProps & EADefaultProps & {
     _text?: EATextProps;
     safeArea?: boolean;
     safeAreaTop?: boolean;
     safeAreaBottom?: boolean;
     safeAreaLeft?: boolean;
     safeAreaRight?: boolean;
-    _ios?: Omit<EABoxProps, '_ios' | '_android' | '_web' | BreakpointKey>;
-    _android?: Omit<EABoxProps, '_ios' | '_android' | '_web' | BreakpointKey>;
-    _web?: Omit<EABoxProps, '_ios' | '_android' | '_web' | BreakpointKey>;
-    /** Props por tamaño de pantalla: se aplican desde ese ancho hacia arriba */
-    _xs?: Omit<EABoxProps, '_ios' | '_android' | '_web' | BreakpointKey>;
-    _sm?: Omit<EABoxProps, '_ios' | '_android' | '_web' | BreakpointKey>;
-    _md?: Omit<EABoxProps, '_ios' | '_android' | '_web' | BreakpointKey>;
-    _lg?: Omit<EABoxProps, '_ios' | '_android' | '_web' | BreakpointKey>;
-    _xl?: Omit<EABoxProps, '_ios' | '_android' | '_web' | BreakpointKey>;
-    _xxl?: Omit<EABoxProps, '_ios' | '_android' | '_web' | BreakpointKey>;
     padding?: number;
     paddingTop?: number;
     paddingBottom?: number;

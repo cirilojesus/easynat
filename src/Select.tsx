@@ -10,7 +10,7 @@ import { Button } from "./Button";
 import { Label, LabelRef } from "./Label";
 import { useThemeProps } from "./utils/useThemeProps";
 import { libT } from "./utils/translate";
-import { withAlpha } from "./utils/color";
+import { withAlpha } from "./utils/helpers";
 
 export type SelectValue = string | number;
 
