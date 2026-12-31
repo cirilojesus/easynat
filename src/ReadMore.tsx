@@ -1,6 +1,6 @@
 import type { BreakpointKey, PlatformProps } from "./utils/breakpoints";
 import React, { useEffect, useRef, useState } from "react";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { FadeOut } from "./utils/shared";
 import { useThemeProps } from "./utils/useThemeProps";
@@ -82,17 +82,20 @@ export const ReadMore: React.FC<EAReadMoreProps> = (rawProps) => {
     const [internal, setInternal] = useState(!!defaultExpanded);
     const expanded = controlled ?? internal;
     const isText = (typeof children === 'string' || typeof children === 'number') && maxHeight == null;
-    const inline = triggerPlacement === 'inline' && isText;
+    // En web no se saben las líneas de un texto (no hay onTextLayout): se mide su alto con y sin límite. Sin líneas no hay enlace inline
+    const byHeight = isText && Platform.OS === 'web';
+    const inline = triggerPlacement === 'inline' && isText && !byHeight;
     const align = triggerAlign ?? (triggerPlacement === 'overlay' ? 'center' : 'left');
     const fadeGradient = useRef(`readMoreFade${fadeId++}`).current;
 
     // Medidas: alto entero y recortado (null hasta conocerlos) y, con texto, sus líneas
     const [fullH, setFullH] = useState<number | null>(null);
     const [lines, setLines] = useState<Line[] | null>(null);
-    const collapsedH = isText
+    const [limitedH, setLimitedH] = useState<number | null>(null);
+    const collapsedH = byHeight ? limitedH : isText
         ? (lines && lines.length >= numberOfLines ? lines[numberOfLines - 1].y + lines[numberOfLines - 1].height : null)
         : maxHeight ?? null;
-    const overflows = collapsed != null || (isText
+    const overflows = collapsed != null || (isText && !byHeight
         ? !!lines && lines.length > numberOfLines
         : fullH != null && collapsedH != null && fullH > collapsedH + 1);
 
@@ -136,15 +139,17 @@ export const ReadMore: React.FC<EAReadMoreProps> = (rawProps) => {
     const lessText = readLessText ?? libT('readLess');
 
     // Copia invisible del texto, sin límite de líneas: da sus líneas (con el límite, iOS solo informa de las visibles)
-    const measureCopy = isText && (
+    const measure = (limit?: number) => (
         <Text
             {...textProps}
+            numberOfLines={limit}
             aria-hidden
             accessibilityElementsHidden
             importantForAccessibility="no-hide-descendants"
             pointerEvents="none"
             style={[textProps.style, { position: 'absolute', left: 0, right: 0, top: 0, opacity: 0 }]}
-            onTextLayout={e => {
+            onLayout={byHeight ? e => (limit ? setLimitedH : setFullH)(Math.round(e.nativeEvent.layout.height)) : undefined}
+            onTextLayout={byHeight ? undefined : e => {
                 const ls = e.nativeEvent.lines as Line[];
                 const last = ls[ls.length - 1];
                 setLines(prev => prev && prev.length === ls.length && prev[prev.length - 1]?.y === last?.y ? prev : ls);
@@ -154,6 +159,7 @@ export const ReadMore: React.FC<EAReadMoreProps> = (rawProps) => {
             {children}
         </Text>
     );
+    const measureCopy = isText && <>{measure()}{byHeight && measure(numberOfLines)}</>;
 
     /* ---- Enlace al final de la última línea: "… Leer más" ---- */
     if (inline) {
@@ -209,7 +215,7 @@ export const ReadMore: React.FC<EAReadMoreProps> = (rawProps) => {
 
     const content = isText
         // Recogido y quieto sin degradado: con numberOfLines (lleva los "…"). Antes de medir, también
-        ? <Text {...textProps} numberOfLines={(!lines || (!expanded && settled && !fade)) ? numberOfLines : undefined}>{children}</Text>
+        ? <Text {...textProps} numberOfLines={((byHeight ? !overflows : !lines) || (!expanded && settled && !fade)) ? numberOfLines : undefined}>{children}</Text>
         : <View onLayout={e => { const h = Math.round(e.nativeEvent.layout.height); setFullH(prev => (prev === h ? prev : h)) }}>{children}</View>;
 
     const measured = overflows && fullH != null && collapsedH != null;

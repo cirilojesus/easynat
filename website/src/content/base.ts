@@ -69,7 +69,6 @@ const { mode, setMode, toggleTheme } = useTheme();
         ],
         functions: ['useTheme', 'mergeTheme', 'COLORS_THEME', 'DARK_COLORS'],
         types: ['ThemeProviderProps', 'ThemeContextValue', 'ThemeModeSetting', 'ComponentsTheme', 'ComponentTheme'],
-        shots: ['dark-box', 'dark-forms'],
     },
     {
         slug: 'box',
@@ -131,7 +130,6 @@ const { mode, setMode, toggleTheme } = useTheme();
         ],
         types: ['EABoxProps', 'BoxVariant'],
         functions: ['GRID_GUTTERS'],
-        shots: ['box-variants', 'box-grid'],
     },
     {
         slug: 'text',
@@ -167,7 +165,6 @@ const { mode, setMode, toggleTheme } = useTheme();
             },
         ],
         types: ['EATextProps', 'TextVariants'],
-        shots: ['text-variants'],
     },
     {
         slug: 'pressable',
@@ -177,7 +174,6 @@ const { mode, setMode, toggleTheme } = useTheme();
         description: 'Pressable de React Native con las props de estilo de la librería y _pressed para cambiar el estilo mientras se pulsa. Deshabilitado se ve más claro.',
         features: ['Props de estilo y colores del tema', '_pressed: estilos mientras se pulsa (también _text)', 'disabled con opacidad'],
         imports: ['Pressable'],
-        shots: ['misc'],
         examples: [{
             title: 'Fila pulsable',
             code: `<Pressable onPress={abrir} p={3} rounded={2} bg="surface" _pressed={{ bg: 'light.50' }} flexDir="row" gap={2}>
@@ -195,7 +191,6 @@ const { mode, setMode, toggleTheme } = useTheme();
         description: 'Los iconos de youricons (se instala con easynat): se dibujan con react-native-svg, sin cargar fuentes. Cambia el estilo, el grosor y las esquinas de cada uno, y usa los colores del tema. También acepta iconos de otras librerías.',
         features: ['name con autocompletado de los más de 2.500 iconos', 'variant: outline, solid, duotone, pixel, sketch, ink, bubble, shadow, 3d, neon y gradient', 'weight, corners, rotate, flip y animate (spin, pulse, bounce, shake, draw)', 'color y secondaryColor con nombres del tema', 'as: el componente de otra librería de iconos', 'Tamaño 18 por defecto (cámbialo en theme.components.Icon)'],
         imports: ['Icon'],
-        shots: ['misc'],
         examples: [{
             title: 'Iconos',
             code: `<Icon name="search" color="gray" />
@@ -233,7 +228,6 @@ const { mode, setMode, toggleTheme } = useTheme();
             'rounded y el resto de props de estilo',
         ],
         imports: ['Image'],
-        shots: ['misc'],
         examples: [
             {
                 title: 'Foto de perfil',
@@ -287,7 +281,6 @@ const { mode, setMode, toggleTheme } = useTheme();
         description: 'Un degradado dibujado con SVG: lineal con ángulo o radial, con colores del tema, posición y opacidad por color.',
         features: ['type: linear o radial', 'angle en grados', 'Colores del tema; offset (0 a 100 %) y opacidad por color. Sin offset se reparten solos'],
         imports: ['EALinearGradient'],
-        shots: ['misc'],
         examples: [{
             title: 'Cabecera con degradado',
             code: `<EALinearGradient
@@ -412,7 +405,6 @@ export const BUTTONS: ComponentDoc[] = [
             },
         ],
         types: ['EAButtonProps', 'ButtonRef', 'ButtonChangeAnimation'],
-        shots: ['button-variants', 'button-states'],
     },
     {
         slug: 'hold-button',
@@ -429,7 +421,6 @@ export const BUTTONS: ComponentDoc[] = [
 </HoldButton>`,
         }],
         types: ['HoldButtonProps', 'HoldButtonRef'],
-        shots: ['button-special'],
     },
     {
         slug: 'slide-button',
@@ -449,6 +440,5 @@ export const BUTTONS: ComponentDoc[] = [
 />`,
         }],
         types: ['SlideButtonProps', 'SlideButtonRef'],
-        shots: ['button-special'],
     },
 ];

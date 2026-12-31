@@ -45,7 +45,6 @@ export const FORMS: ComponentDoc[] = [
             },
         ],
         types: ['EATextInputProps', 'InputVariant'],
-        shots: ['input-variants', 'forms-controls'],
     },
     {
         slug: 'select',
@@ -64,7 +63,6 @@ export const FORMS: ComponentDoc[] = [
             'Accesible: estado abierto, valor y opciones marcadas',
         ],
         imports: ['Select', 'SelectRef'],
-        shots: ['select', 'select-open'],
         examples: [
             {
                 title: 'Con options, búsqueda y grupos',
@@ -131,7 +129,6 @@ export const FORMS: ComponentDoc[] = [
             'En formularios: Control con isSlider',
         ],
         imports: ['Slider', 'SliderRef'],
-        shots: ['slider'],
         variants: [
             { name: 'default', description: 'Tirador blanco con sombra (por defecto)' },
             { name: 'filled', description: 'Tirador del color del relleno' },
@@ -204,7 +201,6 @@ export const FORMS: ComponentDoc[] = [
             'Lista en un menú flotante o debajo del campo (listType="absolute")',
         ],
         imports: ['SearchInput'],
-        shots: ['misc-2'],
         examples: [
             {
                 title: 'Local',
@@ -253,7 +249,6 @@ export const FORMS: ComponentDoc[] = [
 <Switch label="Grande" scale={1.3} colorScheme="success" value={notif} onValueChange={setNotif} />`,
         }],
         types: ['EACheckBoxProps', 'EARadioProps', 'EASwitchProps'],
-        shots: ['forms-controls'],
     },
     {
         slug: 'date-picker',
@@ -291,7 +286,6 @@ export const FORMS: ComponentDoc[] = [
         ],
         types: ['DatePickerType', 'DateDetailsType', 'DisabledDate'],
         functions: ['formatDate', 'formatDateWith', 'parseDate', 'toDateDetails', 'getDeviceLocaleInfo'],
-        shots: ['date-picker-open', 'date-picker'],
     },
     {
         slug: 'form',
@@ -360,7 +354,6 @@ const total = form.useListener(v => v.cantidad * v.precio);`,
         ],
         types: ['InputValidation', 'FormGroupRef', 'InputFormParams'],
         functions: ['useFormControl', 'useFormGroup', 'ListenerForm'],
-        shots: ['form'],
     },
     {
         slug: 'label',

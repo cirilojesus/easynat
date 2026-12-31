@@ -1,8 +1,9 @@
-import { Animated, Pressable } from "react-native";
+import { Animated, Dimensions, Pressable } from "react-native";
 import RootSiblings from "react-native-root-siblings";
 import { Box, EABoxProps } from "./Box";
 import { COLOR_SCHEME } from "./theme";
 import { useThemeProps } from "./utils/useThemeProps";
+import { isWideWeb } from "./utils/pointer";
 
 export type EAAlertProps = EABoxProps & { colorScheme?: COLOR_SCHEME };
 
@@ -25,6 +26,7 @@ let animate: (value: 1 | 0, callBack?: () => void) => void = () => { }
  */
 export const showAlert = (message: string, colorScheme: COLOR_SCHEME, props?: EABoxProps, duration = 3000) => {
     if (currentAlert) animate(0)
+    const wide = isWideWeb(Dimensions.get('window').width);
     let opacity = new Animated.Value(0);
 
     animate = (value, callBack) => {
@@ -61,11 +63,12 @@ export const showAlert = (message: string, colorScheme: COLOR_SCHEME, props?: EA
                         alignSelf: "center",
                         zIndex: 10000,
                     },
+                    wide && { width: 420, top: 16, left: 0, right: 0, marginHorizontal: 'auto' },
                     { opacity },
                 ]}
                 onPress={hideAlert}
             >
-                <AlertContent message={message} colorScheme={colorScheme} variant={colorScheme} {...props} />
+                <AlertContent message={message} colorScheme={colorScheme} variant={colorScheme} {...(wide ? { rounded: 2 } : null)} {...props} />
             </AnimatedPressable>
         );
         animate(1)

@@ -18,8 +18,7 @@
     ],
     "headers": [
       { "source": "/_next/static/**", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
-      { "source": "/demos/app.*.js", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
-      { "source": "/shots/**", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] }
+      { "source": "/demos/app.*.js", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] }
     ]
   }
 }

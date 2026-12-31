@@ -11,6 +11,7 @@ import { Label } from "./Label";
 import { useThemeProps } from "./utils/useThemeProps";
 import { libT } from "./utils/translate";
 import { withAlpha } from "./utils/helpers";
+import { hasMouse } from "./utils/pointer";
 const SelectItem = () => null;
 const SELECT_SIZES = {
     sm: { p: 1.5, _text: { fontSize: 12 }, _label: { fontSize: 12 } },
@@ -36,7 +37,8 @@ const sameOption = (a, b) => a === b || (a.value === b.value && a.label === b.la
     && a.description === b.description && a.disabled === b.disabled && a.group === b.group && a.icon === b.icon);
 const OptionRow = React.memo(({ option: o, itemProps, isSelected, disabled, multiple, look, onPick }) => {
     const { _option, _selected, _check, selectedBg } = look;
-    return (<Pressable p={3} px={4} flexDir="row" alignItems="center" gap={3} borderBottomWidth={1} borderBottomColor="light.100" bg={isSelected && !multiple ? selectedBg : undefined} onPress={() => onPick(o)} _pressed={{ opacity: 0.5 }} accessibilityRole={multiple ? 'checkbox' : 'button'} accessibilityState={{ selected: isSelected, checked: multiple ? isSelected : undefined, disabled }} {..._option} {...itemProps} disabled={disabled} {...(itemProps.onPress ? { onPress: (e) => onPick(o, itemProps.onPress, e) } : {})} {...(isSelected ? _selected : {})}>
+    const [hovered, setHovered] = useState(false);
+    return (<Pressable p={3} px={4} flexDir="row" alignItems="center" gap={3} borderBottomWidth={1} borderBottomColor="light.100" bg={(isSelected && !multiple) || hovered ? selectedBg : undefined} onHoverIn={() => setHovered(true)} onHoverOut={() => setHovered(false)} onPress={() => onPick(o)} _pressed={{ opacity: 0.5 }} accessibilityRole={multiple ? 'checkbox' : 'button'} accessibilityState={{ selected: isSelected, checked: multiple ? isSelected : undefined, disabled }} {..._option} {...itemProps} disabled={disabled} {...(itemProps.onPress ? { onPress: (e) => onPick(o, itemProps.onPress, e) } : {})} {...(isSelected ? _selected : {})}>
             {o.icon}
             <Box flex={1} minW={0}>
                 <Text {..._option?._text} {...itemProps._text} {...(isSelected ? _selected?._text : null)}>{o.label}</Text>
@@ -49,6 +51,8 @@ const OptionRow = React.memo(({ option: o, itemProps, isSelected, disabled, mult
 export const Select = forwardRef((props, ref) => {
     const modal = useRef(null);
     const labelRef = useRef(null);
+    const fieldNode = useRef(null);
+    const listRef = useRef(null);
     const [fieldHeight, setFieldHeight] = useState(0);
     const [open, setOpen] = useState(false);
     const [query, setQuery] = useState('');
@@ -82,6 +86,31 @@ export const Select = forwardRef((props, ref) => {
         else
             onChange?.(next, next == null ? undefined : byValue.get(next));
     };
+    const popover = hasMouse();
+    useEffect(() => {
+        if (!open || !popover)
+            return;
+        const page = globalThis;
+        const items = () => Array.from(listRef.current?.getScrollableNode?.()?.querySelectorAll('[role="button"], [role="checkbox"]') ?? [])
+            .filter((el) => el.getAttribute('aria-disabled') !== 'true');
+        const onKey = (e) => {
+            if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')
+                return;
+            const els = items(), i = els.indexOf(page.document.activeElement);
+            if (!els.length)
+                return;
+            e.preventDefault();
+            els[i < 0 ? 0 : Math.max(0, Math.min(els.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)))].focus();
+        };
+        page.addEventListener('keydown', onKey);
+        const timer = setTimeout(() => {
+            if (searchable)
+                return;
+            const els = items();
+            (els.find(el => el.getAttribute('aria-selected') === 'true') ?? els[0])?.focus();
+        }, 60);
+        return () => { clearTimeout(timer); page.removeEventListener('keydown', onKey); };
+    }, [open, popover, searchable]);
     const openMenu = () => { Keyboard.dismiss(); setOpen(true); modal.current?.open(); };
     const closeMenu = () => { setOpen(false); modal.current?.close(); };
     const clear = () => emit(multiple ? [] : null);
@@ -128,11 +157,12 @@ export const Select = forwardRef((props, ref) => {
         return out;
     }, [all, query]);
     const shownValue = renderValue ? renderValue(selected) : selected.map(o => o.label).join(', ');
-    const panelTitle = title === false ? null : title ?? label;
+    const panelTitle = title === false ? null : title ?? (popover ? null : label);
     const borderColor = isInvalid ? 'danger.100' : open ? 'primary.100' : pressableProps.borderColor ?? 'light.100';
     return (<Box {..._containerStyle}>
             {label && <Label ref={labelRef} isFloat={isFloat} isRequired={isRequired} fieldHeight={fieldHeight} {..._label}>{label}</Label>}
             <Pressable flexDir="row" alignItems="center" gap={1} p={2} borderWidth={1} _pressed={{ opacity: .5 }} rounded={1} accessibilityRole="button" accessibilityLabel={label ?? placeholder} accessibilityState={{ expanded: open, disabled: !!pressableProps.disabled }} accessibilityValue={hasValue ? { text: selected.map(o => String(o.label)).join(', ') } : undefined} {...pressableProps} borderColor={borderColor} onLayout={e => {
+            fieldNode.current = e.nativeEvent.target;
             setFieldHeight(e.nativeEvent.layout.height);
             pressableProps.onLayout?.(e);
         }} onPress={e => { openMenu(); pressableProps.onPress?.(e); }}>
@@ -150,13 +180,14 @@ export const Select = forwardRef((props, ref) => {
             </Pressable>
             <Modal ref={modal} header={{
             children: (<Box w="100%" gap={2}>
-                            <Box height={1} mx="auto" w={40} rounded={4} bg="muted.100"/>
+                            {!popover && <Box height={1} mx="auto" w={40} rounded={4} bg="muted.100"/>}
                             {panelTitle ? <Text variant="title" px={2}>{panelTitle}</Text> : null}
-                            {searchable && (<Input value={query} onChangeText={setQuery} placeholder={searchPlaceholder ?? libT('search')} variant="filled" autoCorrect={false} iconLeft={<Icon name="search" size={16} ml={3} color="text.subtle"/>} {..._search}/>)}
+                            {searchable && (<Input value={query} onChangeText={setQuery} placeholder={searchPlaceholder ?? libT('search')} variant="filled" autoFocus={popover} autoCorrect={false} iconLeft={<Icon name="search" size={16} ml={3} color="text.subtle"/>} {..._search}/>)}
                         </Box>),
-            px: 4, pt: 2, pb: 2,
-        }} _contentStyle={{ h: "auto", maxH: "90%", roundedTop: 40, ..._menu }} buttonClose={false} onOpen={() => { setOpen(true); onOpen?.(); }} onClose={() => setOpen(false)} afterClose={() => { setOpen(false); setQuery(''); onClose?.(); }}>
-                <FlatList data={rows} initialNumToRender={20} windowSize={10} keyboardShouldPersistTaps="handled" keyExtractor={(r, index) => (r.type === 'group' ? `g:${r.title}` : `o:${String(r.option.value ?? index)}`)} ListEmptyComponent={<Text textAlign="center" color="text.subtle" p={6}>{emptyText ?? libT('noResults')}</Text>} extraData={rowsVersion} renderItem={({ item: row }) => {
+            ...(popover ? (panelTitle || searchable ? { p: 2 } : {}) : { px: 4, pt: 2, pb: 2 }),
+        }} anchor={fieldNode} _contentStyle={popover ? { h: "auto", rounded: 2, ..._menu } : { h: "auto", maxH: "90%", roundedTop: 40, ..._menu }} buttonClose={false} onOpen={() => { setOpen(true); onOpen?.(); }} onClose={() => setOpen(false)} afterClose={() => { setOpen(false); setQuery(''); if (popover)
+        fieldNode.current?.focus?.(); onClose?.(); }}>
+                <FlatList ref={listRef} style={popover ? { maxHeight: 300 } : undefined} data={rows} initialNumToRender={20} windowSize={10} keyboardShouldPersistTaps="handled" keyExtractor={(r, index) => (r.type === 'group' ? `g:${r.title}` : `o:${String(r.option.value ?? index)}`)} ListEmptyComponent={<Text textAlign="center" color="text.subtle" p={6}>{emptyText ?? libT('noResults')}</Text>} extraData={rowsVersion} renderItem={({ item: row }) => {
             if (row.type === 'group') {
                 return <Text variant="overline" px={4} pt={3} pb={1} {..._group}>{row.title}</Text>;
             }

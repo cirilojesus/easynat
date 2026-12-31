@@ -266,6 +266,17 @@ const textos = t => t.root.findAll(n => n.type === 'Text').map(n => n.children.f
     assert.equal(flat(clip(t).props.style).height, 60);
     assert.equal(visible(t).props.numberOfLines, 3, 'y vuelve a llevar los …');
     assert.deepEqual(toggles, [true, false]);
+    // web: sin onTextLayout, por el alto del texto con y sin límite
+    RN.Platform.OS = 'web';
+    t = await render(h(ReadMore, { triggerPlacement: 'inline' }, 'Texto'));
+    const ocultas = t.root.findAll(n => n.type === 'Text' && n.props['aria-hidden']);
+    const alto = (n, height) => act(async () => n.props.onLayout({ nativeEvent: { layout: { height } } }));
+    assert.deepEqual(ocultas.map(n => n.props.numberOfLines), [undefined, 3]);
+    await alto(ocultas[0], 60); await alto(ocultas[1], 60);
+    assert.ok(!enlace(t), 'web: cabe, sin enlace');
+    await alto(ocultas[0], 120);
+    assert.ok(textos(t).includes('Leer más') && enlace(t), 'web: no cabe, enlace debajo');
+    RN.Platform.OS = 'android';
     // fade: degradado y sin …
     t = await render(h(ReadMore, { fade: true, numberOfLines: 2 }, 'Texto'));
     await lineas(t, 5);

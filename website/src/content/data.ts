@@ -56,7 +56,6 @@ rowStyle={fila => (fila.seccion ? { bg: 'light.50' } : undefined)}`,
             },
         ],
         types: ['TableProps', 'TableColumn', 'TableColumnGroup', 'TableSort'],
-        shots: ['table'],
     },
     {
         slug: 'filter',
@@ -95,7 +94,6 @@ rowStyle={fila => (fila.seccion ? { bg: 'light.50' } : undefined)}`,
         ],
         types: ['FilterProps', 'FilterField', 'FilterFieldType', 'FilterRef'],
         functions: ['filterData', 'cleanFilters', 'filterCount'],
-        shots: ['filter-list'],
     },
     {
         slug: 'async-list',
@@ -145,7 +143,6 @@ const total = pedidos.use(s => s.total);`,
         ],
         types: ['AsyncListProps', 'ListStoreOptions', 'ListStore', 'ListFetchArgs', 'ListState'],
         functions: ['useListStore'],
-        shots: ['filter-list'],
     },
     {
         slug: 'chart',
@@ -187,7 +184,6 @@ const total = pedidos.use(s => s.total);`,
         ],
         types: ['ChartProps', 'ChartBaseProps', 'CartesianChartProps', 'LineChartProps', 'BarChartProps', 'PieChartProps', 'ProgressRingProps', 'ChartSeries', 'ChartReferenceLine'],
         functions: ['compactNumber'],
-        shots: ['charts-1', 'charts-2'],
     },
 ];
 
@@ -227,7 +223,6 @@ htmlToText(html, { lineBreaks: true });                          // con saltos d
         ],
         types: ['EARenderHTMLProps', 'RenderHTMLOptions', 'HtmlTagsStyles', 'HtmlRenderer'],
         functions: ['htmlToText', 'parseHTML', 'renderHTML', 'decodeHtmlEntities', 'resolveUrl'],
-        shots: ['render-html'],
     },
     {
         slug: 'rich-text-editor',
@@ -271,7 +266,6 @@ htmlToText(html, { lineBreaks: true });                          // con saltos d
         ],
         types: ['RichTextEditorProps', 'RichTextEditorRef', 'RichEditorState', 'RichToolbarAction', 'RichMention'],
         functions: ['DEFAULT_TOOLBAR'],
-        shots: ['rich-text'],
     },
     {
         slug: 'read-more',
@@ -289,7 +283,6 @@ htmlToText(html, { lineBreaks: true });                          // con saltos d
             'readMoreText / readLessText (por defecto en el idioma actual), showLess, controlado con expanded + onToggle',
         ],
         imports: ['ReadMore', 'Text'],
-        shots: ['read-more'],
         examples: [
             {
                 title: 'Texto',
@@ -341,7 +334,6 @@ export const MEDIA: ComponentDoc[] = [
         }],
         types: ['ImageViewerProps', 'ImageViewerItem', 'ImageViewerRef'],
         functions: ['openImageViewer'],
-        shots: ['image-viewer'],
     },
     {
         slug: 'image-editor',
@@ -372,7 +364,6 @@ if (r) await subir(r.base64);            // { dataUri, base64, mimeType, width, 
         }],
         types: ['ImageEditorProps', 'ImageEditorRef', 'ImageEditorResult', 'ImageEditorTool', 'ImageEditorAdjust', 'ImageEditorFilter', 'ImageEditorSticker', 'ImageEditorFont'],
         functions: ['openImageEditor', 'IMAGE_EDITOR_TOOLS', 'IMAGE_EDITOR_FONTS', 'IMAGE_EDITOR_ADJUSTMENTS', 'IMAGE_EDITOR_FILTERS'],
-        shots: ['image-editor-1', 'image-editor-2'],
     },
     {
         slug: 'pdf-viewer',
@@ -420,7 +411,6 @@ const doc = await pdfjsLib.getDocument({ data: bytes, isEvalSupported: false }).
         ],
         types: ['PDFViewerProps', 'PDFViewerRef', 'PDFSource', 'PDFViewerError'],
         functions: ['openPDFViewer', 'getPdfJs', 'registerPdfJs', 'PDFJS_VERSION'],
-        shots: ['pdf'],
     },
     {
         slug: 'watermark',
@@ -438,7 +428,6 @@ const doc = await pdfjsLib.getDocument({ data: bytes, isEvalSupported: false }).
         ],
         imports: ['watermarkImage'],
         requires: 'react-native-webview',
-        shots: ['watermark'],
         examples: [
             {
                 title: 'Usuario y fecha en la esquina',

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { FadeOut } from "./utils/shared";
 import { useThemeProps } from "./utils/useThemeProps";
@@ -15,15 +15,17 @@ export const ReadMore = (rawProps) => {
     const [internal, setInternal] = useState(!!defaultExpanded);
     const expanded = controlled ?? internal;
     const isText = (typeof children === 'string' || typeof children === 'number') && maxHeight == null;
-    const inline = triggerPlacement === 'inline' && isText;
+    const byHeight = isText && Platform.OS === 'web';
+    const inline = triggerPlacement === 'inline' && isText && !byHeight;
     const align = triggerAlign ?? (triggerPlacement === 'overlay' ? 'center' : 'left');
     const fadeGradient = useRef(`readMoreFade${fadeId++}`).current;
     const [fullH, setFullH] = useState(null);
     const [lines, setLines] = useState(null);
-    const collapsedH = isText
+    const [limitedH, setLimitedH] = useState(null);
+    const collapsedH = byHeight ? limitedH : isText
         ? (lines && lines.length >= numberOfLines ? lines[numberOfLines - 1].y + lines[numberOfLines - 1].height : null)
         : maxHeight ?? null;
-    const overflows = collapsed != null || (isText
+    const overflows = collapsed != null || (isText && !byHeight
         ? !!lines && lines.length > numberOfLines
         : fullH != null && collapsedH != null && fullH > collapsedH + 1);
     const height = useSharedValue(collapsedH ?? 0);
@@ -62,7 +64,7 @@ export const ReadMore = (rawProps) => {
     };
     const moreText = readMoreText ?? libT('readMore');
     const lessText = readLessText ?? libT('readLess');
-    const measureCopy = isText && (<Text {...textProps} aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none" style={[textProps.style, { position: 'absolute', left: 0, right: 0, top: 0, opacity: 0 }]} onTextLayout={e => {
+    const measure = (limit) => (<Text {...textProps} numberOfLines={limit} aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none" style={[textProps.style, { position: 'absolute', left: 0, right: 0, top: 0, opacity: 0 }]} onLayout={byHeight ? e => (limit ? setLimitedH : setFullH)(Math.round(e.nativeEvent.layout.height)) : undefined} onTextLayout={byHeight ? undefined : e => {
             const ls = e.nativeEvent.lines;
             const last = ls[ls.length - 1];
             setLines(prev => prev && prev.length === ls.length && prev[prev.length - 1]?.y === last?.y ? prev : ls);
@@ -71,6 +73,7 @@ export const ReadMore = (rawProps) => {
         }}>
             {children}
         </Text>);
+    const measureCopy = isText && <>{measure()}{byHeight && measure(numberOfLines)}</>;
     if (inline) {
         const link = (label) => (<Text color="primary.100" fontWeight="600" {..._readMore} onPress={toggle} accessibilityRole="button">{label}</Text>);
         let content = children;
@@ -102,7 +105,7 @@ export const ReadMore = (rawProps) => {
             </Pressable>);
     };
     const content = isText
-        ? <Text {...textProps} numberOfLines={(!lines || (!expanded && settled && !fade)) ? numberOfLines : undefined}>{children}</Text>
+        ? <Text {...textProps} numberOfLines={((byHeight ? !overflows : !lines) || (!expanded && settled && !fade)) ? numberOfLines : undefined}>{children}</Text>
         : <View onLayout={e => { const h = Math.round(e.nativeEvent.layout.height); setFullH(prev => (prev === h ? prev : h)); }}>{children}</View>;
     const measured = overflows && fullH != null && collapsedH != null;
     const clip = collapsed != null

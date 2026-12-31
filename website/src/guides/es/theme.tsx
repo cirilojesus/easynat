@@ -2,7 +2,7 @@ import { H2 } from '@/components/H2';
 import { CodeBlock } from '@/components/CodeBlock';
 import { FunctionDoc } from '@/components/FunctionDoc';
 import { getFunction } from '@/lib/api';
-import { Shots } from '@/components/Shot';
+import { Demo } from '@/components/Demo';
 
 export const meta = {
     title: 'Tema, modo oscuro y variantes',
@@ -143,7 +143,7 @@ const { mode, setting, setMode, toggleTheme } = useTheme();
 const { theme, mode } = useTheme();
 <StatusBar barStyle={mode === 'dark' ? 'light-content' : 'dark-content'} />
 <Icon color={theme.colors['text.muted']} … />`} />
-                <Shots names={['dark-buttons', 'dark-box', 'dark-forms', 'dark-charts', 'dark-table', 'dark-modal']} alt="Componentes de easynat en modo oscuro" />
+                <Demo slug="theme-provider" name="ThemeProvider" />
                 <div className="overflow-x-auto rounded-xl border border-border">
                     <table className="w-full min-w-[520px] text-sm">
                         <thead className="bg-surface text-left text-xs uppercase text-muted">

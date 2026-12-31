@@ -1,5 +1,15 @@
 # Cambios
 
+## Próxima versión
+
+- **ReadMore en web:** con un texto, el enlace «Leer más» no salía nunca. Ahora sí; `triggerPlacement="inline"` en web se pone debajo.
+- **Web con ratón:** Select y DatePicker se abren como un desplegable junto a su campo (debajo o, si no cabe, encima), no como
+  una hoja desde abajo. El Select se maneja con las flechas y Enter. Los Tooltip se abren al pasar el ratón por encima.
+- **Web en pantallas anchas (640 px o más):** los Modal salen centrados, con 560 px de ancho como
+  máximo y el alto de su contenido, y los avisos de
+  `showAlert` no ocupan todo el ancho. Se cambia como siempre, con `_contentStyle` y `animationType`.
+- En iOS, Android y el navegador del móvil no cambia nada de esto.
+
 ## 1.0.0
 
 La primera versión publicada de easynat.

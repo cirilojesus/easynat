@@ -14,6 +14,7 @@ import { Menu } from "./Menu";
 import { Label, LabelRef } from "./Label";
 import { useThemeProps } from "./utils/useThemeProps";
 import { libT } from "./utils/translate";
+import { hasMouse } from "./utils/pointer";
 
 export type DateDetailsType = {
     year: number | null;
@@ -554,6 +555,7 @@ export function DatePicker(rawProps: DatePickerType) {
     // Poco alto (móvil girado): el calendario va a la derecha y lo demás a la izquierda, y las listas se acortan
     const window = useWindowDimensions();
     const insets = useSafeAreaInsets();
+    const fieldNode = useRef<any>(null);
     const compact = window.width > window.height && window.height < 560;
     const listHeight = Math.max(ITEM_HEIGHT * 2, Math.min(365, window.height - insets.top - insets.bottom - 110));
 
@@ -823,6 +825,7 @@ export function DatePicker(rawProps: DatePickerType) {
                 alignItems="center"
                 {...pressableProps}
                 onLayout={e => {
+                    fieldNode.current = (e.nativeEvent as any).target;
                     setFieldHeight(e.nativeEvent.layout.height);
                     pressableProps.onLayout?.(e);
                 }}
@@ -967,7 +970,9 @@ export function DatePicker(rawProps: DatePickerType) {
                 </View>
                 : field}
 
-            <Modal ref={modal} _contentStyle={{ h: "auto", roundedTop: 40 }} buttonClose={false}>
+            {/* Con ratón (web), junto al campo */}
+            <Modal ref={modal} anchor={fieldNode} anchorWidth={compact && fullPicker ? 640 : 340}
+                _contentStyle={hasMouse() ? { h: "auto", rounded: 2 } : { h: "auto", roundedTop: 40 }} buttonClose={false}>
 
                 {fullPicker && (compact
                     ? <Box flexDir="row" flexShrink={1}>

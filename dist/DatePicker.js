@@ -13,6 +13,7 @@ import { Menu } from "./Menu";
 import { Label } from "./Label";
 import { useThemeProps } from "./utils/useThemeProps";
 import { libT } from "./utils/translate";
+import { hasMouse } from "./utils/pointer";
 const formatters = new Map();
 const cached = (key, create) => {
     let f = formatters.get(key);
@@ -252,6 +253,7 @@ export function DatePicker(rawProps) {
     const setPart = (k, v) => setState(s => ({ ...s, [k]: v }));
     const window = useWindowDimensions();
     const insets = useSafeAreaInsets();
+    const fieldNode = useRef(null);
     const compact = window.width > window.height && window.height < 560;
     const listHeight = Math.max(ITEM_HEIGHT * 2, Math.min(365, window.height - insets.top - insets.bottom - 110));
     const modal = useRef(null);
@@ -453,6 +455,7 @@ export function DatePicker(rawProps) {
     const prevMonth = new Date(year, month - 1, 1);
     const nextMonth = new Date(year, month + 1, 1);
     const field = (<Pressable _pressed={{ opacity: 0.7 }} borderWidth={1} borderColor="light.100" rounded={1} py={2} px={3} flexDir="row" justifyContent={'space-between'} alignItems="center" {...pressableProps} onLayout={e => {
+            fieldNode.current = e.nativeEvent.target;
             setFieldHeight(e.nativeEvent.layout.height);
             pressableProps.onLayout?.(e);
         }} onPress={e => {
@@ -494,7 +497,8 @@ export function DatePicker(rawProps) {
                 </View>
             : field}
 
-            <Modal ref={modal} _contentStyle={{ h: "auto", roundedTop: 40 }} buttonClose={false}>
+            
+            <Modal ref={modal} anchor={fieldNode} anchorWidth={compact && fullPicker ? 640 : 340} _contentStyle={hasMouse() ? { h: "auto", rounded: 2 } : { h: "auto", roundedTop: 40 }} buttonClose={false}>
 
                 {fullPicker && (compact
             ? <Box flexDir="row" flexShrink={1}>

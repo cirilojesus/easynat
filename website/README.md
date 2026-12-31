@@ -43,24 +43,17 @@ Están en `src/content/demos.ts`, por componente:
 | Descripción, ejemplos y variantes de cada componente | `src/content/*.ts` (un objeto por componente) |
 | Guías (instalación, props de estilo, tema, idiomas) | `src/guides/{en,es}/*.tsx` |
 | Páginas que comparten los dos idiomas (componente, funciones, tipos, galería) | `src/views/*.tsx` |
-| Capturas | `public/shots/*.png`, sacadas de la app de pruebas (`.playground`) en modo captura |
+| Ejemplos en marcha (código y vista previa) | `src/content/demos.ts`, uno por componente. Ver «Ejemplos en vivo» |
 | Descripción de las props sin comentario en el código | `src/lib/common-props.ts` (las que se repiten: `variant`, `size`, `_text`…) |
 
 ### Añadir un componente
 
 1. Un objeto más en el archivo de su categoría de `src/content/`: `slug`, `name`, `summary`, `description`, `features`, `examples`
    y `types` (los nombres de sus tipos de props, tal como se exportan).
-2. Si tiene captura, el nombre del archivo en `shots`.
+2. Su ejemplo en `src/content/demos.ts`, con el mismo `slug`, y `npm run demos`.
 3. Su traducción en `src/i18n/en/content.json` (`npm run i18n`).
 
 La página, el menú, la galería y el sitemap salen solos.
-
-### Rehacer las capturas
-
-La app de pruebas tiene un modo captura: con `EXPO_PUBLIC_MENU_CHECK=shots` pregunta cada medio segundo a
-`http://10.0.2.2:8099/shot.json` (el ordenador, visto desde el emulador de Android) qué demo enseñar, a qué altura y si
-lanzar una acción (abrir el visor, el editor, un spinner…). Así se cambia de pantalla sin recompilar. Ver
-`.playground/ShotHost.tsx`.
 
 ## Google (Search Console)
 

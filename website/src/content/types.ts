@@ -46,8 +46,6 @@ export type ComponentDoc = {
     functions?: string[];
     /** Dependencia opcional que necesita */
     requires?: string;
-    /** Capturas en /public/shots (sin extensión) */
-    shots?: string[];
     /** Variantes por defecto (nombre: descripción) */
     variants?: { name: string; description: string }[];
     /** Algo importante que hay que saber */

@@ -29,7 +29,6 @@ export function Header({ lang }: { lang: Lang }) {
                     <Link href={href(lang, '/docs')} className="hover:text-foreground">{ui.docs}</Link>
                     <Link href={href(lang, '/docs/components')} className="hover:text-foreground">{ui.components}</Link>
                     <Link href={href(lang, '/gallery')} className="hidden hover:text-foreground sm:inline">{ui.gallery}</Link>
-                    <Link href={href(lang, '/docs/api')} className="hidden hover:text-foreground sm:inline">{ui.functions}</Link>
                 </nav>
                 <div className="ml-auto flex items-center gap-3 sm:gap-4">
                     <LangSwitch />

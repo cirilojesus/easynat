@@ -39,7 +39,7 @@ export type EATooltipProps = PlatformProps<EATooltipProps> & Omit<ViewProps, 'ch
      * con overflow: 'hidden' o un hermano de un contenedor superior con más zIndex
      */
     mode?: 'portal' | 'absolute';
-    /** Cómo se abre con un elemento como children: 'press' (tocar, por defecto) o 'longPress' (mantener pulsado) */
+    /** Cómo se abre con un elemento como children: 'press' (tocar, por defecto) o 'longPress' (mantener pulsado). En web con ratón, además, al pasar por encima */
     openOn?: 'press' | 'longPress';
     /** Se cierra solo tras estos ms (0: no se cierra solo). Por defecto 3000 */
     duration?: number;
@@ -124,7 +124,7 @@ export declare const Tooltip: React.ForwardRefExoticComponent<PlatformProps<EATo
      * con overflow: 'hidden' o un hermano de un contenedor superior con más zIndex
      */
     mode?: "portal" | "absolute";
-    /** Cómo se abre con un elemento como children: 'press' (tocar, por defecto) o 'longPress' (mantener pulsado) */
+    /** Cómo se abre con un elemento como children: 'press' (tocar, por defecto) o 'longPress' (mantener pulsado). En web con ratón, además, al pasar por encima */
     openOn?: "press" | "longPress";
     /** Se cierra solo tras estos ms (0: no se cierra solo). Por defecto 3000 */
     duration?: number;

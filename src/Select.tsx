@@ -11,6 +11,7 @@ import { Label, LabelRef } from "./Label";
 import { useThemeProps } from "./utils/useThemeProps";
 import { libT } from "./utils/translate";
 import { withAlpha } from "./utils/helpers";
+import { hasMouse } from "./utils/pointer";
 
 export type SelectValue = string | number;
 
@@ -123,6 +124,8 @@ type OptionRowProps = {
 // Una opción de la lista. Memorizada: al marcar una, solo se repintan las que cambian (con miles de opciones se nota)
 const OptionRow = React.memo(({ option: o, itemProps, isSelected, disabled, multiple, look, onPick }: OptionRowProps) => {
     const { _option, _selected, _check, selectedBg } = look;
+    // Solo llega con ratón (en web)
+    const [hovered, setHovered] = useState(false);
     return (
         <Pressable
             p={3}
@@ -132,7 +135,9 @@ const OptionRow = React.memo(({ option: o, itemProps, isSelected, disabled, mult
             gap={3}
             borderBottomWidth={1}
             borderBottomColor="light.100"
-            bg={isSelected && !multiple ? selectedBg : undefined}
+            bg={(isSelected && !multiple) || hovered ? selectedBg : undefined}
+            onHoverIn={() => setHovered(true)}
+            onHoverOut={() => setHovered(false)}
             onPress={() => onPick(o)}
             _pressed={{ opacity: 0.5 }}
             accessibilityRole={multiple ? 'checkbox' : 'button'}
@@ -160,6 +165,8 @@ const OptionRow = React.memo(({ option: o, itemProps, isSelected, disabled, mult
 export const Select = forwardRef<SelectRef, EASelectProps>((props, ref) => {
     const modal = useRef<EAModalRef>(null);
     const labelRef = useRef<LabelRef>(null);
+    const fieldNode = useRef<any>(null);
+    const listRef = useRef<any>(null);
     const [fieldHeight, setFieldHeight] = useState(0);
     const [open, setOpen] = useState(false);
     const [query, setQuery] = useState('');
@@ -209,6 +216,29 @@ export const Select = forwardRef<SelectRef, EASelectProps>((props, ref) => {
         } else onChange?.(next, next == null ? undefined : byValue.get(next as SelectValue));
     };
 
+    // Con ratón (web) es un desplegable junto al campo, y se maneja también con las flechas del teclado
+    const popover = hasMouse();
+    useEffect(() => {
+        if (!open || !popover) return;
+        const page = globalThis as any;
+        const items = (): any[] => Array.from(listRef.current?.getScrollableNode?.()?.querySelectorAll('[role="button"], [role="checkbox"]') ?? [])
+            .filter((el: any) => el.getAttribute('aria-disabled') !== 'true');
+        const onKey = (e: any) => {
+            if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+            const els = items(), i = els.indexOf(page.document.activeElement);
+            if (!els.length) return;
+            e.preventDefault();
+            els[i < 0 ? 0 : Math.max(0, Math.min(els.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)))].focus();
+        };
+        page.addEventListener('keydown', onKey);
+        const timer = setTimeout(() => {
+            if (searchable) return;
+            const els = items();
+            (els.find(el => el.getAttribute('aria-selected') === 'true') ?? els[0])?.focus();
+        }, 60);
+        return () => { clearTimeout(timer); page.removeEventListener('keydown', onKey); };
+    }, [open, popover, searchable]);
+
     const openMenu = () => { Keyboard.dismiss(); setOpen(true); modal.current?.open(); };
     // Cerrado en cuanto se pide (el label baja, el borde y la flecha vuelven); afterClose lo confirma sea cual sea la vía
     const closeMenu = () => { setOpen(false); modal.current?.close(); };
@@ -252,7 +282,8 @@ export const Select = forwardRef<SelectRef, EASelectProps>((props, ref) => {
     }, [all, query]);
 
     const shownValue = renderValue ? renderValue(selected) : selected.map(o => o.label).join(', ');
-    const panelTitle = title === false ? null : title ?? label;
+    // En el desplegable, el label ya se ve justo al lado
+    const panelTitle = title === false ? null : title ?? (popover ? null : label);
     const borderColor = isInvalid ? 'danger.100' : open ? 'primary.100' : pressableProps.borderColor ?? 'light.100';
 
     return (
@@ -273,6 +304,7 @@ export const Select = forwardRef<SelectRef, EASelectProps>((props, ref) => {
                 {...pressableProps}
                 borderColor={borderColor}
                 onLayout={e => {
+                    fieldNode.current = (e.nativeEvent as any).target;
                     setFieldHeight(e.nativeEvent.layout.height);
                     pressableProps.onLayout?.(e);
                 }}
@@ -298,7 +330,7 @@ export const Select = forwardRef<SelectRef, EASelectProps>((props, ref) => {
                 header={{
                     children: (
                         <Box w="100%" gap={2}>
-                            <Box height={1} mx="auto" w={40} rounded={4} bg="muted.100" />
+                            {!popover && <Box height={1} mx="auto" w={40} rounded={4} bg="muted.100" />}
                             {panelTitle ? <Text variant="title" px={2}>{panelTitle}</Text> : null}
                             {searchable && (
                                 <Input
@@ -306,6 +338,7 @@ export const Select = forwardRef<SelectRef, EASelectProps>((props, ref) => {
                                     onChangeText={setQuery}
                                     placeholder={searchPlaceholder ?? libT('search')}
                                     variant="filled"
+                                    autoFocus={popover}
                                     autoCorrect={false}
                                     iconLeft={<Icon name="search" size={16} ml={3} color="text.subtle" />}
                                     {..._search}
@@ -313,16 +346,19 @@ export const Select = forwardRef<SelectRef, EASelectProps>((props, ref) => {
                             )}
                         </Box>
                     ),
-                    px: 4, pt: 2, pb: 2,
+                    ...(popover ? (panelTitle || searchable ? { p: 2 } : {}) : { px: 4, pt: 2, pb: 2 }),
                 }}
-                _contentStyle={{ h: "auto", maxH: "90%", roundedTop: 40, ..._menu }}
+                anchor={fieldNode}
+                _contentStyle={popover ? { h: "auto", rounded: 2, ..._menu } : { h: "auto", maxH: "90%", roundedTop: 40, ..._menu }}
                 buttonClose={false}
                 onOpen={() => { setOpen(true); onOpen?.(); }}
                 // El Modal solo avisa con onClose si lo cierra el usuario (atrás, fuera); afterClose llega siempre
                 onClose={() => setOpen(false)}
-                afterClose={() => { setOpen(false); setQuery(''); onClose?.(); }}
+                afterClose={() => { setOpen(false); setQuery(''); if (popover) fieldNode.current?.focus?.(); onClose?.(); }}
             >
                 <FlatList
+                    ref={listRef}
+                    style={popover ? { maxHeight: 300 } : undefined}
                     data={rows}
                     initialNumToRender={20}
                     windowSize={10}

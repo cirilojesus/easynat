@@ -21,6 +21,7 @@ import {
     useWindowDimensions,
     ViewStyle,
     Keyboard,
+    LayoutChangeEvent,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Portal } from "./Portal";
@@ -32,6 +33,7 @@ import { Button, EAButtonProps } from "./Button";
 import { EAKeyboardAvoidingProps, KeyboardAvoidingView } from "./KeyboardAvoidingView";
 import { EADefaultProps, DEFAULT_PROPS } from "./utils/DEFAULT_PROPS";
 import { useThemeProps } from "./utils/useThemeProps";
+import { hasMouse, isWideWeb } from "./utils/pointer";
 
 /* --------------------- TYPES ----------------------- */
 
@@ -75,10 +77,14 @@ export type EAModalProps<T = any, R = any> = PlatformProps<EAModalProps<T, R>> &
     onOpen?: (data?: T) => void;
     /** El modal monta ya abierto (sin animación de entrada). El cierre y las aperturas posteriores sí se animan */
     defaultOpen?: boolean;
-    /** Animación de entrada/salida del contenido. Por defecto 'slideUp' */
+    /** Animación de entrada/salida del contenido. Por defecto 'slideUp' (en web, centrado o junto a un campo, 'scale' y 'fade') */
     animationType?: EAModalAnimation;
     /** Duración de la animación de abrir y cerrar en ms (por defecto 200) */
     duration?: number;
+    /** En web con ratón, el elemento (del DOM) junto al que se abre como desplegable. Lo usan Select y DatePicker */
+    anchor?: React.RefObject<any>;
+    /** Ancho del desplegable con `anchor`. Por defecto, el del elemento */
+    anchorWidth?: number;
 };
 
 /**
@@ -159,6 +165,22 @@ const contentAnimationStyle = (progress: Animated.Value, { width, height }: { wi
     }
 };
 
+type Rect = { left: number; top: number; bottom: number; width: number };
+
+/** Dónde va el desplegable: debajo del campo; si no cabe, encima; si tampoco, donde quepa entero */
+const popoverStyle = (rect: Rect, contentHeight: number, wanted: number | undefined, window: { width: number; height: number }): ViewStyle => {
+    const gap = 4, edge = 8;
+    const width = Math.min(wanted ?? Math.max(rect.width, 200), window.width - edge * 2);
+    const below = window.height - rect.bottom - gap - edge, above = rect.top - gap - edge;
+    return {
+        position: 'absolute', width, maxHeight: window.height - edge * 2,
+        left: Math.max(edge, Math.min(rect.left, window.width - width - edge)),
+        ...(contentHeight <= below ? { top: rect.bottom + gap }
+            : contentHeight <= above ? { bottom: window.height - rect.top + gap }
+                : { top: Math.max(edge, window.height - contentHeight - edge) }),
+    };
+};
+
 /* ---------------- INTERNAL COMPONENT ---------------- */
 
 const MODAL_MERGE_KEYS = ['header'] as const;
@@ -186,6 +208,9 @@ function InternalModal(
     const animationRef = useRef<EAModalAnimation>('slideUp');
     const durationRef = useRef(200);
     const dataRef = useRef<any>(undefined);
+    // Con anchor: dónde está el elemento y el mayor alto del contenido (al filtrar encoge: no salta de lado)
+    const [rect, setRect] = useState<Rect | null>(null);
+    const [contentHeight, setContentHeight] = useState(0);
     // data de la apertura actual y resultado con el que se está cerrando
     const [data, setData] = useState<any>(undefined);
     const resultRef = useRef<any>(undefined);
@@ -208,12 +233,22 @@ function InternalModal(
     onCloseRef.current = combinedProps.onClose;
     afterCloseRef.current = combinedProps.afterClose;
     onOpenRef.current = combinedProps.onOpen;
-    animationRef.current = combinedProps.animationType ?? 'slideUp';
+    const anchor = combinedProps.anchor;
+    const dialog = !rect && isWideWeb(window.width);
+    const animationType = combinedProps.animationType ?? (rect ? 'fade' : dialog ? 'scale' : 'slideUp');
+    animationRef.current = animationType;
     durationRef.current = combinedProps.duration ?? 200;
     const buttonClose = combinedProps.buttonClose ?? true;
 
     const contentStyle = DEFAULT_PROPS(combinedProps?._contentStyle || {}, theme);
     const backdropStyle = DEFAULT_PROPS(combinedProps?._backdrop || {}, theme);
+    // Se mide antes de pintar, y otra vez si cambia la ventana
+    useLayoutEffect(() => {
+        const r = visible && hasMouse() ? anchor?.current?.getBoundingClientRect?.() : null;
+        setRect(r ? { left: r.left, top: r.top, bottom: r.bottom, width: r.width } : null);
+        if (!visible) setContentHeight(0);
+    }, [visible, window.width, window.height]);
+
     // Área segura de los lados: se mete la hoja entera; si ocupa todo el alto, solo su contenido (sin huecos a los lados)
     const sheet = StyleSheet.flatten([{ height: '90%' }, combinedProps?._contentStyle?.style, ...contentStyle]) as ViewStyle;
     const fullHeight = sheet.height === '100%';
@@ -309,7 +344,9 @@ function InternalModal(
         return () => { cancelAnimationFrame(f1); cancelAnimationFrame(f2); };
     }, [visible]);
 
-    const onContentLayout = () => {
+    const onContentLayout = (e?: LayoutChangeEvent) => {
+        const height = e?.nativeEvent?.layout?.height;
+        if (anchor && height) setContentHeight(prev => Math.max(prev, height));
         if (contentReady.current) return;
         contentReady.current = true;
         if (notifyInitialOpen.current) {
@@ -359,7 +396,7 @@ function InternalModal(
             <Box style={StyleSheet.absoluteFill} flex={1} {...touchHandlers}>
                 <AnimatedPressable
                     style={[
-                        { backgroundColor: "#0003" },
+                        { backgroundColor: rect ? "transparent" : "#0003" },
                         StyleSheet.absoluteFill,
                         combinedProps?._backdrop?.style,
                         ...backdropStyle,
@@ -396,15 +433,20 @@ function InternalModal(
                                 height: "90%",
                                 marginTop: "auto",
                                 backgroundColor: theme.colors?.surface ?? "#fff",
-                                borderTopRightRadius: 20,
-                                borderTopLeftRadius: 20,
+                                borderTopRightRadius: rect ? 8 : 20,
+                                borderTopLeftRadius: rect ? 8 : 20,
                                 overflow: 'hidden',
                             },
+                            dialog && !fullHeight && { height: 'auto', maxHeight: '90%', width: '100%', maxWidth: 560, alignSelf: 'center', marginBottom: 'auto', borderRadius: 20 },
                             autoHeight && { maxHeight: '100%' },
-                            contentAnimationStyle(slideAnim, window, combinedProps.animationType),
+                            contentAnimationStyle(slideAnim, window, animationType),
                             combinedProps?._contentStyle?.style,
                             ...contentStyle,
                             inside,
+                            rect && [
+                                { marginTop: 0, borderWidth: 1, borderColor: theme.colors?.border, ...theme.shadows?.[3] },
+                                popoverStyle(rect, contentHeight, combinedProps.anchorWidth, window),
+                            ],
                         ]}
                     >
                         <Box zIndex={100} flexDir={'row'} gap={2} {...combinedProps.header}>

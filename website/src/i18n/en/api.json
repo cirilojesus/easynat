@@ -177,7 +177,6 @@
  "Se llama cuando el modal termina de cerrarse (con la animación completa), sea cual sea la vía. Recibe el valor pasado a close(result), o undefined si se cerró sin valor (X, fuera, atrás).": "Called when the modal finishes closing (after the full animation), however it was closed. Receives the value passed to close(result), or undefined if it closed without a value (X, outside, back).",
  "Se llama cuando el modal termina de abrirse (con la animación completa); recibe la data de open(data)": "Called when the modal finishes opening (after the full animation); receives the data from open(data)",
  "El modal monta ya abierto (sin animación de entrada). El cierre y las aperturas posteriores sí se animan": "The modal mounts already open (no entrance animation). Closing and later openings are animated",
- "Animación de entrada/salida del contenido. Por defecto 'slideUp'": "Content enter/exit animation. Default: 'slideUp'",
  "Duración de la animación de abrir y cerrar en ms (por defecto 200)": "Duration of the open and close animation in ms (default: 200)",
  "- slideUp: entra desde abajo (por defecto) · slideDown: desde arriba\n- slideLeft: entra desde la derecha hacia la izquierda · slideRight: desde la izquierda hacia la derecha\n- fade: aparece con transparencia · scale: crece desde el 85 % con fade · none: sin animación": "- slideUp: enters from the bottom (default) · slideDown: from the top\n- slideLeft: enters from the right toward the left · slideRight: from the left toward the right\n- fade: fades in · scale: grows from 85% with a fade · none: no animation",
  "Props de openModal({...}): las del Modal más la data inicial": "openModal({...}) props: the Modal's plus the initial data",
@@ -629,7 +628,6 @@
  "Lo que abre el tooltip. Un elemento se envuelve en un Pressable; con una función, la conectas tú (TooltipTriggerProps)": "What opens the tooltip. An element is wrapped in a Pressable; with a function, you wire it up (TooltipTriggerProps)",
  "Lado preferido; si no cabe y en el otro hay más sitio, se coloca en el otro. Por defecto 'top'": "Preferred side; if it doesn't fit and there's more room on the other side, it's placed there. Default: 'top'",
  "'portal' (por defecto): se pinta encima de toda la app (en un Portal) y sigue al trigger midiéndolo. 'absolute': se pinta junto al trigger (position absolute), dentro de su pantalla: se mueve con él sin medir (scroll, animaciones) y le llegan los contextos de la pantalla. Lo puede tapar o recortar un contenedor con overflow: 'hidden' o un hermano de un contenedor superior con más zIndex": "'portal' (default): rendered above the whole app (in a Portal), following the trigger by measuring it. 'absolute': rendered next to the trigger (position absolute), inside its screen: moves with it without measuring (scroll, animations) and receives the screen's contexts. It can be covered or clipped by a container with overflow: 'hidden' or by a sibling of a parent container with a higher zIndex",
- "Cómo se abre con un elemento como children: 'press' (tocar, por defecto) o 'longPress' (mantener pulsado)": "How it opens with an element as children: 'press' (tap, default) or 'longPress' (long-press)",
  "Se cierra solo tras estos ms (0: no se cierra solo). Por defecto 3000": "Closes automatically after this many ms (0: doesn't auto-close). Default: 3000",
  "Abierto (controlado; con onOpenChange)": "Open (controlled; with onOpenChange)",
  "Flecha que apunta al trigger. Por defecto true": "Arrow pointing to the trigger. Default: true",
@@ -830,5 +828,9 @@
  "Un componente de iconos de otra librería (Feather, Lucide…): recibe name, size, color y style": "An icon component from another library (Feather, Lucide…): receives name, size, color and style",
  "Pone la mención en lugar del texto con arroba que se está escribiendo": "Replaces the @text being typed with the mention",
  "Deja libres los lados (móvil girado: cámara y barra de navegación). Por defecto sí; con false, de borde a borde": "Keeps the sides clear (landscape phones: camera and navigation bar). Default: yes; with false, edge to edge",
- "Props por plataforma y por tamaño de pantalla: las tienen casi todos los componentes": "Props per platform and per screen size: almost every component has them"
+ "Props por plataforma y por tamaño de pantalla: las tienen casi todos los componentes": "Props per platform and per screen size: almost every component has them",
+ "Animación de entrada/salida del contenido. Por defecto 'slideUp' (en web, centrado o junto a un campo, 'scale' y 'fade')": "Enter/exit animation of the content. Default: 'slideUp' (on web, 'scale' when centered and 'fade' next to a field)",
+ "Cómo se abre con un elemento como children: 'press' (tocar, por defecto) o 'longPress' (mantener pulsado). En web con ratón, además, al pasar por encima": "How it opens when children is an element: 'press' (tap, default) or 'longPress'. On web with a mouse, also on hover",
+ "En web con ratón, el elemento (del DOM) junto al que se abre como desplegable. Lo usan Select y DatePicker": "On web with a mouse, the (DOM) element it opens next to, as a dropdown. Used by Select and DatePicker",
+ "Ancho del desplegable con `anchor`. Por defecto, el del elemento": "Width of the dropdown with `anchor`. Default: the element's width"
 }

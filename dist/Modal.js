@@ -11,6 +11,7 @@ import { Button } from "./Button";
 import { KeyboardAvoidingView } from "./KeyboardAvoidingView";
 import { DEFAULT_PROPS } from "./utils/DEFAULT_PROPS";
 import { useThemeProps } from "./utils/useThemeProps";
+import { hasMouse, isWideWeb } from "./utils/pointer";
 const modalsById = new Map();
 const openModals = new Set();
 export function openModal(arg, data) {
@@ -42,6 +43,18 @@ const contentAnimationStyle = (progress, { width, height }, type = 'slideUp') =>
         default: return { transform: [{ translateY: range(height, 0) }] };
     }
 };
+const popoverStyle = (rect, contentHeight, wanted, window) => {
+    const gap = 4, edge = 8;
+    const width = Math.min(wanted ?? Math.max(rect.width, 200), window.width - edge * 2);
+    const below = window.height - rect.bottom - gap - edge, above = rect.top - gap - edge;
+    return {
+        position: 'absolute', width, maxHeight: window.height - edge * 2,
+        left: Math.max(edge, Math.min(rect.left, window.width - width - edge)),
+        ...(contentHeight <= below ? { top: rect.bottom + gap }
+            : contentHeight <= above ? { bottom: window.height - rect.top + gap }
+                : { top: Math.max(edge, window.height - contentHeight - edge) }),
+    };
+};
 const MODAL_MERGE_KEYS = ['header'];
 function InternalModal(props, ref) {
     const [visible, setVisible] = useState(() => !!props.defaultOpen);
@@ -58,6 +71,8 @@ function InternalModal(props, ref) {
     const animationRef = useRef('slideUp');
     const durationRef = useRef(200);
     const dataRef = useRef(undefined);
+    const [rect, setRect] = useState(null);
+    const [contentHeight, setContentHeight] = useState(0);
     const [data, setData] = useState(undefined);
     const resultRef = useRef(undefined);
     useEffect(() => {
@@ -74,11 +89,20 @@ function InternalModal(props, ref) {
     onCloseRef.current = combinedProps.onClose;
     afterCloseRef.current = combinedProps.afterClose;
     onOpenRef.current = combinedProps.onOpen;
-    animationRef.current = combinedProps.animationType ?? 'slideUp';
+    const anchor = combinedProps.anchor;
+    const dialog = !rect && isWideWeb(window.width);
+    const animationType = combinedProps.animationType ?? (rect ? 'fade' : dialog ? 'scale' : 'slideUp');
+    animationRef.current = animationType;
     durationRef.current = combinedProps.duration ?? 200;
     const buttonClose = combinedProps.buttonClose ?? true;
     const contentStyle = DEFAULT_PROPS(combinedProps?._contentStyle || {}, theme);
     const backdropStyle = DEFAULT_PROPS(combinedProps?._backdrop || {}, theme);
+    useLayoutEffect(() => {
+        const r = visible && hasMouse() ? anchor?.current?.getBoundingClientRect?.() : null;
+        setRect(r ? { left: r.left, top: r.top, bottom: r.bottom, width: r.width } : null);
+        if (!visible)
+            setContentHeight(0);
+    }, [visible, window.width, window.height]);
     const sheet = StyleSheet.flatten([{ height: '90%' }, combinedProps?._contentStyle?.style, ...contentStyle]);
     const fullHeight = sheet.height === '100%';
     const left = combinedProps.safeAreaLeft === false ? 0 : insets.left;
@@ -160,7 +184,10 @@ function InternalModal(props, ref) {
         });
         return () => { cancelAnimationFrame(f1); cancelAnimationFrame(f2); };
     }, [visible]);
-    const onContentLayout = () => {
+    const onContentLayout = (e) => {
+        const height = e?.nativeEvent?.layout?.height;
+        if (anchor && height)
+            setContentHeight(prev => Math.max(prev, height));
         if (contentReady.current)
             return;
         contentReady.current = true;
@@ -204,7 +231,7 @@ function InternalModal(props, ref) {
             
             <Box style={StyleSheet.absoluteFill} flex={1} {...touchHandlers}>
                 <AnimatedPressable style={[
-            { backgroundColor: "#0003" },
+            { backgroundColor: rect ? "transparent" : "#0003" },
             StyleSheet.absoluteFill,
             combinedProps?._backdrop?.style,
             ...backdropStyle,
@@ -225,15 +252,20 @@ function InternalModal(props, ref) {
                 height: "90%",
                 marginTop: "auto",
                 backgroundColor: theme.colors?.surface ?? "#fff",
-                borderTopRightRadius: 20,
-                borderTopLeftRadius: 20,
+                borderTopRightRadius: rect ? 8 : 20,
+                borderTopLeftRadius: rect ? 8 : 20,
                 overflow: 'hidden',
             },
+            dialog && !fullHeight && { height: 'auto', maxHeight: '90%', width: '100%', maxWidth: 560, alignSelf: 'center', marginBottom: 'auto', borderRadius: 20 },
             autoHeight && { maxHeight: '100%' },
-            contentAnimationStyle(slideAnim, window, combinedProps.animationType),
+            contentAnimationStyle(slideAnim, window, animationType),
             combinedProps?._contentStyle?.style,
             ...contentStyle,
             inside,
+            rect && [
+                { marginTop: 0, borderWidth: 1, borderColor: theme.colors?.border, ...theme.shadows?.[3] },
+                popoverStyle(rect, contentHeight, combinedProps.anchorWidth, window),
+            ],
         ]}>
                         <Box zIndex={100} flexDir={'row'} gap={2} {...combinedProps.header}>
                             {combinedProps?.header?.children}

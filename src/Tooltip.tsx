@@ -1,12 +1,13 @@
 import { onBack } from "./utils/back";
 import type { PlatformProps } from "./utils/breakpoints";
 import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
-import { Animated, StyleSheet, View, ViewProps, ViewStyle, useWindowDimensions } from "react-native";
+import { Animated, Platform, StyleSheet, View, ViewProps, ViewStyle, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { EADefaultProps, DEFAULT_PROPS } from "./utils/DEFAULT_PROPS";
 import { useThemeProps } from "./utils/useThemeProps";
 import { addTapListener } from "./utils/touches";
 import { libT } from "./utils/translate";
+import { hasMouse } from "./utils/pointer";
 import { Portal } from "./Portal";
 import { Pressable } from "./Pressable";
 import { Text, EATextProps } from "./Text";
@@ -51,7 +52,7 @@ export type EATooltipProps = PlatformProps<EATooltipProps> & Omit<ViewProps, 'ch
      * con overflow: 'hidden' o un hermano de un contenedor superior con más zIndex
      */
     mode?: 'portal' | 'absolute';
-    /** Cómo se abre con un elemento como children: 'press' (tocar, por defecto) o 'longPress' (mantener pulsado) */
+    /** Cómo se abre con un elemento como children: 'press' (tocar, por defecto) o 'longPress' (mantener pulsado). En web con ratón, además, al pasar por encima */
     openOn?: 'press' | 'longPress';
     /** Se cierra solo tras estos ms (0: no se cierra solo). Por defecto 3000 */
     duration?: number;
@@ -209,6 +210,8 @@ export const Tooltip = forwardRef<TooltipRef, EATooltipProps>((rawProps, ref) =>
     const [layout, setLayout] = useState<Layout | null>(null);
     const animation = useRef(new Animated.Value(0)).current;
     const triggerRef = useRef<View>(null);
+    // Con el ratón encima (web): no se cierra solo ni al hacer clic
+    const hovering = useRef(false);
     const openRef = useRef(open);
     openRef.current = open;
     const onChangeRef = useRef(onOpenChange);
@@ -249,7 +252,7 @@ export const Tooltip = forwardRef<TooltipRef, EATooltipProps>((rawProps, ref) =>
     // Se cierra solo tras `duration`
     useEffect(() => {
         if (!open || !duration) return;
-        const timer = setTimeout(() => setOpen(false), duration);
+        const timer = setTimeout(() => { if (!hovering.current) setOpen(false) }, duration);
         return () => clearTimeout(timer);
     }, [open, duration]);
 
@@ -276,7 +279,7 @@ export const Tooltip = forwardRef<TooltipRef, EATooltipProps>((rawProps, ref) =>
 
     const show = useCallback(() => { if (!disabled) setOpen(true) }, [disabled, setOpen]);
     const hide = useCallback(() => setOpen(false), [setOpen]);
-    const toggle = useCallback(() => (openRef.current ? hide() : show()), [show, hide]);
+    const toggle = useCallback(() => (openRef.current && !hovering.current ? hide() : show()), [show, hide]);
     useImperativeHandle(ref, () => ({ open: show, close: hide, toggle, isOpen: () => openRef.current }), [show, hide, toggle]);
 
     const bubbleStyle = StyleSheet.flatten<ViewStyle>([style, ...DEFAULT_PROPS(props, theme)]);
@@ -306,6 +309,10 @@ export const Tooltip = forwardRef<TooltipRef, EATooltipProps>((rawProps, ref) =>
         <>
             {/* En 'absolute', abierto, el contenedor del trigger sube de capa para que la burbuja quede encima de sus hermanos */}
             <View ref={triggerRef} collapsable={false}
+                {...(Platform.OS === 'web' ? {
+                    onMouseEnter: () => { if (hasMouse()) { hovering.current = true; show(); } },
+                    onMouseLeave: () => { if (hovering.current) { hovering.current = false; hide(); } },
+                } : null)}
                 style={[StyleSheet.flatten(DEFAULT_PROPS(_trigger || {}, theme)), relative && mounted && { zIndex: 1000, elevation: 1000 }]}>
                 {typeof children === 'function'
                     ? children(triggerProps)

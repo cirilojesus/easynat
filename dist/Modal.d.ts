@@ -43,10 +43,14 @@ export type EAModalProps<T = any, R = any> = PlatformProps<EAModalProps<T, R>> &
     onOpen?: (data?: T) => void;
     /** El modal monta ya abierto (sin animación de entrada). El cierre y las aperturas posteriores sí se animan */
     defaultOpen?: boolean;
-    /** Animación de entrada/salida del contenido. Por defecto 'slideUp' */
+    /** Animación de entrada/salida del contenido. Por defecto 'slideUp' (en web, centrado o junto a un campo, 'scale' y 'fade') */
     animationType?: EAModalAnimation;
     /** Duración de la animación de abrir y cerrar en ms (por defecto 200) */
     duration?: number;
+    /** En web con ratón, el elemento (del DOM) junto al que se abre como desplegable. Lo usan Select y DatePicker */
+    anchor?: React.RefObject<any>;
+    /** Ancho del desplegable con `anchor`. Por defecto, el del elemento */
+    anchorWidth?: number;
 };
 /**
  * - slideUp: entra desde abajo (por defecto) · slideDown: desde arriba

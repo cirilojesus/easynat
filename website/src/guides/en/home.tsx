@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { CodeBlock } from '@/components/CodeBlock';
 import { ComponentGrid } from '@/components/ComponentGrid';
-import { Shots } from '@/components/Shot';
+import { PhoneDemo } from '@/components/Demo';
 import { components } from '@/i18n';
 import { allFunctions } from '@/lib/api';
 
@@ -56,7 +56,7 @@ export default function Home() {
                         </div>
                         <CodeBlock lang="bash" title="Install" code="npx expo install easynat" />
                     </div>
-                    <div className="flex min-w-0 justify-center"><Shots names={['image-editor-1', 'charts-1']} alt="easynat on a phone" /></div>
+                    <div className="flex min-w-0 justify-center"><PhoneDemo lang="en" slug="chart" title="easynat on a phone" /></div>
                 </div>
             </section>
 

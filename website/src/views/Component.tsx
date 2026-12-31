@@ -5,9 +5,7 @@ import { Suspense } from 'react';
 import { CodeBlock } from '@/components/CodeBlock';
 import { FunctionDoc } from '@/components/FunctionDoc';
 import { PropsTable } from '@/components/PropsTable';
-import { Shots } from '@/components/Shot';
-import { LiveDemo } from '@/components/LiveDemo';
-import { DEMOS } from '@/content/demos';
+import { Demo } from '@/components/Demo';
 import { components, type Lang } from '@/i18n';
 import { alternates, href } from '@/i18n/routes';
 import { UI } from '@/i18n/ui';
@@ -77,22 +75,19 @@ async function ComponentDetail({ lang, params }: { lang: Lang; params: Params })
                 )}
             </header>
 
-            <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto]">
-                <div className="min-w-0 space-y-6">
-                    <CodeBlock code={`import { ${c.imports.join(', ')} } from 'easynat';`} title={ui.import} />
-                    <section>
-                        <h2 className="mb-3 text-xl font-semibold">{ui.whatItDoes}</h2>
-                        <ul className="grid gap-2 sm:grid-cols-2">
-                            {c.features.map(f => (
-                                <li key={f} className="flex gap-2 rounded-lg border border-border bg-surface/60 p-3 text-sm">
-                                    <span className="mt-0.5 text-brand">✓</span><span>{f}</span>
-                                </li>
-                            ))}
-                        </ul>
-                    </section>
-                </div>
-                <Shots names={c.shots} alt={ui.inTheApp(c.name)} />
-            </div>
+            <Demo slug={c.slug} name={c.name} />
+
+            <CodeBlock code={`import { ${c.imports.join(', ')} } from 'easynat';`} title={ui.import} />
+            <section>
+                <h2 className="mb-3 text-xl font-semibold">{ui.whatItDoes}</h2>
+                <ul className="grid gap-2 sm:grid-cols-2">
+                    {c.features.map(f => (
+                        <li key={f} className="flex gap-2 rounded-lg border border-border bg-surface/60 p-3 text-sm">
+                            <span className="mt-0.5 text-brand">✓</span><span>{f}</span>
+                        </li>
+                    ))}
+                </ul>
+            </section>
 
             {c.variants && (
                 <section id="variants" className="scroll-mt-20 space-y-3">
@@ -111,7 +106,6 @@ async function ComponentDetail({ lang, params }: { lang: Lang; params: Params })
 
             <section id="examples" className="scroll-mt-20 space-y-6">
                 <h2 className="text-xl font-semibold">{ui.examples}</h2>
-                {DEMOS[c.slug] && <LiveDemo slug={slug} name={`easynat ${c.name}`} code={DEMOS[c.slug]} />}
                 {c.examples.map(e => (
                     <div key={e.title} id={`example-${slugify(e.title)}`} className="scroll-mt-20 space-y-2">
                         <h3 className="font-semibold">{e.title}</h3>

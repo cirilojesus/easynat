@@ -9,7 +9,6 @@ export const FEEDBACK: ComponentDoc[] = [
         description: 'showAlert(mensaje, color) muestra un aviso que baja desde arriba y se va solo. No hay que montar nada: funciona desde cualquier función, también fuera de los componentes. Tocarlo lo cierra.',
         features: ['Cualquier colorScheme del tema (success, danger, info…)', 'Duración (3 s por defecto)', 'Estilos propios y variantes por color en theme.components.Alert', 'hideAlert() para cerrarlo'],
         imports: ['showAlert', 'hideAlert'],
-        shots: ['misc-2'],
         examples: [{
             title: 'Avisos',
             code: `showAlert('Guardado', 'success');
@@ -64,7 +63,6 @@ subir(foto, p => s.update({ progress: p })).finally(s.hide);`,
         ],
         types: ['SpinnerOverlayOptions', 'SpinnerHandle', 'EASpinnerProps'],
         functions: ['showSpinner', 'hideSpinner', 'withSpinner', 'isSpinnerVisible'],
-        shots: ['spinner'],
     },
     {
         slug: 'progress-bar',
@@ -74,7 +72,6 @@ subir(foto, p => s.update({ progress: p })).finally(s.hide);`,
         description: 'Una barra que se anima hasta el progreso indicado, con el porcentaje o un texto propio.',
         features: ['progress de 0 a 100', 'text: true (porcentaje), false o un texto', 'color del tema'],
         imports: ['ProgressBar'],
-        shots: ['misc'],
         examples: [{ title: 'Progreso', code: `<ProgressBar progress={65} color="success.100" />\n<ProgressBar progress={30} text="3 de 10" />` }],
         types: ['EAProgressBarProps'],
     },
@@ -115,7 +112,6 @@ export const OVERLAYS: ComponentDoc[] = [
             'afterClose, onOpen, closeAllModals, isModalOpen',
         ],
         imports: ['Modal', 'openModal', 'closeModal', 'closeAllModals'],
-        shots: ['misc'],
         examples: [
             {
                 title: 'Con id, desde cualquier archivo',
@@ -169,7 +165,6 @@ if (await modal.result) borrar();`,
             'Bien colocado también en Android edge-to-edge (se mide respecto a la raíz, como el Portal)',
         ],
         imports: ['Menu', 'Button', 'Icon'],
-        shots: ['menu-open'],
         examples: [{
             title: 'Grupos y submenú',
             code: `<Menu trigger={({ onPress }) => <Button variant="outline" onPress={onPress}>Opciones</Button>}>
@@ -208,7 +203,6 @@ if (await modal.result) borrar();`,
             'Estilo de la burbuja con props de estilo; invertida respecto al tema (oscura en claro y clara en oscuro)',
         ],
         imports: ['Tooltip', 'Icon', 'Button'],
-        shots: ['tooltip'],
         examples: [
             {
                 title: 'Información',
@@ -243,7 +237,6 @@ export const LAYOUT: ComponentDoc[] = [
         description: 'Un trigger que abre y cierra su contenido animando la altura. Puede empezar abierto, controlarse desde fuera, montar el contenido solo al abrirse (lazy) y anidarse.',
         features: ['trigger con { onPress, isOpen }', 'isOpen + onChange (controlado) o defaultOpen', 'lazy para contenido pesado', 'Icono que gira (o propio, o ninguno)', 'onOpen / onClose y duración', 'Contenido dinámico: se adapta a su altura'],
         imports: ['Collapse', 'Button'],
-        shots: ['collapse'],
         examples: [{
             title: 'Detalles',
             code: `<Collapse trigger={props => <Button variant="outline" {...props}>Ver detalles</Button>}>
@@ -260,7 +253,6 @@ export const LAYOUT: ComponentDoc[] = [
         description: 'Agrupa Collapse: por defecto solo uno abierto; con allowMultiple, varios. Se puede controlar el índice abierto.',
         features: ['defaultIndex o index + onChange', 'allowMultiple', 'Accordion.Item con las props de Collapse'],
         imports: ['Accordion', 'Button'],
-        shots: ['collapse'],
         examples: [{
             title: 'Preguntas frecuentes',
             code: `<Accordion defaultIndex={0}>
@@ -307,7 +299,6 @@ export const LAYOUT: ComponentDoc[] = [
             },
         ],
         types: ['CarouselType', 'CarouselRef', 'EACarouselItem'],
-        shots: ['carousel'],
     },
     {
         slug: 'stagger',
@@ -336,7 +327,6 @@ export const LAYOUT: ComponentDoc[] = [
         }],
         types: ['StaggerProps', 'StaggerRef', 'StaggerAnimValues', 'StaggerPreset', 'StaggerOrder'],
         functions: ['STAGGER_PRESETS'],
-        shots: ['stagger'],
     },
     {
         slug: 'breadcrumbs',
@@ -352,7 +342,6 @@ export const LAYOUT: ComponentDoc[] = [
             'Iconos por elemento, scrollable (una línea con scroll) y startContent / endContent (atrás, adelante…)',
         ],
         imports: ['Breadcrumbs', 'Icon'],
-        shots: ['breadcrumbs'],
         variants: [
             { name: 'text', description: 'Enlaces de color y el actual en negrita (por defecto)' },
             { name: 'underline', description: 'Enlaces subrayados' },

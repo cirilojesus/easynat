@@ -1,11 +1,12 @@
 import { onBack } from "./utils/back";
 import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
-import { Animated, StyleSheet, View, useWindowDimensions } from "react-native";
+import { Animated, Platform, StyleSheet, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { DEFAULT_PROPS } from "./utils/DEFAULT_PROPS";
 import { useThemeProps } from "./utils/useThemeProps";
 import { addTapListener } from "./utils/touches";
 import { libT } from "./utils/translate";
+import { hasMouse } from "./utils/pointer";
 import { Portal } from "./Portal";
 import { Pressable } from "./Pressable";
 import { Text } from "./Text";
@@ -91,6 +92,7 @@ export const Tooltip = forwardRef((rawProps, ref) => {
     const [layout, setLayout] = useState(null);
     const animation = useRef(new Animated.Value(0)).current;
     const triggerRef = useRef(null);
+    const hovering = useRef(false);
     const openRef = useRef(open);
     openRef.current = open;
     const onChangeRef = useRef(onOpenChange);
@@ -127,7 +129,8 @@ export const Tooltip = forwardRef((rawProps, ref) => {
     useEffect(() => {
         if (!open || !duration)
             return;
-        const timer = setTimeout(() => setOpen(false), duration);
+        const timer = setTimeout(() => { if (!hovering.current)
+            setOpen(false); }, duration);
         return () => clearTimeout(timer);
     }, [open, duration]);
     useEffect(() => {
@@ -154,7 +157,7 @@ export const Tooltip = forwardRef((rawProps, ref) => {
     const show = useCallback(() => { if (!disabled)
         setOpen(true); }, [disabled, setOpen]);
     const hide = useCallback(() => setOpen(false), [setOpen]);
-    const toggle = useCallback(() => (openRef.current ? hide() : show()), [show, hide]);
+    const toggle = useCallback(() => (openRef.current && !hovering.current ? hide() : show()), [show, hide]);
     useImperativeHandle(ref, () => ({ open: show, close: hide, toggle, isOpen: () => openRef.current }), [show, hide, toggle]);
     const bubbleStyle = StyleSheet.flatten([style, ...DEFAULT_PROPS(props, theme)]);
     const triggerProps = { onPress: toggle, onLongPress: show, open: show, close: hide, isOpen: open };
@@ -170,7 +173,16 @@ export const Tooltip = forwardRef((rawProps, ref) => {
         </Bubble>);
     return (<>
             
-            <View ref={triggerRef} collapsable={false} style={[StyleSheet.flatten(DEFAULT_PROPS(_trigger || {}, theme)), relative && mounted && { zIndex: 1000, elevation: 1000 }]}>
+            <View ref={triggerRef} collapsable={false} {...(Platform.OS === 'web' ? {
+        onMouseEnter: () => { if (hasMouse()) {
+            hovering.current = true;
+            show();
+        } },
+        onMouseLeave: () => { if (hovering.current) {
+            hovering.current = false;
+            hide();
+        } },
+    } : null)} style={[StyleSheet.flatten(DEFAULT_PROPS(_trigger || {}, theme)), relative && mounted && { zIndex: 1000, elevation: 1000 }]}>
                 {typeof children === 'function'
             ? children(triggerProps)
             : (<Pressable accessibilityHint={typeof label === 'string' ? label : libT('tooltipHint')} {...(openOn === 'longPress' ? { onLongPress: show } : { onPress: toggle })}>
