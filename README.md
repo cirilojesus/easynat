@@ -7,63 +7,62 @@
 
 # easynat
 
-Componentes de React Native listos para usar en iOS, Android y web, con tema claro y oscuro, props de estilo cortas y variantes que se combinan.
+**English** · [Español](https://github.com/cirilojesus/easynat/blob/master/README.es.md)
 
-> **English:** a React Native UI library with 40+ ready-to-use components for iOS, Android and web: theming with built-in dark mode, short style props,
-> forms with validation, charts, tables, sliders, date pickers, an image editor and a PDF viewer. Documentation:
-> **[easynat.web.app](https://easynat.web.app)**.
+Ready-to-use React Native components for iOS, Android and web, with light and dark themes, short style props and variants you can combine.
 
-📖 **Documentación, ejemplos y capturas: [easynat.web.app/es](https://easynat.web.app/es/)**
+📖 **Documentation and live examples: [easynat.web.app](https://easynat.web.app)**
 
-## Qué trae
+## What's inside
 
 | | |
 |---|---|
-| **Base** | ThemeProvider, Box (30+ variantes: tarjetas, etiquetas, rejillas…), Text (h1–h6, caption…), Pressable, Icon, Image, ScrollView, FlatList, LinearGradient, KeyboardAvoidingView, StatusBar, Portal |
-| **Botones** | Button (solid, subtle, outline, ghost, link; carga, interruptor, cambio al pulsar), HoldButton (mantener), SlideButton (deslizar para confirmar) |
-| **Formularios** | Input, Select (búsqueda, varias opciones, grupos), Slider (valor o rango), SearchInput, CheckBox, Radio, Switch, DatePicker (fechas, rangos, horas), EAForm con 20 reglas de validación |
-| **Avisos y carga** | showAlert, Spinner y showSpinner a pantalla completa, ProgressBar, Skeleton |
-| **Capas** | Modal (también openModal desde cualquier parte), Menu (anidados) |
-| **Disposición** | Collapse, Accordion, Carousel, Stagger (animaciones en cascada) |
-| **Datos** | Table (orden, colspan, totales, filas desplegables), Filter, AsyncList (listas infinitas con caché), Chart (línea, área, barras, tarta…) |
-| **Contenido y multimedia** | RenderHTML, RichTextEditor, ImageViewer, ImageEditor, PDFViewer |
+| **Basics** | ThemeProvider, Box (30+ variants: cards, badges, grids…), Text (h1–h6, caption…), Pressable, Icon, Image, ScrollView, FlatList, LinearGradient, KeyboardAvoidingView, StatusBar, Portal |
+| **Buttons** | Button (solid, subtle, outline, ghost, link; loading, toggle, feedback on press), HoldButton (press and hold), SlideButton (slide to confirm) |
+| **Forms** | Input, Select (search, multiple, groups), Slider (value or range), SearchInput, CheckBox, Radio, Switch, DatePicker (dates, ranges, times), EAForm with 20 validation rules |
+| **Feedback** | showAlert, Spinner and full-screen showSpinner, ProgressBar, Skeleton |
+| **Overlays** | Modal (also openModal from anywhere), Menu (nested), Tooltip |
+| **Layout** | Collapse, Accordion, Breadcrumbs, Carousel, Stagger (staggered animations) |
+| **Data** | Table (sorting, colspan, totals, expandable rows), Filter, AsyncList (infinite lists with cache), Chart (line, area, bars, pie…) |
+| **Content and media** | ReadMore, RenderHTML, RichTextEditor, ImageViewer, ImageEditor, PDFViewer, watermarkImage |
 
-Además: modo oscuro con colores semánticos, idiomas (i18n) con el idioma del dispositivo, y funciones como `withAlpha`, `formatDate` o `useKeyboard`.
+Also: dark mode with semantic colors, translations (i18n) that follow the device language, and helpers such as `withAlpha`, `formatDate` or `useKeyboard`.
 
-## Instalación
+## Installation
 
-Con Expo:
+With Expo:
 
 ```bash
 npx expo install easynat react-native-reanimated react-native-worklets react-native-svg react-native-safe-area-context react-native-root-siblings @react-native-async-storage/async-storage
 ```
 
-Sin Expo (React Native CLI): instala los mismos paquetes con `npm install` y sigue la instalación nativa de cada uno
-(Reanimated necesita su plugin de Babel).
+Without Expo (React Native CLI): install the same packages with `npm install` and follow the native setup of each one
+(Reanimated needs its Babel plugin).
 
-`react-native-worklets` solo hace falta con Reanimated 4.
+`react-native-worklets` is only needed with Reanimated 4.
 
 ### Web
 
-Funciona con react-native-web. En Expo, `npx expo install react-dom react-native-web @expo/metro-runtime` y `npx expo start --web`.
+It works with react-native-web. In Expo, run `npx expo install react-dom react-native-web @expo/metro-runtime` and then `npx expo start --web`.
+With a mouse, Select and DatePicker open next to their field, and Tooltips open on hover.
 
-### Opcional: componentes con WebView
+### Optional: components that use a WebView
 
-RichTextEditor, ImageViewer, ImageEditor y PDFViewer necesitan `react-native-webview`. Si no lo usas, o solo compilas para web, no hace falta instalarlo:
+RichTextEditor, ImageViewer, ImageEditor, PDFViewer and watermarkImage need `react-native-webview`. If you don't use them, or you only build for web, you don't need to install it:
 
 ```bash
 npx expo install react-native-webview
 ```
 
-El PDFViewer descarga pdf.js de internet la primera vez. Para que funcione sin conexión, impórtalo una vez en tu app (añade unos 1,5 MB):
+PDFViewer downloads pdf.js the first time. To make it work offline, import it once in your app (it adds about 1.5 MB):
 
 ```ts
 import 'easynat/pdfjs';
 ```
 
-## Empezar
+## Getting started
 
-Envuelve la app en el `ThemeProvider` (una vez, en la raíz):
+Wrap your app in `ThemeProvider` (once, at the root):
 
 ```tsx
 import { ThemeProvider, Box, Text, Button, showAlert } from 'easynat';
@@ -72,45 +71,45 @@ export default function App() {
     return (
         <ThemeProvider defaultMode="system">
             <Box variant="screen" safeArea p={4} gap={3}>
-                <Text variant="h3">Hola 👋</Text>
+                <Text variant="h3">Hello 👋</Text>
                 <Box variant="card row_between">
-                    <Text>Pedido #1024</Text>
-                    <Box variant="badge_sm">Nuevo</Box>
+                    <Text>Order #1024</Text>
+                    <Box variant="badge_sm">New</Box>
                 </Box>
-                <Button onPress={() => showAlert('Guardado', 'success')}>Guardar</Button>
+                <Button onPress={() => showAlert('Saved', 'success')}>Save</Button>
             </Box>
         </ThemeProvider>
     );
 }
 ```
 
-### Props de estilo
+### Style props
 
-Todas las cajas aceptan props cortas. Los números de 0.5 a 6 van en una escala ×4 (`p={3}` = 12 px); el resto en px.
-Los colores se usan por nombre del tema:
+Every box takes short props. Numbers from 0.5 to 6 use a ×4 scale (`p={3}` = 12 px); the rest are px.
+Colors are used by their theme name:
 
 ```tsx
 <Box p={4} mt={2} bg="primary.50" rounded={3} shadow={2} flexDir="row" gap={2} />
 ```
 
-Por tamaño de pantalla, de menor a mayor (`_sm` 576, `_md` 768, `_lg` 992, `_xl` 1200, `_xxl` 1400):
+By screen size, from small to large (`_sm` 576, `_md` 768, `_lg` 992, `_xl` 1200, `_xxl` 1400):
 
 ```tsx
 <Box gap={2} _md={{ flexDir: 'row', p: 6 }} />
 ```
 
-### Iconos
+### Icons
 
-Los de [youricons](https://youricons-3af51.web.app), sin fuentes que cargar. Los de otra librería, con `as`:
+From [youricons](https://youricons-3af51.web.app), with no fonts to load. Icons from another library go in `as`:
 
 ```tsx
 <Icon name="heart" variant="duotone" color="danger.100" />
 <Icon as={Feather} name="feather" />
 ```
 
-### Tema y modo oscuro
+### Theme and dark mode
 
-Solo se pone lo que cambia; lo de `light` vale también para el oscuro:
+You only write what changes; whatever you set in `light` also applies to dark:
 
 ```tsx
 const theme = {
@@ -119,7 +118,7 @@ const theme = {
         components: { Button: { rounded: 2, variants: { pill: { rounded: 40 } } } },
     },
     dark: { colors: { background: '#000000' } },
-    // Los temas que quieras, a partir de otro: setMode('ocean')
+    // As many themes as you want, based on another one: setMode('ocean')
     ocean: { extends: 'dark', colors: { background: '#04121f', 'primary.100': '#22d3ee' } },
 };
 
@@ -128,14 +127,19 @@ const theme = {
 const { mode, setMode, toggleTheme } = useTheme();
 ```
 
-Las variantes se combinan con espacios: `<Box variant="card row_between">`, `<Text variant="small muted">`.
+Combine variants with spaces: `<Box variant="card row_between">`, `<Text variant="small muted">`.
 
-## Requisitos
+## Requirements
 
-- React 18.2+, React Native 0.72+ y Reanimated 3.3+ (Expo SDK 49 o superior).
-- Probado con Expo SDK 57, React Native 0.86, React 19 y Reanimated 4.5, en Android e iOS.
-- Escrito en TypeScript: los tipos van incluidos.
+- React 18.2+, React Native 0.72+ and Reanimated 3.3+ (Expo SDK 49 or later).
+- Tested with Expo SDK 57, React Native 0.86, React 19 and Reanimated 4.5, on Android and iOS.
+- Written in TypeScript: types are included.
 
-## Licencia
+## More from the same author
+
+- **[youricons](https://youricons-3af51.web.app)**: 2,515 free icons in 11 styles, for web and apps.
+- **[Fastle](https://fastle-ui.web.app)**: web components for React, Vue, Angular, Svelte and HTML.
+
+## License
 
 [MIT](./LICENSE) © Jesús Ruiz

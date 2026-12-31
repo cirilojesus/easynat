@@ -29,6 +29,12 @@ export const rootMetadata = (lang: Lang): Metadata => ({
   ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ? { verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } } : {}),
 });
 
+// Los otros proyectos del autor; ellos también enlazan aquí
+const FAMILY = [
+  { name: "youricons", icon: "/family/youricons.svg", url: "https://youricons-3af51.web.app/", en: "2,515 free icons in 11 styles, for web and apps.", es: "2.515 iconos gratis en 11 estilos, para web y apps." },
+  { name: "Fastle", icon: "/family/fastle.svg", url: "https://fastle-ui.web.app/", en: "Web components for React, Vue, Angular, Svelte and HTML.", es: "Componentes web para React, Vue, Angular, Svelte y HTML." },
+];
+
 /** El documento de cada idioma: <html>, cabecera, pie y comentarios */
 export default function Root({ lang, children }: { lang: Lang; children: React.ReactNode }) {
   return (
@@ -37,6 +43,18 @@ export default function Root({ lang, children }: { lang: Lang; children: React.R
         <Header lang={lang} />
         <div className="flex-1">{children}</div>
         <footer className="border-t border-border py-8 text-center text-sm text-muted">
+          <nav aria-label={UI[lang].family} className="mx-auto mb-8 max-w-3xl px-4">
+            <p className="mb-3">{UI[lang].family}</p>
+            <div className="grid gap-3 text-left sm:grid-cols-2">
+              {FAMILY.map(f => (
+                <a key={f.name} href={f.url + (lang === "es" ? "es/" : "")} className="flex items-center gap-3 rounded-xl border border-border bg-surface p-4 hover:border-brand">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={f.icon} alt="" width={36} height={36} className="shrink-0" />
+                  <span><b className="block text-foreground">{f.name}</b>{f[lang]}</span>
+                </a>
+              ))}
+            </div>
+          </nav>
           easynat · {UI[lang].footer} · <Link href={href(lang, "/privacy")} className="underline">{UI[lang].privacy}</Link>
         </footer>
         <Comments />
